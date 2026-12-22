@@ -24,7 +24,6 @@ var _alive := 0
 @onready var _actors: Node2D = $Actors
 @onready var _controls: TouchControls = $Interface/TouchControls
 @onready var _hud: Hud = $Interface/Hud
-@onready var _sfx: Sfx = $Sfx
 
 
 func _enter_tree() -> void:
@@ -37,8 +36,6 @@ func _ready() -> void:
 	_build_walls()
 	_controls.attack_pressed.connect(player.press_attack)
 	_controls.dodge_pressed.connect(player.press_dodge)
-	player.attack_started.connect(_sfx.play.bind(&"swing"))
-	player.dodged.connect(_sfx.play.bind(&"dodge"))
 	player.landed_hit.connect(_on_player_landed_hit)
 	player.hurt.connect(_on_player_hurt)
 	player.died.connect(_on_player_died)
@@ -68,7 +65,6 @@ func start_next_wave() -> void:
 		var enemy: MeleeEnemy = ENEMY.instantiate()
 		enemy.position = spawns[i]
 		enemy.died.connect(_on_enemy_died)
-		enemy.attack_started.connect(_sfx.play.bind(&"warn"))
 		_actors.add_child(enemy)
 
 
@@ -79,13 +75,11 @@ func _on_enemy_died() -> void:
 
 
 func _on_player_landed_hit(target: Actor) -> void:
-	_sfx.play(&"hit")
 	camera.shake(5.0 if target.is_dead() else 3.0)
 	_freeze(0.1 if target.is_dead() else 0.06)
 
 
 func _on_player_hurt() -> void:
-	_sfx.play(&"hurt")
 	camera.shake(7.0)
 	_freeze(0.1)
 

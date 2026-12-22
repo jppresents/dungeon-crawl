@@ -9,7 +9,8 @@
 
 Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 
-- Grundangriff, Ausweichrolle, Nahkämpfer, Trefferfeedback, Platzhalter-Sounds
+- Grundangriff, Ausweichrolle, Nahkämpfer, Trefferfeedback
+- Vorerst ohne Sound, auf Wunsch des Projektinhabers
 - Wellen mit einem, zwei und dann immer drei Gegnern. Nach dem Tod beginnt der
   Raum neu.
 - **Zielhilfe**: Beim Laufen zählt der nächste Gegner grob in Laufrichtung, im
