@@ -21,4 +21,4 @@ text = "Dungeon"
 [node name="CombatRoom" type="Button" parent="Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 56)
-text = "Kampfraum (Test)"
+text = "Test Modus"

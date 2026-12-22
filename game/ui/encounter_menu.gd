@@ -1,13 +1,21 @@
+class_name EncounterMenu
 extends HBoxContainer
-## Wählt im Testraum, gegen wen gekämpft wird. Antippen startet den Kampf neu.
-## "Miniboss", "Boss" und "Gegner" klappen je eine Liste auf. Beim Boss wählt man erst
-## den Körper, der Kopf startet dann den Kampf.
+## Menü des Test Modus: wählt, gegen wen gekämpft wird. Solange es offen ist, steht das
+## Spiel still. Beim Kampf bleibt nur der Pfeil oben rechts, der es wieder öffnet.
+## "Miniboss", "Boss" und "Gegner" zeigen je eine Liste. Beim Boss wählt man erst
+## den Körper, der Kopf startet dann den Kampf. Über jeder Liste stehen die Stufen für
+## Leben und Schaden, sie gelten ab dem nächsten Kampf.
 
 signal chosen(encounter: CombatRoom.Encounter)
 
 const BUTTON_SIZE := Vector2(58, 28)
+const ARROW_SIZE := Vector2(34, 28)
+const TO_MENU := preload("res://assets/arrow_left.png")
+const TO_FIGHT := preload("res://assets/arrow_right.png")
 const LIST_BUTTON_SIZE := Vector2(80, 28)
 const LIST_COLUMNS := 4
+const TIER_BUTTON_SIZE := Vector2(26, 28)
+const TIER_LABEL_WIDTH := 41.0
 const LIST_GAP := 5
 const IDLE_ALPHA := 0.55
 const LABELS: Dictionary[CombatRoom.Encounter, String] = {
@@ -21,32 +29,77 @@ const LABELS: Dictionary[CombatRoom.Encounter, String] = {
 static var _body := &"colossus"
 static var _both := false
 
+var is_open := false
+
 var _lists: Dictionary[CombatRoom.Encounter, Container] = {}
+var _tier_rows: Array[Container] = []
+var _choices: Array[Button] = []
+var _arrow: Button
+
+@onready var _shade: ColorRect = $"../Shade"
 
 
 func _ready() -> void:
 	theme = preload("res://ui/theme.tres")
+	process_mode = PROCESS_MODE_ALWAYS
 	for encounter in LABELS:
-		var action := _toggle.bind(encounter)
+		var action := _show_list.bind(encounter)
 		if encounter == CombatRoom.Encounter.WAVES:
 			action = func() -> void: chosen.emit(encounter)
-		add_child(_button(LABELS[encounter], BUTTON_SIZE, encounter == CombatRoom.encounter, IDLE_ALPHA, action))
+		_choices.append(_button(LABELS[encounter], BUTTON_SIZE, encounter == CombatRoom.encounter, 1.0, action))
+		add_child(_choices.back())
+	_arrow = _button("", ARROW_SIZE, false, IDLE_ALPHA, func() -> void:
+		if is_open:
+			close()
+		else:
+			open(true))
+	_arrow.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_arrow)
 	_build_enemies()
 	_build_minibosses()
 	_build_bosses()
 
 
-func open_list() -> void:
-	_toggle(CombatRoom.Encounter.SINGLE)
+func _process(_delta: float) -> void:
+	# Im Browser beendet das Drehen des Handys jede Pause, siehe StartGate.
+	if is_open and not get_tree().paused:
+		get_tree().paused = true
 
 
-func _toggle(encounter: CombatRoom.Encounter) -> void:
+## Hält das Spiel an. Mit [param can_resume] führt der Pfeil zurück in den Kampf.
+func open(can_resume: bool) -> void:
+	_set_open(true)
+	_arrow.visible = can_resume
+	var has_list := CombatRoom.encounter in _lists
+	_show_list(CombatRoom.encounter if has_list else CombatRoom.Encounter.SINGLE)
+
+
+func close() -> void:
+	_set_open(false)
+	_arrow.visible = true
+	for encounter in _lists:
+		_lists[encounter].visible = false
+
+
+func _set_open(wanted: bool) -> void:
+	is_open = wanted
+	get_tree().paused = wanted
+	_shade.visible = wanted
+	for choice in _choices:
+		choice.visible = wanted
+	_arrow.icon = TO_FIGHT if wanted else TO_MENU
+	_arrow.modulate.a = 1.0 if wanted else IDLE_ALPHA
+
+
+func _show_list(encounter: CombatRoom.Encounter) -> void:
 	for other in _lists:
-		_lists[other].visible = other == encounter and not _lists[other].visible
+		_lists[other].visible = other == encounter
 
 
 func _build_enemies() -> void:
-	var grid := _add_grid(_add_list(CombatRoom.Encounter.SINGLE))
+	var list := _add_list(CombatRoom.Encounter.SINGLE)
+	_add_tiers(list)
+	var grid := _add_grid(list)
 	for enemy in EnemyRoster.TITLES:
 		var is_current := CombatRoom.encounter == CombatRoom.Encounter.SINGLE \
 			and CombatRoom.single == enemy
@@ -57,7 +110,9 @@ func _build_enemies() -> void:
 
 
 func _build_minibosses() -> void:
-	var grid := _add_grid(_add_list(CombatRoom.Encounter.MINIBOSS))
+	var list := _add_list(CombatRoom.Encounter.MINIBOSS)
+	_add_tiers(list)
+	var grid := _add_grid(list)
 	for body in BossRoster.bodies():
 		var boss := BossRoster.mini(body)
 		grid.add_child(_button(BossRoster.PARTS[body].title, LIST_BUTTON_SIZE, CombatRoom.boss == boss, 1.0,
@@ -66,7 +121,11 @@ func _build_minibosses() -> void:
 
 func _build_bosses() -> void:
 	var list := _add_list(CombatRoom.Encounter.BOSS)
-	_fill_bosses(list)
+	_add_tiers(list)
+	var parts := VBoxContainer.new()
+	parts.add_theme_constant_override("separation", LIST_GAP)
+	list.add_child(parts)
+	_fill_bosses(parts)
 
 
 func _fill_bosses(list: Container) -> void:
@@ -102,6 +161,7 @@ func _add_list(encounter: CombatRoom.Encounter) -> Container:
 	var list := VBoxContainer.new()
 	list.name = LABELS[encounter]
 	list.theme = theme
+	list.process_mode = PROCESS_MODE_ALWAYS
 	list.visible = false
 	list.add_theme_constant_override("separation", LIST_GAP)
 	list.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -112,6 +172,38 @@ func _add_list(encounter: CombatRoom.Encounter) -> Container:
 	_lists[encounter] = list
 	add_sibling.call_deferred(list)
 	return list
+
+
+## Eine Zeile mit den Stufen für Leben und Schaden, gleich in allen Listen.
+func _add_tiers(list: Container) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", LIST_GAP)
+	list.add_child(row)
+	_tier_rows.append(row)
+	_fill_tiers(row)
+
+
+func _fill_tiers(row: Container) -> void:
+	for child in row.get_children():
+		row.remove_child(child)
+		child.queue_free()
+	_add_tier_buttons(row, "Leben", CombatRoom.health_tier,
+		func(tier: int) -> void: CombatRoom.health_tier = tier)
+	_add_tier_buttons(row, "Schaden", CombatRoom.damage_tier,
+		func(tier: int) -> void: CombatRoom.damage_tier = tier)
+
+
+func _add_tier_buttons(row: Container, title: String, current: int, choose: Callable) -> void:
+	var label := Label.new()
+	label.text = title
+	label.custom_minimum_size.x = TIER_LABEL_WIDTH
+	label.add_theme_font_override("font", Fonts.SMALL)
+	row.add_child(label)
+	for tier in Enemy.MAX_TIER + 1:
+		row.add_child(_button(str(tier), TIER_BUTTON_SIZE, tier == current, 1.0,
+			func() -> void:
+				choose.call(tier)
+				_tier_rows.map(_fill_tiers)))
 
 
 func _add_grid(list: Container, title := "") -> GridContainer:

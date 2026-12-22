@@ -37,6 +37,10 @@ Umgesetzt in Testraum und Dungeon.
   die Farbe ihres Schlüssels, Heilung ist ein goldener Kern statt eines Herzens.
 - **Licht**: Der Kern des Golems beleuchtet den Raum, Säulen werfen Schatten.
   Gegner glühen vor dem Angriff auf und bleiben auch im Schatten sichtbar.
+- **Stufen der Gegner**: `enemy_material.gdshader` färbt die Sprites nach der Lebensstufe
+  um, ein Teil der eigenen Farbe bleibt. Dornen und Hörner sitzen an einzelnen Teilen und
+  machen jede Bewegung mit. Neue Teile bekommen ihre in `tools/make_spike_sprites.py`, das
+  nach den anderen Skripten läuft und Bild und Tabelle (`game/actors/spikes.gd`) erzeugt.
 - **Echte Pixel**: Die Welt wird in 480x270 gezeichnet und dann vergrößert
   (`pixel_screen.gd`), die Bedienelemente liegen scharf darüber.
 

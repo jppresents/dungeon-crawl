@@ -52,7 +52,15 @@ static func title(name: StringName) -> String:
 
 
 ## Die Gegner hinter einem Namen, um [param at] herum. Meist einer, beim Schwarm mehrere.
-static func create(name: StringName, at: Vector2) -> Array[Enemy]:
+static func create(name: StringName, at: Vector2, health_tier := 0, damage_tier := 0) -> Array[Enemy]:
+	var result := _create(name, at)
+	for enemy in result:
+		enemy.health_tier = health_tier
+		enemy.damage_tier = damage_tier
+	return result
+
+
+static func _create(name: StringName, at: Vector2) -> Array[Enemy]:
 	var result: Array[Enemy] = []
 	if BossRoster.has(name):
 		result.append(BossRoster.create(name))

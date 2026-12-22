@@ -1,5 +1,5 @@
 extends Control
-## Auswahl beim Start: Dungeon oder Testraum für das Kampfgefühl.
+## Auswahl beim Start: Dungeon oder Test Modus.
 
 
 func _ready() -> void:

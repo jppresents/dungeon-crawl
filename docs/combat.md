@@ -17,6 +17,9 @@
 - Wächterstein, Schwarm und Schläfer werden keine Bosse.
 - Wer die Rolle gedrückt hält, rennt danach. Das ist nur zum Reisen durch geräumte Räume
   gedacht und deshalb im Kampf riskant, aber nirgends gesperrt.
+- Stärkere Gegner und Bosse erkennt man an zwei getrennten Stufen von 0 bis 3: Das
+  Material zeigt mehr Leben (Basalt, Eisen, Obsidian), Aufsätze zeigen mehr Schaden
+  und schnellere Angriffe (Dornen, Hörner, große glühende Hörner). Die Größe bleibt gleich.
 
 ## Umgesetzt im Testraum
 
@@ -28,14 +31,19 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 - Vorerst ohne Sound, auf Wunsch des Projektinhabers
 - Wellen: erst nur Nahkämpfer und Schützen, ab Welle 5 gemischt mit allen anderen.
   Nach Welle 12 wiederholt sich die letzte.
-- **Einzelne Gegner**: Der Knopf "Gegner" oben rechts klappt eine Liste auf. Wächterstein
+- **Menü**: "Test Modus" im Hauptmenü beginnt mit einem Menü. Solange es offen ist, steht
+  das Spiel still. Beim Kampf bleibt oben rechts ein Pfeil nach links, der es wieder
+  öffnet. Der Pfeil nach rechts führt dann zurück in den angehaltenen Kampf.
+- **Einzelne Gegner**: Der Knopf "Gegner" zeigt eine Liste. Wächterstein
   und Kernsprenger kommen mit Begleitung.
   Nach dem Tod beginnt der Raum neu.
+- **Stufen**: Über den Listen für Gegner, Miniboss und Boss stellt man Leben und Schaden
+  von 0 bis 3 ein. Sie gelten ab dem nächsten Kampf, für die Wellen nicht.
 - **Schütze**: hält Abstand und braucht freie Sicht. Zielt mit dünner Linie mit,
   legt sich mit breiter Linie fest und schießt dann. Zur Seite laufen genügt.
 - **Zielhilfe**: Beim Laufen zählt der nächste Gegner grob in Laufrichtung, im
   Stehen der nächste in jeder Richtung. Ohne Gegner geht der Schlag nach vorn.
-- **Bosstest**: "Miniboss" klappt alle Zwischenbosse auf. Bei "Boss" wählt man erst den
+- **Bosstest**: "Miniboss" zeigt alle Zwischenbosse. Bei "Boss" wählt man erst den
   Körper, der Kopf startet dann den Kampf. "4 Skills" gibt dem Kopf beide Fähigkeiten
   seines Zwischenbosses mit. Nach Sieg oder Tod beginnt derselbe Kampf neu.
 - Angriff gedrückt halten schlägt weiter
@@ -150,6 +158,19 @@ Regeln für neue Gegner:
   erscheint er im Testraum und im Dungeon. Prüfung in `run_enemy_tests.gd`.
 - Höchstens zwei Gegner pro Gruppe greifen aus der Ferne an (`FROM_AFAR`).
 - Türkis heißt geschützt, Rot gefährlich. Abgeprallte Treffer sprühen Funken.
+
+### Stufen
+
+`health_tier` und `damage_tier` in `enemy.gd`, im Dungeon vorerst immer 0. Die Werte sind
+Startwerte zum Abstimmen.
+
+- Leben: je Stufe halb so viel mehr wie auf Stufe 0, aufgerundet und mindestens eins.
+- Tempo: je Schadensstufe sind Angriffe 10 % schneller, auf Stufe 3 also 30 %. Das gilt für
+  Ausholen, Erholung und die Pausen dazwischen. Trefferphase, Geschosse und Benommenheit
+  bleiben gleich, damit Reichweiten und Warnflächen stimmen.
+- Schaden: je Stufe einer mehr. Die Explosion des Kernsprengers wächst nur gegen den Spieler.
+- Gerufene Splitterlinge und Hälften erben beide Stufen.
+- Der Wächterstein greift nicht an und trägt deshalb nie Aufsätze.
 
 ### Bosse
 

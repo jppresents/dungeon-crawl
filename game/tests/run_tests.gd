@@ -18,6 +18,7 @@ func _run() -> void:
 	for method in get_method_list():
 		if not method.name.begins_with("test_"):
 			continue
+		CombatRoom.is_choosing = false
 		change_scene_to_file(ROOM)
 		while current_scene == null or not current_scene.is_node_ready() or current_scene == room:
 			await process_frame
@@ -461,20 +462,52 @@ func test_boss_buttons() -> void:
 
 func choose_encounter(index: int) -> void:
 	var old := room.get_instance_id()
-	await tap(room.get_node("Interface/Encounters").get_child(index))
+	room._menu.open(true)
+	await tap(room._menu.get_child(index))
 	await until_reloaded(old)
 
 
 ## Klappt die Liste auf und startet den Steinkoloss, als Endboss mit dem Kopf Ansturm.
 func choose_boss(index: int) -> void:
-	var picker := room.get_node("Interface/Encounters")
+	var picker := room._menu
+	picker.open(true)
 	var old := room.get_instance_id()
 	await tap(picker.get_child(index))
 	var list: Container = picker._lists[index]
-	check(list.visible, "Liste klappt auf")
-	await tap(list.get_child(0).get_child(0) if index == CombatRoom.Encounter.MINIBOSS
-		else list.get_child(3).get_child(1))
+	check(list.visible, "Liste erscheint")
+	await tap(list.get_child(1).get_child(0) if index == CombatRoom.Encounter.MINIBOSS
+		else list.get_child(1).get_child(3).get_child(1))
 	await until_reloaded(old)
+
+
+func test_menu_stops_the_game() -> void:
+	CombatRoom.is_choosing = true
+	var old := room.get_instance_id()
+	reload_current_scene()
+	await until_reloaded(old)
+	check(room._menu.is_open and paused, "beginnt mit dem Menü")
+	check(enemy() == null and room.wave == 0, "noch kein Gegner")
+	check(not room._menu._arrow.visible, "kein Kampf, in den man zurück könnte")
+	old = room.get_instance_id()
+	await tap(room._menu.get_child(CombatRoom.Encounter.WAVES))
+	await until_reloaded(old)
+	check(not room._menu.is_open and not paused and enemy() != null, "Auswahl startet den Kampf")
+	check(not room._menu._choices[0].visible and room._menu._arrow.visible, "nur der Pfeil bleibt")
+
+	await ticks(60)
+	await tap(room._menu._arrow)
+	check(room._menu.is_open and paused, "Pfeil öffnet das Menü")
+	check(not player.attack.is_running(), "und löst keinen Angriff aus")
+	var at := enemy().global_position
+	await ticks(30)
+	check(enemy().global_position == at, "Gegner steht still")
+	paused = false
+	await process_frame
+	await process_frame
+	check(paused, "auch wenn das Handy gedreht wird")
+	await tap(room._menu._arrow)
+	check(not room._menu.is_open and not paused, "Pfeil führt zurück in den Kampf")
+	check(await until(func() -> bool: return enemy().global_position != at, 60), "der weitergeht")
 
 
 ## Tippt den Knopf wie ein Finger an, also durch die normale Eingabekette.

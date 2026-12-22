@@ -10,6 +10,7 @@ var _weapon: WeaponData
 
 
 func _initialize() -> void:
+	CombatRoom.is_choosing = false
 	scene_changed.connect(_lay_out)
 	change_scene_to_file.call_deferred("res://levels/combat_room.tscn")
 

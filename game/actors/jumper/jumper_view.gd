@@ -10,6 +10,11 @@ const COILS := 3
 const JUMP_HEIGHT := 52.0
 
 
+## Sein Horn sitzt mitten auf der Kuppel.
+func spike_room() -> float:
+	return super() + 4.0 if enemy.damage_tier else 0.0
+
+
 func _jumper() -> Jumper:
 	return actor as Jumper
 

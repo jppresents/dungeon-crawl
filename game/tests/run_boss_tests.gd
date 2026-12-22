@@ -234,16 +234,16 @@ func test_boss_type_split() -> void:
 ## Alle Knöpfe im Testraum starten den Kampf, der daraufsteht.
 func test_boss_type_buttons() -> void:
 	var picker := room.get_node("Interface/Encounters")
-	var minis := picker._lists[CombatRoom.Encounter.MINIBOSS].get_child(0) as Container
+	var minis := picker._lists[CombatRoom.Encounter.MINIBOSS].get_child(1) as Container
 	check(minis.get_child_count() == 6, "ein Knopf je Zwischenboss")
 	for i in 6:
 		picker = room.get_node("Interface/Encounters")
-		(picker._lists[CombatRoom.Encounter.MINIBOSS].get_child(0).get_child(i) as Button).pressed.emit()
+		(picker._lists[CombatRoom.Encounter.MINIBOSS].get_child(1).get_child(i) as Button).pressed.emit()
 		await until_reloaded(room.get_instance_id())
 		var boss := enemy() as Boss
 		check(boss.body.id == BossRoster.bodies()[i] and not boss.is_final, "Zwischenboss %d" % i)
 	picker = room.get_node("Interface/Encounters")
-	var list: Container = picker._lists[CombatRoom.Encounter.BOSS]
+	var list: Container = picker._lists[CombatRoom.Encounter.BOSS].get_child(1)
 	(list.get_child(1).get_child(2) as Button).pressed.emit()
 	await process_frame
 	var heads := list.get_child(3)
@@ -256,3 +256,36 @@ func test_boss_type_buttons() -> void:
 	check(room._hud.title == "Springwächter: Schild, Sprung, Faust, Laser", "Anzeige nennt sie")
 	picker = room.get_node("Interface/Encounters")
 	picker._both = false
+
+
+## Leben und jede Fähigkeit wachsen mit, die Vorlagen bleiben unberührt.
+func test_boss_type_tiers() -> void:
+	for name: StringName in [BossRoster.mini(&"thunder"), BossRoster.final(&"colossus", &"bombard", true)]:
+		var plain := EnemyRoster.create(name, CENTER)[0] as Boss
+		var strong := EnemyRoster.create(name, CENTER, 2, 3)[0] as Boss
+		for boss: Boss in [plain, strong]:
+			player.get_parent().add_child(boss)
+		check(strong.max_health == plain.max_health * 2, "%s: doppeltes Leben auf Stufe 2" % name)
+		for i in plain.skills.size():
+			var data := plain.skills[i].data
+			if data and data.damage:
+				check(strong.skills[i].data.damage == data.damage + 3, "%s: %s trifft härter" % [name, plain.skills[i].id])
+			if data:
+				check(is_equal_approx(strong.skills[i].data.windup * 1.3, data.windup)
+					and is_equal_approx(strong.skills[i].cooldown * 1.3, plain.skills[i].cooldown)
+					and strong.skills[i].data.active == data.active, "%s: %s ist schneller" % [name, plain.skills[i].id])
+		plain.free()
+		strong.free()
+
+
+func test_boss_type_halves_inherit_tiers() -> void:
+	var boss := EnemyRoster.create(BossRoster.final(&"colossus", &"geode"), CENTER + Vector2(100, 0), 1, 2)[0] as Boss
+	boss.arena = Rect2(Vector2.ZERO, CombatRoom.SIZE)
+	player.get_parent().add_child(boss)
+	boss.shatter()
+	await physics_frame
+	var halves := children(Boss).filter(func(one: Boss) -> bool: return not one.is_dead())
+	check(halves.size() == 2, "zwei Hälften")
+	for half: Boss in halves:
+		check(half.max_health == 9 and half.damage_tier == 2, "Hälfte erbt die Stufen")
+		check(half.skill(&"fist").data.damage == 3, "und schlägt damit zu")

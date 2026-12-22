@@ -54,6 +54,9 @@ func _ready() -> void:
 	circle.radius = radius
 	($Shape as CollisionShape2D).shape = circle
 	_walking_mask = collision_mask
+	for one in skills:
+		one.data = sharpened(one.data)
+		one.cooldown /= pace()
 	_queue = skills.duplicate()
 	# Der Kopf zeigt, was neu ist. Damit beginnt er auch.
 	_queue.reverse()
