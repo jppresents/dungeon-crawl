@@ -193,31 +193,49 @@ def floor_decor():
 def turned(name, size, shape):
     """Waffe in 32 Richtungen, beginnend rechts, im Uhrzeigersinn. Vorgezeichnet
     statt im Spiel gedreht, damit das Pixelraster sauber bleibt. Der Griff liegt
-    in der Mitte jeder Zelle. shape(along, across) nennt je Punkt die Farben
-    (dunkel, hell) oder None, along zählt vom Griff zur Spitze."""
+    in der Mitte jeder Zelle."""
     steps = 32
     sheet, _ = canvas(size * steps, size)
     for step in range(steps):
-        angle = math.tau * step / steps
-        cos, sin = math.cos(angle), math.sin(angle)
-        filled = {}
-        for y in range(size):
-            for x in range(size):
-                dx, dy = x - size / 2 + 0.5, y - size / 2 + 0.5
-                along, across = dx * cos + dy * sin, dy * cos - dx * sin
-                # Licht kommt von oben: die obere Kante der Klinge ist hell.
-                lit = across * cos < 0 or (abs(cos) < 0.1 and across * sin > 0)
-                colors = shape(along, across)
-                if colors:
-                    filled[x, y] = colors[lit]
         cell, draw = canvas(size, size)
-        for x, y in filled:
-            for neighbor in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                draw.point(neighbor, INK)
-        for point, color in filled.items():
-            draw.point(point, color)
+        draw_weapon(cell, draw, shape, math.tau * step / steps)
         sheet.paste(cell, (size * step, 0))
     save(name, sheet)
+
+
+def draw_weapon(cell, draw, shape, angle):
+    """shape(along, across) nennt je Punkt die Farben (dunkel, hell) oder None,
+    along zählt vom Griff zur Spitze."""
+    size = cell.width
+    cos, sin = math.cos(angle), math.sin(angle)
+    filled = {}
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - size / 2 + 0.5, y - size / 2 + 0.5
+            along, across = dx * cos + dy * sin, dy * cos - dx * sin
+            # Licht kommt von oben: die obere Kante der Klinge ist hell.
+            lit = across * cos < 0 or (abs(cos) < 0.1 and across * sin > 0)
+            colors = shape(along, across)
+            if colors:
+                filled[x, y] = colors[lit]
+    for x, y in filled:
+        for neighbor in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            draw.point(neighbor, INK)
+    for point, color in filled.items():
+        draw.point(point, color)
+
+
+def on_floor(name, shape, scale=1.0, shorten=0.0, angles=(-45,)):
+    """Die Waffe, wie sie am Boden liegt. Dort sind alle ungefähr gleich groß:
+    Lange Schäfte werden um shorten gekürzt, der Rest um scale vergrößert."""
+    def resized(along, across):
+        along, across = along / scale, across / scale
+        return shape(along if along > 6 else along - shorten, across)
+
+    cell, draw = canvas(96, 96)
+    for angle in angles:
+        draw_weapon(cell, draw, resized, math.radians(angle))
+    save(f"{name}_floor", cell.crop(cell.getbbox()))
 
 
 def weapons():
@@ -303,6 +321,14 @@ def weapons():
     turned("bow", 36, bow)
     turned("crossbow", 32, crossbow)
     turned("arrow", 24, arrow)
+
+    on_floor("sword", sword)
+    on_floor("daggers", lambda along, across: dagger(along * 0.6 + 5, across * 0.9), angles=(-135, -45))
+    on_floor("spear", lambda along, across: spear(along + 14, across), 0.9, 23)
+    on_floor("hammer", hammer, 0.75)
+    on_floor("scythe", scythe, 0.75, 6)
+    on_floor("bow", bow)
+    on_floor("crossbow", crossbow, 1.2)
 
 
 def key():

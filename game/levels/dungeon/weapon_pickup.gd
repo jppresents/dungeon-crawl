@@ -7,7 +7,6 @@ const REACH := 14.0
 const LEAVE_DISTANCE := 24.0
 ## Ab hier steht der Name darunter.
 const NAME_DISTANCE := 40.0
-const ICON_ANGLE := -PI / 4.0
 
 var weapon: WeaponData
 var player: Player
@@ -51,8 +50,7 @@ func _draw_shadow(canvas: Node2D) -> void:
 
 
 func _draw_icon(canvas: Node2D) -> void:
-	PixelArt.draw(canvas, weapon.frame(ICON_ANGLE),
-		-Vector2.from_angle(ICON_ANGLE) * weapon.center)
+	PixelArt.draw(canvas, weapon.floor_sprite)
 
 
 func _draw_name(canvas: Node2D) -> void:

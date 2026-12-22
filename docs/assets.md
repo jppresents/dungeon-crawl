@@ -25,6 +25,8 @@ Umgesetzt in Testraum und Dungeon.
 - **Waffen**: beim Laufen geschultert, Schläge abwechselnd von links und rechts. Dolche,
   Bogen und Armbrust zeigen nach vorn. Speer, Bogen und Armbrust liegen vor dem Körper. Alle sind in 32 Richtungen vorgezeichnet, statt im Spiel
   gedreht zu werden.
+- **Waffen am Boden** haben eigene Sprites (`on_floor()` in `make_sprites.py`) und sind
+  alle ungefähr gleich groß. Die Dolche liegen gekreuzt.
 - **Boden**: Fugen liegen immer rechts und unten an der Platte, deshalb Platten nie
   spiegeln. Risse und Moos liegen als eigene Ebene darüber.
 - **Mauerwerk**: `masonry.gd` zeichnet Boden, Mauern und Säulen, `runes.gd` Siegel und

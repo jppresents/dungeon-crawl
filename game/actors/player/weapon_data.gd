@@ -15,8 +15,8 @@ const STEPS := 32
 @export var style := Style.SWING
 ## Alle 32 Richtungen nebeneinander, der Griff liegt in der Mitte jeder Zelle.
 @export var sheet: Texture2D
-## So weit liegt die Mitte der Waffe vor dem Griff.
-@export var center := 0.0
+## Am Boden sind alle Waffen ungefähr gleich groß, unabhängig von der Größe in der Hand.
+@export var floor_sprite: Texture2D
 ## Eine in jeder Hand, sie schlagen abwechselnd zu.
 @export var paired := false
 ## Die Schneide zeigt nur in eine Richtung, deshalb kommt jeder Schlag von derselben Seite.
