@@ -15,6 +15,8 @@
 - Der Spalter ist eine Fähigkeit für Endbosse: Er zerfällt in zwei Zwischenbosse, die alles
   andere können. Ein Boss, der beschwört, ruft drei auf einmal.
 - Wächterstein, Schwarm und Schläfer werden keine Bosse.
+- Wer die Rolle gedrückt hält, rennt danach. Das ist nur zum Reisen durch geräumte Räume
+  gedacht und deshalb im Kampf riskant, aber nirgends gesperrt.
 
 ## Umgesetzt im Testraum
 
@@ -22,12 +24,7 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 
 - Grundangriff, Ausweichrolle, Nahkämpfer, Schütze, Trefferfeedback
 - Rolle mit 2 Sekunden Cooldown (Wunsch des Projektinhabers, Dauer im Test)
-- **Rennen**: Wer die Rolle gedrückt hält, rennt danach weiter, bis er loslässt,
-  angreift oder länger als 0,1 Sekunden stehen bleibt. Das Tempo baut sich nach der
-  Rolle über 1,5 Sekunden auf, ihr Cooldown läuft erst nach dem Rennen. Ab 0,5
-  Sekunden nach der Rolle zählt schon das Berühren eines Gegners als Treffer, und
-  jeder Treffer macht 1,5 Sekunden benommen. Es ist nur zum Reisen durch geräumte
-  Räume gedacht (Wunsch des Projektinhabers).
+- Rennen nach der Rolle, siehe [Rennen](#rennen)
 - Vorerst ohne Sound, auf Wunsch des Projektinhabers
 - Wellen: erst nur Nahkämpfer und Schützen, ab Welle 5 gemischt mit allen anderen.
   Nach Welle 12 wiederholt sich die letzte.
@@ -48,6 +45,27 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 
 Werte zum Abstimmen: `actors/player/weapons/` für die Waffen, `swing.tres` und `shot.tres` für die Gegner,
 `player.gd` für Rolle und Rennen, die Szenen der Figuren für Leben und Tempo.
+
+## Rennen
+
+Umgesetzt nach Vorgaben des Projektinhabers. Die Werte stehen in `player.gd`.
+
+| Regel | Wert | Einstellung |
+|---|---|---|
+| Tempo steigt nach der Rolle gleichmäßig | von 125 auf 210 in 1,5 s | `sprint_speed`, `sprint_build_up` |
+| Schonfrist nach der Rolle | 0,5 s | `sprint_grace` |
+| Benommen nach einem Treffer | 1,5 s | `sprint_stun_time` |
+| Stehen, ohne dass das Rennen endet | 0,1 s | `sprint_pause` |
+
+- Es endet beim Loslassen, beim Angriff, nach einem Treffer und beim Stehenbleiben. Danach
+  braucht es eine neue Rolle. Die kurze Pause erlaubt Richtungswechsel mit der Tastatur.
+- Nach der Schonfrist zählt schon das Berühren eines Gegners als Treffer, auch bei Bossen.
+  Unter der Erde oder in der Luft sind sie nicht zu berühren. Davor kosten nur ihre
+  Angriffe Leben, und niemand wird benommen.
+- Benommen kann man weder laufen noch angreifen oder rollen. Sterne zeigen es an.
+- Der Cooldown der Rolle steht beim Rennen still. Auf dem Knopf steht so lange "Sprint".
+- Rolle und Rennen ziehen zwei verblassende Nachbilder der Figur hinter sich her
+  (`GHOSTS` und `GHOST_DELAY` in `player_view.gd`).
 
 ## Hauptwaffen
 
