@@ -17,8 +17,8 @@ const LARGE_MARGIN := 16.0
 const LARGE_ROOM := Vector2(64, 40)
 const MIN_GAP := 6.0
 const MAX_GAP := 16.0
-## Symbole sind die Grafiken aus dem Spiel in dieser Vergrößerung.
-const ICON_ZOOM := 2.0
+## Symbole sind die Grafiken aus dem Spiel, höchstens in dieser Vergrößerung.
+const ICON_ZOOM := 1.5
 const OPEN_TIME := 0.35
 const CLOSE_TIME := 0.18
 const BACKDROP := Color(0.03, 0.035, 0.07, 0.85)
@@ -131,11 +131,13 @@ func _draw() -> void:
 				var locked := plan.lock != RoomPlan.NONE and plan.lock not in Dungeon.run.opened_locks
 				draw_line(box.call(plan).get_center(), box.call(parent).get_center(),
 					Door.key_color(plan.lock) if locked else Color(1, 1, 1, 0.4), lerpf(2.0, 10.0, shown))
+	var large_room: Vector2 = large[&"size"]
+	var icon_zoom := _icon_zoom(large_room.x / LARGE_ROOM.x) * room.x / large_room.x
 	for plan in known:
 		var area: Rect2 = box.call(plan)
 		_draw_room(plan, area, shown)
 		if shown > 0.0:
-			_draw_icon(plan, area.get_center(), ICON_ZOOM * room.x / LARGE_ROOM.x, shown)
+			_draw_icon(plan, area.get_center(), icon_zoom, shown)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -155,6 +157,13 @@ func _draw_room(plan: RoomPlan, area: Rect2, shown: float) -> void:
 		draw_set_transform(Vector2.ZERO)
 	var is_here := dungeon.current and dungeon.current.plan == plan
 	draw_rect(area, FRAME_HERE if is_here else FRAME, false, lerpf(1.0, 2.0, shown))
+
+
+## Abgerundet, bis ein Spritepixel ganze Bildschirmpixel füllt. Sonst wären die
+## Pixel eines Symbols verschieden groß.
+func _icon_zoom(shrink: float) -> float:
+	var screen_scale := get_viewport().get_screen_transform().get_scale().x
+	return maxf(1.0, floorf(ICON_ZOOM * shrink * screen_scale + 0.01)) / screen_scale
 
 
 ## Jedes Symbol zeichnet dieselbe Funktion wie im Spiel.

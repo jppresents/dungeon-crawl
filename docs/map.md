@@ -8,7 +8,8 @@ Antippen groß. Die große Karte hält das Spiel an, die nächste Eingabe schlie
 
 ## Entschieden
 
-- **Symbole sind die Grafiken aus dem Spiel**, zweifach vergrößert. Für die Karte
+- **Symbole sind die Grafiken aus dem Spiel**, bis zu 1,5-fach vergrößert (abgerundet auf
+  ganze Bildschirmpixel, damit sie sauber bleiben). Für die Karte
   werden keine eigenen Symbole gezeichnet.
 - Symbole erscheinen nur auf der großen Karte und nur in Räumen, in denen der
   Spieler schon war.
@@ -32,7 +33,7 @@ Soll etwas Neues auf die Karte (Händler, Rätsel, Items):
    Figuren und Gegenstände immer als Sprite aus `tools/make_sprites.py`. Bögen und
    schräge Linien wirken nur in der Spielwelt pixelig, auf der Karte sind sie glatt.
 2. In `DungeonMap._draw_icon` aufrufen. Position und Vergrößerung sind dort gesetzt.
-3. Platz im Raum: höchstens 30x18 Pixel in Originalgröße. Bisher hat jeder Raum
+3. Platz im Raum: höchstens 40x24 Pixel in Originalgröße. Bisher hat jeder Raum
    höchstens ein Symbol, für mehrere fehlt noch eine Anordnung.
 4. Tabelle oben und `test_map_marks_known_things` ergänzen.
 
