@@ -78,9 +78,7 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
 - Gegner verlassen ihren Raum nicht. Eine Sperre in den Türen hält nur sie auf,
   deshalb brauchen sie weiter keine Wegfindung.
 - Unbekannte Räume bleiben dunkel. Eine kleine Karte zeigt, was bekannt ist.
-- Antippen oder M vergrößert die Karte und hält das Spiel an, die nächste Eingabe
-  schließt sie. Groß zeigt sie in besuchten Räumen auch Bosse (besiegt: blass) und
-  Schlüssel, die dort noch liegen.
+  Groß zeigt sie auch Bosse und Schlüssel, siehe [map.md](map.md).
 - Kerne heilen: klein nach Kampfräumen, groß im Schatzraum und nach dem Miniboss.
 - Der Seed steht als "Level" oben links. `?seed=123` an der Adresse öffnet genau
   diesen Level.

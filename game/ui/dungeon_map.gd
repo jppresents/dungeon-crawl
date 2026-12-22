@@ -1,20 +1,36 @@
 class_name DungeonMap
 extends Node2D
 ## Karte der bekannten Räume. Klein oben rechts, mit der Taste M oder durch
-## Antippen groß in der Mitte. Groß zeigt sie auch Schlüssel und Bosse und hält
+## Antippen groß in der Mitte. Groß zeigt sie auch, was in den Räumen ist, und hält
 ## das Spiel an, bis die nächste Eingabe sie wieder schließt.
+## Regeln für Symbole und Räume: docs/map.md
+
+const GuardianView := preload("res://actors/melee/melee_enemy_view.gd")
 
 const CELL := Vector2(17, 13)
 const ROOM := Vector2(13, 9)
 const MARGIN := 12.0
 ## Rand um die kleine Karte, der beim Antippen noch zählt.
 const TOUCH_MARGIN := 10.0
-const LARGE_MARGIN := 36.0
-const MAX_SCALE := 5.0
+const LARGE_MARGIN := 16.0
+## Ein Raum zeigt eine Bodenplatte in ICON_ZOOM und hat Platz für den Kopf des Bosses.
+const LARGE_ROOM := Vector2(64, 40)
+const MIN_GAP := 6.0
+const MAX_GAP := 16.0
+## Symbole sind die Grafiken aus dem Spiel in dieser Vergrößerung.
+const ICON_ZOOM := 2.0
 const OPEN_TIME := 0.35
 const CLOSE_TIME := 0.18
 const BACKDROP := Color(0.03, 0.035, 0.07, 0.85)
-const BONE := Color("f3ead8")
+const FRAME := Color("8b8f9c")
+const FRAME_HERE := Color.WHITE
+## Bekannt, aber noch nicht besucht.
+const UNVISITED := Color(0.45, 0.45, 0.5)
+const BEATEN_ALPHA := 0.4
+const BOSS_HEADS: Dictionary[RoomTemplate.Kind, Texture2D] = {
+	RoomTemplate.Kind.MINIBOSS: preload("res://assets/miniboss_head_front.png"),
+	RoomTemplate.Kind.BOSS: preload("res://assets/boss_head_front.png"),
+}
 
 var dungeon: Dungeon
 var is_open := false
@@ -67,20 +83,12 @@ func small_area() -> Rect2:
 
 
 func is_boss_marked(plan: RoomPlan) -> bool:
-	return _is_visited(plan) and plan.kind in [RoomTemplate.Kind.MINIBOSS, RoomTemplate.Kind.BOSS]
+	return _is_visited(plan) and plan.kind in BOSS_HEADS
 
 
 ## Nur Schlüssel, die noch im Raum liegen.
 func is_key_marked(plan: RoomPlan) -> bool:
 	return _is_visited(plan) and plan.key != RoomPlan.NONE and plan.key not in Dungeon.run.keys
-
-
-## Schlüssel um [param center], auch für die Anzeige der eingesammelten.
-static func draw_key(canvas: CanvasItem, center: Vector2, tint: Color, zoom := 1.0) -> void:
-	var ring := center - Vector2(4.5, 0) * zoom
-	canvas.draw_arc(ring, 3.5 * zoom, 0, TAU, 16, tint, 2.0 * zoom)
-	canvas.draw_line(ring + Vector2(3, 0) * zoom, ring + Vector2(12, 0) * zoom, tint, 2.0 * zoom)
-	canvas.draw_line(ring + Vector2(11, 0) * zoom, ring + Vector2(11, 4) * zoom, tint, 2.0 * zoom)
 
 
 func _is_press(event: InputEvent) -> bool:
@@ -108,63 +116,67 @@ func _draw() -> void:
 	draw_rect(get_viewport_rect(), Color(BACKDROP, BACKDROP.a * shown))
 	var known := _known_rooms()
 	var cells := _known_cells(known)
-	var small := small_area()
-	var screen := get_viewport_rect().size
-	var fit := (screen - Vector2.ONE * LARGE_MARGIN * 2) / small.size
-	var large_zoom := minf(MAX_SCALE, minf(fit.x, fit.y))
-	var large_corner := (screen - small.size * large_zoom) / 2.0
-	var zoom := lerpf(1.0, large_zoom, _openness)
-	var origin := small.position.lerp(large_corner, _openness) - Vector2(cells.position) * CELL * zoom
+	var large := _large_grid(cells.size)
+	var room := ROOM.lerp(large[&"size"], _openness)
+	var pitch := CELL.lerp(large[&"pitch"], _openness)
+	var origin := small_area().position.lerp(large[&"corner"], _openness) - Vector2(cells.position) * pitch
+	var box := func(plan: RoomPlan) -> Rect2: return Rect2(origin + Vector2(plan.cell) * pitch, room)
 
 	for plan in known:
 		if plan.parent != RoomPlan.NONE:
 			var parent := Dungeon.run.layout.rooms[plan.parent]
 			if parent in known and (_is_visited(plan) or _is_visited(parent)):
 				var locked := plan.lock != RoomPlan.NONE and plan.lock not in Dungeon.run.opened_locks
-				draw_line(_box(origin, zoom, plan).get_center(), _box(origin, zoom, parent).get_center(),
-					Door.key_color(plan.lock) if locked else Color(1, 1, 1, 0.4), 2.0 * zoom)
+				draw_line(box.call(plan).get_center(), box.call(parent).get_center(),
+					Door.key_color(plan.lock) if locked else Color(1, 1, 1, 0.4), lerpf(2.0, 10.0, shown))
 	for plan in known:
-		var box := _box(origin, zoom, plan)
-		draw_rect(box, Color("14151f"))
-		draw_rect(box, Color(_room_color(plan), 0.85 if _is_visited(plan) else 0.3))
-		if dungeon.current and dungeon.current.plan == plan:
-			draw_rect(box, Color.WHITE, false, lerpf(1.5, 3.0, shown))
+		var area: Rect2 = box.call(plan)
+		_draw_room(plan, area, shown)
 		if shown > 0.0:
-			_draw_marks(plan, box, zoom, shown)
-
-
-func _draw_marks(plan: RoomPlan, box: Rect2, zoom: float, alpha: float) -> void:
-	if is_boss_marked(plan):
-		var beaten := dungeon.rooms[plan.id].is_cleared
-		_draw_skull(box.get_center(), zoom * 0.5, plan.kind == RoomTemplate.Kind.BOSS,
-			alpha * (0.35 if beaten else 1.0))
-	if is_key_marked(plan):
-		# Dunkle Plakette, sonst verschwindet ein goldener Schlüssel im goldenen Raum.
-		var badge := Rect2(box.get_center(), Vector2.ZERO).grow_individual(
-			5.0 * zoom, 3.0 * zoom, 5.0 * zoom, 3.0 * zoom)
-		draw_rect(badge, Color(Masonry.OUTLINE, alpha))
-		draw_key(self, badge.get_center(), Color(Door.key_color(plan.key), alpha), zoom * 0.5)
-
-
-## Der Boss trägt Hörner, der Miniboss nicht.
-func _draw_skull(center: Vector2, zoom: float, horned: bool, alpha: float) -> void:
-	var bone := Color(BONE, alpha)
-	var hollow := Color(Masonry.OUTLINE, alpha)
-	draw_set_transform(center, 0.0, Vector2.ONE * zoom)
-	if horned:
-		for side: float in [-1.0, 1.0]:
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(side * 3, -4), Vector2(side * 5.5, -1.5), Vector2(side * 8, -7)]), bone)
-	draw_circle(Vector2(0, -1), 5, bone)
-	draw_rect(Rect2(-3, 3, 6, 3), bone)
-	for side: float in [-1.0, 1.0]:
-		draw_circle(Vector2(side * 2, -0.5), 1.4, hollow)
-		draw_line(Vector2(side, 4), Vector2(side, 6), hollow, 0.6)
+			_draw_icon(plan, area.get_center(), ICON_ZOOM * room.x / LARGE_ROOM.x, shown)
 	draw_set_transform(Vector2.ZERO)
 
 
-func _box(origin: Vector2, zoom: float, plan: RoomPlan) -> Rect2:
-	return Rect2(origin + Vector2(plan.cell) * CELL * zoom, ROOM * zoom)
+## Klein ist ein Raum eine Farbfläche, groß eine Bodenplatte im Farbton des Raums.
+func _draw_room(plan: RoomPlan, area: Rect2, shown: float) -> void:
+	draw_rect(area, Color("14151f"))
+	draw_rect(area, Color(_room_color(plan), 0.85 if _is_visited(plan) else 0.3))
+	if shown > 0.0:
+		var variant := plan.id % Masonry.FLOOR_VARIANTS
+		var tint: Color = DungeonRoomView.TINTS.get(plan.kind, Color.WHITE) \
+			if _is_visited(plan) else UNVISITED
+		draw_texture_rect_region(Masonry.FLOOR, area, Rect2(
+			Vector2(variant * Masonry.FLOOR_TILE.x, 0), LARGE_ROOM / ICON_ZOOM), Color(tint, shown))
+	var is_here := dungeon.current and dungeon.current.plan == plan
+	draw_rect(area, FRAME_HERE if is_here else FRAME, false, lerpf(1.0, 2.0, shown))
+
+
+## Jedes Symbol zeichnet dieselbe Funktion wie im Spiel.
+func _draw_icon(plan: RoomPlan, center: Vector2, zoom: float, alpha: float) -> void:
+	draw_set_transform(center.round(), 0.0, Vector2.ONE * zoom)
+	if is_boss_marked(plan):
+		var beaten := dungeon.rooms[plan.id].is_cleared
+		GuardianView.draw_portrait(self, BOSS_HEADS[plan.kind],
+			Masonry.OUTLINE if beaten else Glow.DANGER, alpha * (BEATEN_ALPHA if beaten else 1.0))
+	if is_key_marked(plan):
+		Pickup.draw_key(self, plan.key, alpha)
+	draw_set_transform(Vector2.ZERO)
+
+
+## Größe, Abstand und Ecke der großen Karte. Erst rücken die Räume zusammen, nur
+## bei sehr langen Leveln werden sie auch kleiner.
+func _large_grid(steps: Vector2i) -> Dictionary[StringName, Vector2]:
+	var space := get_viewport_rect().size - Vector2.ONE * LARGE_MARGIN * 2
+	var gaps := Vector2(steps)
+	var free := (space - LARGE_ROOM * (gaps + Vector2.ONE)) / gaps.max(Vector2.ONE)
+	var gap := free.clampf(MIN_GAP, MAX_GAP).floor()
+	var total := LARGE_ROOM * (gaps + Vector2.ONE) + gap * gaps
+	var shrink := minf(1.0, minf(space.x / total.x, space.y / total.y))
+	return {
+		&"size": LARGE_ROOM * shrink,
+		&"pitch": (LARGE_ROOM + gap) * shrink,
+		&"corner": ((get_viewport_rect().size - total * shrink) / 2.0).round(),
+	}
 
 
 func _known_rooms() -> Array[RoomPlan]:

@@ -1,6 +1,9 @@
 extends EnemyView
 ## Steinwächter mit großen Fäusten, die er zum Schlag über den Kopf hebt.
 
+## Breite des Kopfs bei einfacher Größe.
+const HEAD_WIDTH := 12.0
+
 ## Namensanfang der Sprites in assets/. Miniboss und Boss haben eigene.
 @export var sprites := "guardian"
 
@@ -52,9 +55,19 @@ func _fist(side: float) -> Vector2:
 
 func draw_eyes(canvas: Node2D) -> void:
 	if shows_face():
-		var slit := _head() + Vector2(-3 * size + roundf(actor.facing.x), 0)
-		canvas.draw_rect(Rect2(slit.round(), Vector2(6, 2) * size), eye_color())
+		_draw_slit(canvas, _head() + Vector2(roundf(actor.facing.x), 0), size, eye_color())
 		if size > 1.0:
 			# Glühender Kern in der Brust, nur bei den Bossen.
 			var core := Vector2(-1.5, -5.5) * size + Vector2(0, bob())
 			canvas.draw_rect(Rect2(core.round(), Vector2.ONE * roundf(3 * size)), eye_color())
+
+
+## Kopf von vorn um den Ursprung, für die Karte. Wer zeichnet, muss [param head]
+## behalten, sonst ist die Textur beim Anzeigen schon wieder freigegeben.
+static func draw_portrait(canvas: CanvasItem, head: Texture2D, eyes: Color, alpha: float) -> void:
+	canvas.draw_texture(head, (-head.get_size() / 2.0).round(), Color(1, 1, 1, alpha))
+	_draw_slit(canvas, Vector2.ZERO, head.get_width() / HEAD_WIDTH, Color(eyes, alpha))
+
+
+static func _draw_slit(canvas: CanvasItem, head: Vector2, scaling: float, color: Color) -> void:
+	canvas.draw_rect(Rect2((head + Vector2(-3 * scaling, 0)).round(), Vector2(6, 2) * scaling), color)

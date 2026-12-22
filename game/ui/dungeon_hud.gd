@@ -15,7 +15,10 @@ func _status() -> String:
 
 func _draw() -> void:
 	super()
-	var x := 28.5 + player.max_health * 14
+	var x := 24.0 + player.max_health * 14
 	for key in Dungeon.run.unused_keys():
-		DungeonMap.draw_key(self, Vector2(x, 16), Door.key_color(key))
+		var tint := Door.key_color(key)
+		draw_arc(Vector2(x, 16), 3.5, 0, TAU, 12, tint, 2.0)
+		draw_line(Vector2(x + 3, 16), Vector2(x + 12, 16), tint, 2.0)
+		draw_line(Vector2(x + 11, 16), Vector2(x + 11, 20), tint, 2.0)
 		x += 20

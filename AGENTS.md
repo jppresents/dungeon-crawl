@@ -29,6 +29,7 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 | Thema | Dokument |
 |---|---|
 | Levelgenerierung | [docs/level-generation.md](docs/level-generation.md) |
+| Karte und ihre Symbole | [docs/map.md](docs/map.md) |
 | Kampf und Gegner | [docs/combat.md](docs/combat.md) |
 | Fähigkeiten | [docs/abilities.md](docs/abilities.md) |
 | Fortschritt, Tod, Beute | [docs/progression.md](docs/progression.md) |

@@ -45,11 +45,7 @@ func _draw_shadow(canvas: Node2D) -> void:
 
 func _draw_icon(canvas: Node2D) -> void:
 	if key != RoomPlan.NONE:
-		var tint := Door.key_color(key)
-		canvas.draw_arc(Vector2(-5, 0), 4, 0, TAU, 16, tint, 2.5)
-		canvas.draw_line(Vector2(-1, 0), Vector2(9, 0), tint, 2.5)
-		canvas.draw_line(Vector2(8, 0), Vector2(8, 5), tint, 2.5)
-		canvas.draw_line(Vector2(4, 0), Vector2(4, 4), tint, 2.0)
+		draw_key(canvas, key)
 		return
 	# Glühender Kern wie in der Brust des Golems, in der Form der Lebensanzeige.
 	var size := 5.0 if heal > 1 else 3.5
@@ -58,3 +54,12 @@ func _draw_icon(canvas: Node2D) -> void:
 	canvas.draw_rect(Rect2(-Vector2.ONE * (size + 1), Vector2.ONE * (size + 1) * 2), Masonry.OUTLINE)
 	canvas.draw_rect(Rect2(-Vector2.ONE * size, Vector2.ONE * size * 2), Glow.GOLD)
 	canvas.draw_rect(Rect2(-Vector2.ONE * (size - 2), Vector2.ONE * (size - 2) * 2), Glow.GOLD_BRIGHT)
+
+
+## Auch für die Karte.
+static func draw_key(canvas: CanvasItem, which: int, alpha := 1.0) -> void:
+	var tint := Color(Door.key_color(which), alpha)
+	canvas.draw_arc(Vector2(-5, 0), 4, 0, TAU, 16, tint, 2.5)
+	canvas.draw_line(Vector2(-1, 0), Vector2(9, 0), tint, 2.5)
+	canvas.draw_line(Vector2(8, 0), Vector2(8, 5), tint, 2.5)
+	canvas.draw_line(Vector2(4, 0), Vector2(4, 4), tint, 2.0)
