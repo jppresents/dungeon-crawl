@@ -16,10 +16,14 @@ const ENEMIES: Dictionary[StringName, PackedScene] = {
 ## durch Türen, während Spieler und Schüsse durchkommen.
 const ENEMY_BARRIER := 1 << 3
 const WAVE_PAUSE := 0.8
+## Leben von Miniboss und Boss je weiterem Mitspieler, als Anteil des normalen.
+const BOSS_HEALTH_PER_PLAYER := 0.7
+const BOSSES: Array[StringName] = [&"miniboss", &"boss"]
+## Mehr passen nicht in einen Raum.
+const MAX_CROWD := 10
 
 var plan: RoomPlan
 var door_directions: Array[Vector2] = []
-var player: Player
 ## Hier kommen Gegner hinein, damit sie sich mit dem Spieler richtig überdecken.
 var actors: Node2D
 
@@ -27,9 +31,13 @@ var is_cleared := false
 var is_fighting := false
 var wave := 0
 
+## Kennung des zuletzt erschienenen Gegners, im Koop bei allen gleich.
+static var last_enemy_id := 0
+
 var _gates: Array[Door] = []
 var _enemies: Array[Enemy] = []
-var _alive := 0
+## Im Durchgangsraum sind die zusätzlichen Gegner für Mitspieler schon da.
+var _is_crowded := false
 
 
 func _ready() -> void:
@@ -40,7 +48,7 @@ func _ready() -> void:
 	add_child(DungeonRoomView.new())
 	if plan.waves.is_empty():
 		is_cleared = true
-	elif not plan.locks_in():
+	elif not plan.locks_in() and not Coop.is_guest():
 		_spawn(plan.waves[0], false)
 
 
@@ -56,11 +64,15 @@ func reveal() -> void:
 			enemy.visible = true
 
 
-func enter() -> void:
+## Mit [param may_fight] = false beginnt kein Kampf, weil schon woanders einer läuft.
+func enter(may_fight := true) -> void:
+	if not plan.locks_in() and not is_cleared and not _is_crowded:
+		_is_crowded = true
+		_add_enemies(_extra(plan.waves[0]), true)
 	for enemy in _enemies:
 		if is_instance_valid(enemy):
 			enemy.set_physics_process(true)
-	if plan.locks_in() and not is_cleared and not is_fighting:
+	if plan.locks_in() and not is_cleared and not is_fighting and may_fight:
 		is_fighting = true
 		for gate in _gates:
 			gate.set_closed(true)
@@ -75,35 +87,92 @@ func leave() -> void:
 
 
 func _next_wave() -> void:
-	if player.is_dead():
+	# Im Koop kann noch jemand aufgeweckt werden.
+	if Coop.session == null and Player.all(get_tree())[0].is_dead():
 		return
 	wave += 1
-	_spawn(plan.waves[wave - 1], true)
+	var group := plan.waves[wave - 1]
+	_spawn(group + _extra(group), true)
 	wave_started.emit()
 
 
+## Weitere Gegner für Mitspieler: je einer mehr, in derselben Mischung.
+func _extra(group: Array) -> Array:
+	var extra := []
+	if group[0] in BOSSES:
+		return extra
+	for i in mini(Player.all(get_tree()).size() - 1, MAX_CROWD - group.size()):
+		extra.append(group[i % group.size()])
+	return extra
+
+
 func _spawn(group: Array, awake: bool) -> void:
+	_enemies.clear()
+	_add_enemies(group, awake)
+
+
+func _add_enemies(group: Array, awake: bool) -> void:
 	# Die entferntesten Punkte zuerst, damit niemand neben dem Spieler erscheint.
 	var spawns := Array(plan.template.spawns)
-	var from := player.global_position - global_position
+	var players := Player.all(get_tree())
+	var distance := func(spawn: Vector2) -> float:
+		return players.map(func(player: Player) -> float:
+			return player.global_position.distance_squared_to(plan.center + spawn)).min()
 	spawns.sort_custom(func(a: Vector2, b: Vector2) -> bool:
-		return a.distance_squared_to(from) > b.distance_squared_to(from))
-	_enemies.clear()
-	_alive = group.size()
+		return distance.call(a) > distance.call(b))
 	for i in group.size():
-		var enemy: Enemy = ENEMIES[group[i]].instantiate()
-		enemy.position = plan.center + spawns[i]
-		enemy.collision_mask |= ENEMY_BARRIER
-		enemy.died.connect(_on_enemy_died)
-		enemy.visible = visible
-		actors.add_child(enemy)
+		# Reichen die Punkte nicht, kommt der Rest etwas weiter innen dazu.
+		var spawn: Vector2 = spawns[i % spawns.size()]
+		spawn = spawn.move_toward(Vector2.ZERO, floorf(float(i) / spawns.size()) * 30.0)
+		last_enemy_id = last_enemy_id % 65535 + 1
+		var enemy := add_enemy(group[i], last_enemy_id, plan.center + spawn)
+		if group[i] in BOSSES:
+			enemy.max_health = roundi(enemy.max_health
+				* (1.0 + BOSS_HEALTH_PER_PLAYER * (players.size() - 1)))
+			enemy.health = enemy.max_health
 		enemy.set_physics_process(awake)
-		_enemies.append(enemy)
+
+
+func add_enemy(kind: StringName, id: int, at: Vector2) -> Enemy:
+	var enemy: Enemy = ENEMIES[kind].instantiate()
+	enemy.kind = kind
+	enemy.net_id = id
+	enemy.is_puppet = Coop.is_guest()
+	enemy.position = at
+	enemy.collision_mask |= ENEMY_BARRIER
+	enemy.died.connect(_on_enemy_died)
+	enemy.visible = visible
+	actors.add_child(enemy)
+	_enemies.append(enemy)
+	return enemy
+
+
+## Alle, die noch im Level sind, auch gerade besiegte.
+func enemies() -> Array[Enemy]:
+	var result: Array[Enemy] = []
+	for enemy: Variant in _enemies:
+		if is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
+			result.append(enemy)
+	return result
+
+
+## Beim Gast: Stand des Raums vom Host.
+func follow(new_wave: int, fighting: bool, now_cleared: bool) -> void:
+	if fighting != is_fighting:
+		is_fighting = fighting
+		for gate in _gates:
+			gate.set_closed(fighting)
+	if new_wave != wave:
+		wave = new_wave
+		if fighting:
+			wave_started.emit()
+	if now_cleared and not is_cleared:
+		is_cleared = true
+		cleared.emit()
 
 
 func _on_enemy_died() -> void:
-	_alive -= 1
-	if _alive > 0:
+	if Coop.is_guest() or enemies().any(func(enemy: Enemy) -> bool: return not enemy.is_dead()):
 		return
 	if plan.locks_in() and wave < plan.waves.size():
 		get_tree().create_timer(WAVE_PAUSE, false).timeout.connect(_next_wave)

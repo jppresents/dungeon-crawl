@@ -7,6 +7,8 @@ var dungeon: Dungeon
 
 func _status() -> String:
 	var text := "Level %d" % Dungeon.run.layout.level_seed
+	if dungeon.sync:
+		text += "   " + dungeon.sync.status()
 	var room := dungeon.current
 	if room and room.is_fighting and room.plan.waves.size() > 1:
 		text += "   Welle %d/%d" % [room.wave, room.plan.waves.size()]

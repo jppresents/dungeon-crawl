@@ -7,6 +7,8 @@ enum Phase { NONE, WINDUP, ACTIVE, RECOVERY }
 var phase := Phase.NONE
 var data: AttackData
 var direction := Vector2.RIGHT
+## Zählt die Angriffe, von 0 bis 255 im Kreis. Nur für das Netz.
+var count := 0
 
 var _elapsed := 0.0
 var _already_hit: Array[Actor] = []
@@ -16,12 +18,32 @@ func start(new_data: AttackData, new_direction: Vector2) -> void:
 	data = new_data
 	direction = new_direction
 	phase = Phase.WINDUP
+	count = (count + 1) % 256
 	_elapsed = 0.0
 	_already_hit.clear()
 
 
 func cancel() -> void:
 	phase = Phase.NONE
+
+
+## Übernimmt einen Angriff, der auf einem anderen Gerät läuft. Einmal übernommen,
+## läuft er hier mit [method tick] selbst weiter, damit keine Phase verloren geht.
+## Gibt zurück, ob ein neuer begonnen hat.
+func follow(state: AttackState, new_data: AttackData) -> bool:
+	if state.count == count:
+		if state.phase == Phase.NONE:
+			cancel()
+		elif phase == Phase.WINDUP:
+			direction = state.direction
+		return false
+	count = state.count
+	phase = state.phase
+	data = new_data
+	direction = state.direction
+	_elapsed = state.progress * _duration()
+	_already_hit.clear()
+	return is_running()
 
 
 func is_running() -> bool:

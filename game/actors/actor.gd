@@ -61,6 +61,16 @@ func living_targets() -> Array[Actor]:
 	return result
 
 
+## Null, wenn keines lebt.
+func nearest_target() -> Actor:
+	var best: Actor = null
+	for target in living_targets():
+		if best == null or global_position.distance_squared_to(target.global_position) \
+				< global_position.distance_squared_to(best.global_position):
+			best = target
+	return best
+
+
 func start_attack(direction: Vector2) -> void:
 	facing = direction
 	attack.start(attack_data, direction)
@@ -72,6 +82,10 @@ func advance(wanted: Vector2, delta: float) -> void:
 	velocity = wanted + knockback
 	knockback = knockback.move_toward(Vector2.ZERO, KNOCKBACK_FADE * delta)
 	move_and_slide()
+	run_attack(delta)
+
+
+func run_attack(delta: float) -> void:
 	var was_winding_up := attack.phase == AttackRunner.Phase.WINDUP
 	attack.tick(delta)
 	if was_winding_up and attack.phase == AttackRunner.Phase.ACTIVE and attack.data.is_ranged():

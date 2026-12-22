@@ -17,6 +17,9 @@ const STRIDE := 0.13
 ## 0: zusammengesetzt, 1: Teile weit verstreut.
 var scatter := 0.0
 
+## Kleiner als 1: läuft langsamer, für die Trefferpause im Koop.
+var pace_scale := 1.0
+
 var _flash_left := 0.0
 var _walk := 0.0
 var _part := 0
@@ -36,6 +39,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	delta *= pace_scale
 	_flash_left = maxf(0.0, _flash_left - delta)
 	var pace := actor.velocity.length()
 	_walk = _walk + pace * STRIDE * delta if pace > 5.0 else 0.0

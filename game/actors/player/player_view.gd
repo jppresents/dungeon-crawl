@@ -22,6 +22,8 @@ const CARRY_LEAN := 0.75
 const CARRY_SPEED := 14.0
 
 const LAMP_ENERGY := 1.4
+## Licht der Mitspieler gegenüber dem eigenen.
+const REMOTE_LAMP := 0.7
 const COLLAPSE_TIME := 0.5
 const BLINK_EVERY := 3.2
 
@@ -34,6 +36,7 @@ const BODY_SHARE := 0.65
 ## Anteil des Teleports, den ein einzelner Funke unterwegs ist.
 const SPARK_LIFE := 0.35
 const SPARK_RISE := 30.0
+const REVIVE_CENTER := Vector2(0, 2)
 ## Heller Stein des Golems, wie in seinen Sprites.
 const STONE := Color("f3e4c0")
 
@@ -62,10 +65,13 @@ func _ready() -> void:
 	_sparks = Glow.layer(_draw_sparks)
 	add_child(_sparks)
 	actor.attack_started.connect(func() -> void: _swing = -_swing)
-	_lamp = Glow.light(Glow.LARGE, Color("ffb765"), LAMP_ENERGY, Glow.GROUND_LAYER)
-	_lamp.shadow_enabled = true
+	# Ohne Schatten schiene das große Licht durch die Wände.
+	var texture := Glow.SMALL if (actor as Player).is_remote else Glow.LARGE
+	_lamp = Glow.light(texture, Color("ffb765"), LAMP_ENERGY, Glow.GROUND_LAYER)
+	# Schatten kosten auf dem Handy viel, deshalb wirft sie nur das eigene Licht.
+	_lamp.shadow_enabled = not (actor as Player).is_remote
 	_lamp.shadow_color = Color(0, 0, 0, 0.75)
-	_lamp_on_objects = Glow.light(Glow.LARGE, _lamp.color, LAMP_ENERGY, Glow.OBJECT_LAYER)
+	_lamp_on_objects = Glow.light(texture, _lamp.color, LAMP_ENERGY, Glow.OBJECT_LAYER)
 	add_child(_lamp)
 	add_child(_lamp_on_objects)
 
@@ -85,9 +91,10 @@ func _animate(delta: float) -> void:
 		shader.set_shader_parameter("gone", minf(1.0, gone / BODY_SHARE))
 		shader.set_shader_parameter("glow", player.warp_color)
 	_sparks.queue_redraw()
-	if player.is_dead():
-		scatter = move_toward(scatter, 0.6, delta / COLLAPSE_TIME)
+	scatter = move_toward(scatter, 0.6 if player.is_dead() else 0.0, delta / COLLAPSE_TIME)
 	var lamp := LAMP_ENERGY * (1.0 + 0.04 * sin(_time * 5.0) + 0.03 * sin(_time * 13.0))
+	if player.is_remote:
+		lamp *= REMOTE_LAMP
 	_lamp.energy = lamp * (1.0 - scatter * 1.4) * (1.0 - gone)
 	_lamp_on_objects.energy = _lamp.energy
 	_body = Vector2(0, -1 + bob())
@@ -179,24 +186,25 @@ func _draw_under(canvas: Node2D) -> void:
 		draw_shadow(canvas, 8 * (1.0 - gone))
 	if (actor as Player).is_dodging():
 		for i in range(4, 0, -1):
-			PixelArt.draw_disc(canvas, -actor.facing * i * 9.0, 7 - i, Color(Glow.GOLD, 0.5 / i))
+			PixelArt.draw_disc(canvas, -actor.facing * i * 9.0, 7 - i, Color((actor as Player).glow, 0.5 / i))
 
 
 func _draw_over(canvas: Node2D) -> void:
 	_draw_slash(canvas)
+	var player := actor as Player
 	if actor.is_dead() or not shows_face():
 		return
 	var look := roundf(actor.facing.x * 2.0)
-	var closed := fmod(_time, BLINK_EVERY) < 0.12 or (actor as Player).is_dodging()
+	var closed := fmod(_time, BLINK_EVERY) < 0.12 or player.is_dodging()
 	for x: float in [-3.0, 1.0]:
 		var eye := _head + Vector2(x + look, -1 + roundf(actor.facing.y * 0.6))
 		if closed:
-			canvas.draw_rect(Rect2(eye + Vector2(0, 1), Vector2(2, 1)), Glow.GOLD)
+			canvas.draw_rect(Rect2(eye + Vector2(0, 1), Vector2(2, 1)), player.glow)
 		else:
-			canvas.draw_rect(Rect2(eye, Vector2(2, 3)), Glow.GOLD_BRIGHT)
-	if not (actor as Player).is_dodging():
-		canvas.draw_rect(Rect2(_body + Vector2(-2, -2), Vector2(4, 4)), Glow.GOLD)
-		canvas.draw_rect(Rect2(_body + Vector2(-1, -1), Vector2(2, 2)), Glow.GOLD_BRIGHT)
+			canvas.draw_rect(Rect2(eye, Vector2(2, 3)), player.glow_bright)
+	if not player.is_dodging():
+		canvas.draw_rect(Rect2(_body + Vector2(-2, -2), Vector2(4, 4)), player.glow)
+		canvas.draw_rect(Rect2(_body + Vector2(-1, -1), Vector2(2, 2)), player.glow_bright)
 
 
 ## Pixel lösen sich dort, wo der Körper gerade zerfällt, steigen auf und verblassen.
@@ -204,6 +212,7 @@ func _draw_over(canvas: Node2D) -> void:
 func _draw_sparks(canvas: Node2D) -> void:
 	var player := actor as Player
 	var gone := player.warp_amount()
+	_draw_status(canvas, player)
 	if gone <= 0.0 or gone >= 1.0:
 		return
 	for i in SPARKS:
@@ -218,9 +227,26 @@ func _draw_sparks(canvas: Node2D) -> void:
 		var at := Vector2(lerpf(-8.0, 8.0, spread), lerpf(-20.0, 7.0, height))
 		at.y -= SPARK_RISE * speed * age
 		# Stein und Glut des Golems.
-		var tint := Glow.GOLD if i % 4 == 1 else STONE
+		var tint := player.glow if i % 4 == 1 else STONE
 		canvas.draw_rect(Rect2(at.round(), Vector2.ONE * (1 if i % 3 else 2)),
 			Color(tint, 1.0 - age * age))
+
+
+## Aufwecken und das Leben von Mitspielern. Das eigene steht in der Anzeige.
+func _draw_status(canvas: Node2D, player: Player) -> void:
+	if player.is_warping():
+		return
+	if player.is_dead():
+		if player.revive_reach <= 0.0:
+			return
+		canvas.draw_arc(REVIVE_CENTER, player.revive_reach, 0.0, TAU, 32, Color(player.glow, 0.35), 1.0)
+		if player.revive_progress > 0.0:
+			canvas.draw_arc(REVIVE_CENTER, 15.0, -PI / 2.0,
+				-PI / 2.0 + TAU * player.revive_progress, 32, player.glow_bright, 3.0)
+	elif player.is_remote and player.health < player.max_health:
+		for i in player.max_health:
+			canvas.draw_rect(Rect2(roundf(i * 4 - player.max_health * 2.0), -26, 3, 2),
+				player.glow if i < player.health else Color(0, 0, 0, 0.5))
 
 
 func _draw_slash(canvas: Node2D) -> void:
@@ -236,8 +262,8 @@ func _draw_slash(canvas: Node2D) -> void:
 		return
 	var start := attack.direction.angle() - _swing_half() * _swing
 	var turn := 2.0 * _swing_half() * _swing * maxf(swept, 0.2)
-	_draw_crescent(canvas, start, turn, attack.data.reach, 13.0 * fade, Color(Glow.GOLD, 0.6 * fade))
-	_draw_crescent(canvas, start, turn, attack.data.reach, 5.0 * fade, Color(Glow.GOLD_BRIGHT, fade))
+	_draw_crescent(canvas, start, turn, attack.data.reach, 13.0 * fade, Color((actor as Player).glow, 0.6 * fade))
+	_draw_crescent(canvas, start, turn, attack.data.reach, 5.0 * fade, Color((actor as Player).glow_bright, fade))
 
 
 ## Sichel, die zur Klinge hin breiter und kräftiger wird.

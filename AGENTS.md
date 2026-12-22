@@ -33,6 +33,7 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 | Kampf und Gegner | [docs/combat.md](docs/combat.md) |
 | Fähigkeiten | [docs/abilities.md](docs/abilities.md) |
 | Fortschritt, Tod, Beute | [docs/progression.md](docs/progression.md) |
+| Mehrspieler (nur auf `claude/multiplayer`) | [docs/multiplayer.md](docs/multiplayer.md) |
 | Grafik und Sound | [docs/assets.md](docs/assets.md) |
 | Handy, Web, Veröffentlichung | [docs/platform.md](docs/platform.md) |
 
@@ -92,6 +93,8 @@ tools/        Skripte für Veröffentlichung und Sprites
   (nach neuen Dateien vorher einmal `godot --headless --path game --import`).
   Den Generator und ganze Durchläufe prüft `run_dungeon_tests.gd` auf dieselbe Art.
   Beides läuft auch vor jeder Veröffentlichung.
+- Koop: `godot --headless --path game --script res://tests/run_coop_tests.gd`, ohne
+  `--fixed-fps`. Startet mehrere Spiele und braucht deshalb echte Zeit, gut eine Minute.
 - Optik: Screenshots über `xvfb-run` mit `--rendering-driver opengl3`
   (in der Cloud-Umgebung mit Godot 4.8 ausprobiert, rendert in Software)
 - Web-Version: Export in Chromium mit Handy-Emulation und Touch-Eingaben
@@ -100,4 +103,4 @@ tools/        Skripte für Veröffentlichung und Sprites
 ## Offen
 
 - Name
-- Nur Einzelspieler? Koop müsste von Anfang an eingeplant werden.
+- Nur Einzelspieler? Koop wird auf `claude/multiplayer` ausprobiert.

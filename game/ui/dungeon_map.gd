@@ -49,7 +49,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	# Die Browser-Anbindung kann das Spiel fortsetzen, während die Karte offen ist.
-	if is_open and not get_tree().paused:
+	if is_open and Coop.session == null and not get_tree().paused:
 		close()
 	queue_redraw()
 
@@ -67,7 +67,8 @@ func _input(event: InputEvent) -> void:
 
 func open() -> void:
 	is_open = true
-	get_tree().paused = true
+	# Im Koop läuft das Spiel für die anderen weiter.
+	get_tree().paused = Coop.session == null
 	_animate(1.0, OPEN_TIME, Tween.TRANS_BACK)
 
 
@@ -139,6 +140,20 @@ func _draw() -> void:
 		if shown > 0.0:
 			_draw_icon(plan, area.get_center(), icon_zoom, shown)
 	draw_set_transform(Vector2.ZERO)
+	_draw_players(box, lerpf(1.0, 2.0, shown))
+
+
+## Im Koop: wo die anderen sind, in ihrer Farbe.
+func _draw_players(box: Callable, zoom: float) -> void:
+	for player in Player.all(get_tree()):
+		var room := dungeon.room_at(player.global_position)
+		if not player.is_remote or room == null:
+			continue
+		var plan := room.plan
+		var area: Rect2 = box.call(plan)
+		var share := (player.global_position - plan.rect().position) / plan.rect().size
+		var dot := Vector2.ONE * 2.0 * zoom
+		draw_rect(Rect2((area.position + area.size * share - dot / 2.0).round(), dot), player.glow)
 
 
 ## Klein ist ein Raum eine Farbfläche, groß gekachelter Boden wie im Spiel.

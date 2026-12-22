@@ -1,6 +1,7 @@
 class_name Pickup
 extends Node2D
 ## Liegt am Boden und wird durch Berühren eingesammelt: Schlüssel oder Kern.
+## Gilt für alle Spieler. Bei Koop-Gästen entscheidet der Host.
 
 signal collected
 
@@ -9,10 +10,12 @@ const CORE_SMALL := preload("res://assets/core_small.png")
 const CORE_LARGE := preload("res://assets/core_large.png")
 const REACH := 16.0
 
-var player: Player
 var key := RoomPlan.NONE
 ## Nur Kerne: so viele Leben kommen zurück.
 var heal := 0
+
+## Raum, in dem es liegt.
+var room_id := 0
 
 var _time := 0.0
 var _icon: Node2D
@@ -26,14 +29,18 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if player.is_dead() or global_position.distance_to(player.global_position) > REACH:
+	if Coop.is_guest():
 		return
+	var living := Player.all(get_tree()).filter(
+		func(player: Player) -> bool: return not player.is_dead())
 	# Volle Leben: Der Kern bleibt für später liegen.
-	if heal > 0 and player.health >= player.max_health:
+	if heal > 0 and living.all(
+			func(player: Player) -> bool: return player.health >= player.max_health):
 		return
-	player.health = mini(player.max_health, player.health + heal)
-	collected.emit()
-	queue_free()
+	if living.any(func(player: Player) -> bool:
+			return global_position.distance_to(player.global_position) <= REACH):
+		collected.emit()
+		queue_free()
 
 
 func _process(delta: float) -> void:

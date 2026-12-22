@@ -15,7 +15,10 @@ const REACH := 14.0
 ## berühren sich nicht mehr, dazu etwas Luft.
 const LEAVE_DISTANCE := 32.0
 
-var player: Player
+## Wer es auslösen kann.
+var players: Array[Player] = []
+## Löst für jeden Spieler aus, auch für Mitspieler.
+var for_everyone := false
 var color := Color("9b8cff")
 
 var _armed := false
@@ -33,12 +36,20 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	var distance := global_position.distance_to(player.global_position)
+	var distance := _nearest_distance()
 	if distance > _arm_distance:
 		_armed = true
-	elif _armed and distance <= REACH and not player.is_dead():
+	elif _armed and distance <= REACH:
 		_armed = false
 		entered.emit()
+
+
+func _nearest_distance() -> float:
+	var nearest := INF
+	for player in Player.all(get_tree()) if for_everyone else players:
+		if not player.is_dead():
+			nearest = minf(nearest, global_position.distance_to(player.global_position))
+	return nearest
 
 
 ## Für die Ankunft: löst erst wieder aus, wenn der Spieler ganz weg war.

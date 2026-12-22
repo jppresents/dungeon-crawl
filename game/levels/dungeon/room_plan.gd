@@ -27,5 +27,15 @@ func locks_in() -> bool:
 	return kind in [RoomTemplate.Kind.COMBAT, RoomTemplate.Kind.MINIBOSS, RoomTemplate.Kind.BOSS]
 
 
+## Kann hier eine Figur mit Abstand [param margin] zu Wänden und Säulen stehen?
+func has_space_at(point: Vector2, margin: float) -> bool:
+	if not rect().grow(-margin).has_point(point):
+		return false
+	for pillar in template.pillars:
+		if point.distance_to(center + pillar) < template.pillar_radius + margin:
+			return false
+	return true
+
+
 func rect() -> Rect2:
 	return Rect2(center - template.size / 2.0, template.size)

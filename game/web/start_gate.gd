@@ -17,4 +17,6 @@ func _ready() -> void:
 
 
 func _on_gate_changed(args: Array) -> void:
-	get_tree().paused = not args[0]
+	# Im Koop spielen die anderen weiter. Vor dem Beitreten wartet das Spiel aber.
+	if args[0] or Coop.session == null or Coop.session.role == Coop.Role.SEARCHING:
+		get_tree().paused = not args[0]

@@ -19,10 +19,23 @@ enum Warp { NONE, VANISHING, GONE, APPEARING }
 ## Dauer des Verschwindens und ebenso des Erscheinens.
 @export var warp_time := 0.7
 
+## Größere Sprünge zwischen zwei Paketen sind Teleporte.
+const MAX_GLIDE := 60.0
+
 var move_input := Vector2.ZERO
 var attack_held := false
 ## Farbe des Portals, durch das der Spieler geht. Nur für die Darstellung.
 var warp_color := Color.WHITE
+
+## Farbe von Augen, Kern und Klinge. Unterscheidet im Koop die Spieler.
+var glow := Glow.GOLD
+var glow_bright := Glow.GOLD_BRIGHT
+## Figur eines Mitspielers. Sie wird nur gezeigt, berechnet wird sie auf dessen Gerät.
+var is_remote := false
+## Am Boden: wie weit ein Mitspieler mit dem Aufwecken ist, von 0 bis 1.
+var revive_progress := 0.0
+## Zeigt am Boden, wo ein Mitspieler stehen muss. 0 heißt: Aufwecken gibt es nicht.
+var revive_reach := 0.0
 
 var _buffered := Action.NONE
 var _buffer_left := 0.0
@@ -34,6 +47,70 @@ var _warp := Warp.NONE
 var _warp_left := 0.0
 var _warp_from := Vector2.ZERO
 var _warp_center := Vector2.ZERO
+
+
+## Alle Figuren im Level, eigene und die der Mitspieler.
+static func all(tree: SceneTree) -> Array[Player]:
+	var result: Array[Player] = []
+	result.assign(tree.get_nodes_in_group("player"))
+	return result
+
+
+func set_glow(color: Color) -> void:
+	glow = color
+	glow_bright = color.lerp(Glow.GOLD_BRIGHT, 0.7)
+
+
+func revive(new_health: int, protection: float) -> void:
+	health = new_health
+	revive_progress = 0.0
+	_hurt_left = protection
+
+
+func to_state() -> PlayerState:
+	var state := PlayerState.new()
+	state.position = global_position
+	state.facing = facing
+	state.health = health
+	state.max_health = max_health
+	state.is_dodging = is_dodging()
+	state.is_hurt = is_recovering_from_hurt()
+	state.warp = _warp
+	state.warp_left = _warp_left
+	state.warp_color = warp_color
+	state.attack = AttackState.of(attack)
+	state.revive_progress = revive_progress
+	return state
+
+
+## Zeigt einen Mitspieler zwischen zwei Paketen im Abstand von [param seconds].
+func show_state(from: PlayerState, to: PlayerState, share: float, seconds: float) -> void:
+	# Teleportiert: nicht quer durch den Level gleiten.
+	var jumps := from.position.distance_to(to.position) > MAX_GLIDE
+	global_position = from.position if jumps else from.position.lerp(to.position, share)
+	if jumps:
+		reset_physics_interpolation()
+	velocity = Vector2.ZERO if jumps or seconds <= 0.0 else (to.position - from.position) / seconds
+	facing = Vector2.from_angle(lerp_angle(from.facing.angle(), to.facing.angle(), share))
+	var was_hurt := from.health < health
+	max_health = from.max_health
+	health = from.health
+	if was_hurt:
+		hurt.emit()
+	_dodge_left = 1.0 if from.is_dodging else 0.0
+	_hurt_left = 1.0 if from.is_hurt else 0.0
+	_warp = from.warp as Warp
+	_warp_left = from.warp_left
+	if from.warp == to.warp:
+		_warp_left = lerpf(from.warp_left, to.warp_left, share)
+	warp_color = from.warp_color
+	revive_progress = from.revive_progress
+	if attack.follow(from.attack, attack_data):
+		attack_started.emit()
+
+
+func receive_hit(hit: AttackData, from: Vector2) -> bool:
+	return not is_remote and super(hit, from)
 
 
 func press_attack() -> void:
@@ -94,6 +171,9 @@ func is_invulnerable() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if is_remote:
+		attack.tick(delta)
+		return
 	if is_dead():
 		advance(Vector2.ZERO, delta)
 		return
