@@ -24,6 +24,8 @@ const CLOSE_TIME := 0.18
 const BACKDROP := Color(0.03, 0.035, 0.07, 0.85)
 const FRAME := Color("8b8f9c")
 const FRAME_HERE := Color.WHITE
+## Dunkelt den Boden ab, damit Symbole und Rahmen hervortreten.
+const FLOOR_DARKNESS := 0.45
 ## Bekannt, aber noch nicht besucht.
 const UNVISITED := Color(0.45, 0.45, 0.5)
 const BEATEN_ALPHA := 0.4
@@ -148,7 +150,8 @@ func _draw_room(plan: RoomPlan, area: Rect2, shown: float) -> void:
 			if _is_visited(plan) else UNVISITED
 		# Immer in voller Größe kacheln, sonst springt das Muster in der Animation.
 		draw_set_transform(area.position, 0.0, area.size / LARGE_ROOM)
-		Masonry.draw_floor(self, Rect2(Vector2.ZERO, LARGE_ROOM), rng, Color(tint, shown))
+		Masonry.draw_floor(self, Rect2(Vector2.ZERO, LARGE_ROOM), rng,
+			Color(tint.darkened(FLOOR_DARKNESS), shown))
 		draw_set_transform(Vector2.ZERO)
 	var is_here := dungeon.current and dungeon.current.plan == plan
 	draw_rect(area, FRAME_HERE if is_here else FRAME, false, lerpf(1.0, 2.0, shown))

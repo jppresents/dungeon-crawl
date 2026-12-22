@@ -10,7 +10,7 @@ Antippen groß. Die große Karte hält das Spiel an, die nächste Eingabe schlie
 - Symbole erscheinen nur auf der großen Karte und nur in Räumen, in denen der
   Spieler schon war.
 - **Räume**: Hintergrund ist der gekachelte Boden des aktuellen Tilesets in
-  Originalgröße, nicht vergrößert wie die Symbole.
+  Originalgröße, nicht vergrößert wie die Symbole, und abgedunkelt.
 - **Rahmen**: Jeder Raum hat einen, der aktuelle weiß, alle anderen grau.
 
 | Inhalt | Symbol | Sichtbar |
