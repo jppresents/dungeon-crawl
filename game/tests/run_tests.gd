@@ -216,6 +216,126 @@ func test_dodge_cooldown() -> void:
 	check(player.is_dodging(), "nach dem Cooldown wieder bereit")
 
 
+## Rollt nach rechts und hält die Taste, bis der Spieler rennt.
+func start_sprint() -> void:
+	take_control()
+	enemy().set_physics_process(false)
+	enemy().global_position = Vector2(40, 40)
+	player.move_input = Vector2.RIGHT
+	player.dodge_held = true
+	player.press_dodge()
+	await until(player.is_dodging, 10)
+	await until(func() -> bool: return not player.is_dodging(), 30)
+
+
+func test_sprint_after_dodge() -> void:
+	await start_sprint()
+	check(player.is_sprinting(), "gehalten geht die Rolle ins Rennen über")
+	await ticks(2)
+	check(player.velocity.length() < player.speed * 1.1, "Rennen beginnt mit normalem Tempo")
+	await ticks(43)
+	var halfway := (player.speed + player.sprint_speed) / 2.0
+	check(absf(player.velocity.length() - halfway) < 5.0, "nach der halben Zeit halb aufgebaut")
+	# Zurück, bevor die Wand kommt. Der Richtungswechsel behält das Tempo.
+	player.move_input = Vector2.LEFT
+	await ticks(50)
+	check(is_equal_approx(player.velocity.length(), player.sprint_speed), "nach 1,5 s volles Tempo")
+	player.dodge_held = false
+	await ticks(2)
+	check(not player.is_sprinting(), "Loslassen beendet das Rennen")
+	player.dodge_held = true
+	await ticks(2)
+	check(not player.is_sprinting(), "ohne neue Rolle kein Rennen")
+
+
+func test_sprint_holds_dodge_cooldown() -> void:
+	await start_sprint()
+	var charge := player.dodge_charge()
+	await ticks(20)
+	check(player.is_sprinting() and is_equal_approx(player.dodge_charge(), charge),
+		"Cooldown steht beim Rennen")
+	player.dodge_held = false
+	await ticks(20)
+	check(player.dodge_charge() > charge, "Cooldown läuft nach dem Rennen")
+
+
+func test_hit_right_after_dodge_does_not_stun() -> void:
+	await start_sprint()
+	await ticks(20)
+	player.receive_hit(AttackData.new(), Vector2.ZERO)
+	check(player.health == player.max_health - 1 and not player.is_stunned(),
+		"Treffer kurz nach der Rolle schadet, macht aber nicht benommen")
+
+
+func test_touching_enemy_hurts_only_while_sprinting() -> void:
+	await start_sprint()
+	var foe := place_enemy(Vector2(20, 0))
+	await ticks(20)
+	check(player.is_sprinting() and player.health == player.max_health,
+		"Berühren kurz nach der Rolle schadet nicht")
+	check(await until(player.is_stunned, 60), "Berühren beim Rennen macht benommen")
+	check(player.health == player.max_health - 1, "Berühren beim Rennen kostet ein Leben")
+	await until(func() -> bool: return not player.is_stunned())
+	foe.global_position = player.global_position + Vector2(20, 0)
+	await ticks(40)
+	check(player.global_position.distance_to(foe.global_position) < 17.0, "läuft gegen den Gegner")
+	check(player.health == player.max_health - 1, "Berühren beim Laufen schadet nicht")
+
+
+func test_dodge_button_says_sprint() -> void:
+	var controls := room._controls
+	enemy().set_physics_process(false)
+	Input.action_press("move_right")
+	touch(2, controls.dodge_center(), true)
+	check(await until(func() -> bool: return controls.sprinting, 40), "Knopf zeigt Sprint")
+	touch(2, Vector2.ZERO, false)
+	await ticks(2)
+	check(not controls.sprinting, "Knopf zeigt wieder Rolle")
+	Input.action_release("move_right")
+
+
+func test_standing_ends_sprint() -> void:
+	await start_sprint()
+	player.move_input = Vector2.ZERO
+	await ticks(4)
+	player.move_input = Vector2.LEFT
+	await ticks(2)
+	check(player.is_sprinting(), "kurzer Richtungswechsel unterbricht das Rennen nicht")
+	player.move_input = Vector2.ZERO
+	await ticks(9)
+	player.move_input = Vector2.LEFT
+	await ticks(2)
+	check(not player.is_sprinting(), "Stehenbleiben beendet das Rennen")
+
+
+func test_attack_ends_sprint() -> void:
+	await start_sprint()
+	player.press_attack()
+	await ticks(2)
+	check(player.attack.is_running() and not player.is_sprinting(), "Angriff beendet das Rennen")
+
+
+func test_hit_while_sprinting_stuns() -> void:
+	var hit := AttackData.new()
+	await start_sprint()
+	await until(player.is_sprint_risky, 60)
+	player.receive_hit(hit, player.global_position + Vector2.RIGHT)
+	check(player.is_stunned() and not player.is_sprinting(), "Treffer beim Rennen macht benommen")
+	# In Spielzeit, denn der Treffer hält die Zeit kurz an.
+	await create_timer(1.3).timeout
+	var before := player.global_position
+	player.press_attack()
+	await ticks(3)
+	check(player.is_stunned() and not player.attack.is_running(), "benommen ohne Angriff")
+	check(player.global_position.is_equal_approx(before), "benommen ohne Bewegung")
+	await create_timer(0.25).timeout
+	check(not player.is_stunned(), "nach 1,5 s vorbei")
+	await ticks(2)
+	check(player.velocity.length() > 0.0, "läuft wieder")
+	player.receive_hit(hit, Vector2.ZERO)
+	check(not player.is_stunned(), "Treffer beim Laufen macht nicht benommen")
+
+
 ## Ersetzt den Nahkämpfer durch einen Schützen.
 func place_shooter(offset: Vector2) -> RangedEnemy:
 	enemy().free()
@@ -423,6 +543,9 @@ func test_touch_controls() -> void:
 	touch(2, controls.dodge_center(), true)
 	await ticks(3)
 	check(player.is_dodging(), "Rolle")
+	check(controls.is_dodge_held(), "Rolle gehalten")
+	touch(2, Vector2.ZERO, false)
+	check(not controls.is_dodge_held(), "Rolle losgelassen")
 	paused = true
 	paused = false
 	check(controls.get_move() == Vector2.ZERO, "Pause lässt den Joystick los")

@@ -100,6 +100,13 @@ func draw_shadow(canvas: Node2D, width: float) -> void:
 	PixelArt.draw_shadow(canvas, Vector2(0, GROUND * size), width * size * (1.0 - scatter * 0.5))
 
 
+## Kreisende Sterne über einer benommenen Figur, in der Höhe [param top].
+func draw_stars(canvas: Node2D, top: float, time: float) -> void:
+	for i in 3:
+		var around := Vector2.from_angle(time * 5.0 + i * TAU / 3.0) * Vector2(10, 3)
+		canvas.draw_rect(Rect2((around + Vector2(-1, top)).round(), Vector2(2, 2)), Glow.GOLD_BRIGHT)
+
+
 ## Fläche des laufenden Angriffs. Der erste Punkt schließt den Umriss.
 func sector(reach: float) -> PackedVector2Array:
 	if actor.attack.data.arc_degrees >= 360.0:

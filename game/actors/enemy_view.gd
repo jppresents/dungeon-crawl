@@ -73,7 +73,7 @@ func _draw_over(canvas: Node2D) -> void:
 	draw_eyes(canvas)
 	_draw_protection(canvas)
 	if enemy.is_stunned():
-		_draw_stars(canvas)
+		draw_stars(canvas, (GROUND - pips_height + 5.0) * size, _age)
 	var top := roundf((GROUND - pips_height) * size)
 	if actor.max_health > MAX_PIPS:
 		var bar := Rect2(-12 * size, top, 24 * size, 3)
@@ -102,13 +102,6 @@ func _draw_protection(canvas: Node2D) -> void:
 			var at := Vector2.from_angle(i * TAU / 6.0 + 0.4) * (8.0 + 12.0 * (1.0 - flash))
 			canvas.draw_rect(Rect2((at + Vector2(0, -6)).round(), Vector2(2, 2)),
 				Color(1, 1, 1, flash))
-
-
-func _draw_stars(canvas: Node2D) -> void:
-	var top := (GROUND - pips_height + 5.0) * size
-	for i in 3:
-		var around := Vector2.from_angle(_age * 5.0 + i * TAU / 3.0) * Vector2(10, 3)
-		canvas.draw_rect(Rect2((around + Vector2(-1, top)).round(), Vector2(2, 2)), Glow.GOLD_BRIGHT)
 
 
 ## Bahn eines Ansturms: volle Länge zeigt wo, die Füllung zeigt wann.

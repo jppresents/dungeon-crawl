@@ -26,8 +26,16 @@ var dodge_charge := 1.0:
 			dodge_charge = value
 			queue_redraw()
 
+## Beim Rennen steht das auch auf dem Knopf.
+var sprinting := false:
+	set(value):
+		if value != sprinting:
+			sprinting = value
+			queue_redraw()
+
 var _stick_finger := NO_FINGER
 var _attack_finger := NO_FINGER
+var _dodge_finger := NO_FINGER
 var _origin := Vector2.ZERO
 var _stick := Vector2.ZERO
 
@@ -41,6 +49,10 @@ func get_move() -> Vector2:
 
 func is_attack_held() -> bool:
 	return _attack_finger != NO_FINGER or Input.is_action_pressed("attack")
+
+
+func is_dodge_held() -> bool:
+	return _dodge_finger != NO_FINGER or Input.is_action_pressed("dodge")
 
 
 func attack_center() -> Vector2:
@@ -72,6 +84,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 			_release(_stick_finger)
 			_release(_attack_finger)
+			_release(_dodge_finger)
 
 
 func _press(finger: int, at: Vector2) -> void:
@@ -80,6 +93,7 @@ func _press(finger: int, at: Vector2) -> void:
 			_stick_finger = finger
 			_origin = at
 	elif at.distance_to(dodge_center()) <= DODGE_TOUCH_RADIUS:
+		_dodge_finger = finger
 		dodge_pressed.emit()
 	else:
 		# Der Rest der rechten Hälfte ist Angriff, damit man blind trifft.
@@ -94,6 +108,8 @@ func _release(finger: int) -> void:
 		_stick = Vector2.ZERO
 	if finger == _attack_finger:
 		_attack_finger = NO_FINGER
+	if finger == _dodge_finger:
+		_dodge_finger = NO_FINGER
 	queue_redraw()
 
 
@@ -110,7 +126,7 @@ func _draw() -> void:
 	PixelArt.draw(self, ATTACK, attack_center(), Color(1, 0.72, 0.3, 0.6 if held else 0.35))
 	_draw_dodge_button()
 	_draw_label(attack_center(), "Angriff")
-	_draw_label(dodge_center(), "Rolle")
+	_draw_label(dodge_center(), "Sprint" if sprinting else "Rolle")
 	if _stick_finger != NO_FINGER:
 		PixelArt.draw(self, STICK, _origin, Color(1, 1, 1, 0.15))
 		PixelArt.draw(self, KNOB, _origin + _stick * STICK_RADIUS, Color(1, 1, 1, 0.5))

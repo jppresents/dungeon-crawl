@@ -1,11 +1,14 @@
 class_name Player
 extends Actor
-## Wird von außen gesteuert: move_input, attack_held, press_attack(), press_dodge().
+## Wird von außen gesteuert: move_input, attack_held, dodge_held, press_attack(), press_dodge().
 
 signal dodged
 ## Ganz im Portal verschwunden. Bleibt so bis [method appear].
 signal vanished
 signal weapon_changed
+
+## So nah gilt beim Rennen als Berührung, zwischen den Rändern gemessen.
+const TOUCH_MARGIN := 2.0
 
 enum Action { NONE, ATTACK, DODGE }
 enum Warp { NONE, VANISHING, GONE, APPEARING }
@@ -18,8 +21,18 @@ enum Warp { NONE, VANISHING, GONE, APPEARING }
 		weapon_changed.emit()
 @export var dodge_speed := 310.0
 @export var dodge_time := 0.2
-## Zählt ab dem Ende der Rolle.
+## Zählt ab dem Ende der Rolle, nach einem Rennen ab dessen Ende.
 @export var dodge_cooldown := 2.0
+## Tempo, solange nach der Rolle die Taste gehalten bleibt. Nur zum Reisen gedacht:
+## Ein Treffer dabei macht für [member sprint_stun_time] benommen.
+@export var sprint_speed := 210.0
+## So lange dauert es nach der Rolle vom normalen Tempo bis zum vollen.
+@export var sprint_build_up := 1.5
+@export var sprint_stun_time := 1.5
+## Erst so lange nach der Rolle schadet Berühren und macht ein Treffer benommen.
+@export var sprint_grace := 0.5
+## So lange darf man beim Rennen stehen, etwa für einen Richtungswechsel mit der Tastatur.
+@export var sprint_pause := 0.1
 @export var hurt_invulnerability := 0.7
 ## So lange merkt sich das Spiel eine zu frühe Eingabe.
 @export var buffer_time := 0.2
@@ -28,6 +41,7 @@ enum Warp { NONE, VANISHING, GONE, APPEARING }
 
 var move_input := Vector2.ZERO
 var attack_held := false
+var dodge_held := false
 ## Farbe des Portals, durch das der Spieler geht. Nur für die Darstellung.
 var warp_color := Color.WHITE
 
@@ -36,6 +50,12 @@ var _buffer_left := 0.0
 var _dodge_left := 0.0
 var _cooldown_left := 0.0
 var _hurt_left := 0.0
+var _stun_left := 0.0
+var _sprinting := false
+var _sprint_time := 0.0
+var _standing_time := 0.0
+## Treffer durch bloßes Berühren eines Gegners beim Rennen.
+var _bump := AttackData.new()
 var _dodge_direction := Vector2.RIGHT
 var _warp := Warp.NONE
 var _warp_left := 0.0
@@ -60,12 +80,28 @@ func is_dodging() -> bool:
 	return _dodge_left > 0.0
 
 
+func is_sprinting() -> bool:
+	return _sprinting and move_input != Vector2.ZERO
+
+
+## Rennt schon so lange, dass Berühren schadet und Treffer benommen machen.
+func is_sprint_risky() -> bool:
+	return is_sprinting() and _sprint_time >= sprint_grace
+
+
+## Kann sich nicht bewegen, nicht angreifen und nicht ausweichen.
+func is_stunned() -> bool:
+	return _stun_left > 0.0
+
+
 ## Löst sich über [param center] auf und wird dabei dorthin gezogen.
 func vanish(center: Vector2, color: Color) -> void:
 	warp_color = color
 	attack.cancel()
 	knockback = Vector2.ZERO
 	_dodge_left = 0.0
+	_stun_left = 0.0
+	_sprinting = false
 	_warp = Warp.VANISHING
 	_warp_left = warp_time
 	_warp_from = global_position
@@ -109,8 +145,16 @@ func _physics_process(delta: float) -> void:
 	if is_dead():
 		advance(Vector2.ZERO, delta)
 		return
+	var was_dodging := is_dodging()
 	_dodge_left = maxf(0.0, _dodge_left - delta)
-	_cooldown_left = maxf(0.0, _cooldown_left - delta)
+	_sprinting = dodge_held and (_sprinting or was_dodging and not is_dodging())
+	_standing_time = 0.0 if move_input or not _sprinting else _standing_time + delta
+	if _standing_time > sprint_pause:
+		_sprinting = false
+	_sprint_time = _sprint_time + delta if _sprinting else 0.0
+	if not is_sprinting():
+		_cooldown_left = maxf(0.0, _cooldown_left - delta)
+	_stun_left = maxf(0.0, _stun_left - delta)
 	_hurt_left = maxf(0.0, _hurt_left - delta)
 	_run_buffer(delta)
 	# Beim Ausweichen durch Gegner hindurch, aber nie durch Wände.
@@ -121,6 +165,15 @@ func _physics_process(delta: float) -> void:
 		_run_warp(delta)
 		return
 	advance(_wanted_velocity(), delta)
+	if is_sprint_risky():
+		_bump_into_enemies()
+
+
+func _bump_into_enemies() -> void:
+	for foe in living_targets():
+		var gap := global_position.distance_to(foe.global_position) - radius - foe.radius
+		if gap <= TOUCH_MARGIN and receive_hit(_bump, foe.global_position):
+			return
 
 
 func _run_warp(delta: float) -> void:
@@ -153,12 +206,13 @@ func _run_buffer(delta: float) -> void:
 
 
 func _try_action(action: Action) -> bool:
-	if is_dodging() or is_warping():
+	if is_dodging() or is_warping() or is_stunned():
 		return false
 	match action:
 		Action.ATTACK:
 			if attack.is_running():
 				return false
+			_sprinting = false
 			start_attack(AimAssist.pick_direction(
 				global_position, move_input, facing, _aim_targets(), weapon.aim_range))
 			return true
@@ -167,6 +221,7 @@ func _try_action(action: Action) -> bool:
 			if _cooldown_left > 0.0 or attack.phase == AttackRunner.Phase.ACTIVE:
 				return false
 			attack.cancel()
+			_sprinting = false
 			_dodge_direction = move_input.normalized() if move_input else facing
 			facing = _dodge_direction
 			_dodge_left = dodge_time
@@ -189,11 +244,14 @@ func _aim_targets() -> Array[Actor]:
 func _wanted_velocity() -> Vector2:
 	if is_dodging():
 		return _dodge_direction * dodge_speed
+	if is_stunned():
+		return Vector2.ZERO
 	match attack.phase:
 		AttackRunner.Phase.NONE:
 			if move_input:
 				facing = move_input.normalized()
-			return move_input * speed
+			# Außerhalb des Rennens ist die Zeit 0 und damit das Tempo normal.
+			return move_input * lerpf(speed, sprint_speed, minf(1.0, _sprint_time / sprint_build_up))
 		AttackRunner.Phase.RECOVERY:
 			return move_input * speed * 0.4
 	return attack.direction * attack.data.lunge
@@ -201,4 +259,7 @@ func _wanted_velocity() -> Vector2:
 
 func _on_hurt() -> void:
 	_hurt_left = hurt_invulnerability
+	if is_sprint_risky():
+		_stun_left = sprint_stun_time
+	_sprinting = false
 	attack.cancel()
