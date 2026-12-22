@@ -3,6 +3,9 @@
 Umgesetzt in `game/ui/dungeon_map.gd`. Klein oben rechts, mit M oder durch
 Antippen groß. Die große Karte hält das Spiel an, die nächste Eingabe schließt sie.
 
+`./start.sh map` startet mit vollständig bekannter, offener Karte,
+`./start.sh map 25` mit der von Level 25.
+
 ## Entschieden
 
 - **Symbole sind die Grafiken aus dem Spiel**, zweifach vergrößert. Für die Karte

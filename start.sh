@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Startet das Spiel am Desktop. Weitere Argumente gehen an Godot, z. B.
 # ./start.sh -e für den Editor oder ./start.sh --fullscreen.
+# ./start.sh map zeigt die große Karte mit allen Räumen, ./start.sh map 25 die
+# von Level 25.
 # Ein anderes Godot lässt sich mit GODOT=/pfad/zu/godot ./start.sh wählen.
 set -euo pipefail
 dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
@@ -18,6 +20,15 @@ fi
 # Nach dem Klonen fehlen die importierten Grafiken.
 if [[ ! -d "$dir/game/.godot/imported" ]]; then
 	"$godot" --headless --path "$dir/game" --import
+fi
+
+if [[ "${1:-}" == map ]]; then
+	seed="${2:-}"
+	if [[ -n "$seed" && ! "$seed" =~ ^[0-9]+$ ]]; then
+		echo "Aufruf: ./start.sh map [Levelnummer]" >&2
+		exit 1
+	fi
+	set -- --script res://tests/map_preview.gd ${seed:+-- "$seed"}
 fi
 
 exec "$godot" --path "$dir/game" --resolution 1440x810 "$@"
