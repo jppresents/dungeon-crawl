@@ -53,7 +53,18 @@ Weiter im Code gezeichnet:
   Reichweite aus den Angriffsdaten und zeigen so genau, wo es trifft.
 - **Gerade Rechtecke**: Umrisse, Schatten unter Mauern, Leitungen, Augen, Funken,
   Lebensbalken der Gegner, Rahmen und Gänge der Karte.
-- **Schrift**: siehe [todo.md](../todo.md)
+
+### Schrift
+
+Zwei selbst gezeichnete Pixelschriften, `python3 tools/make_fonts.py` erzeugt sie:
+
+- **Meißel**: kleine Texte in Anzeige, Touch-Knöpfen und Testraum.
+- **Quader**: nur Großbuchstaben, für das Startmenü. Große Meldungen nutzen ihn als
+  Golemstein mit glühenden Rissen, gold bei Erfolg, rot bei Niederlage.
+
+Knöpfe bekommen ihre Schrift aus `game/ui/theme.tres`, selbst gezeichnete Texte aus
+`game/ui/fonts.gd`. Jede Schrift hat genau eine Größe. Andere Größen und fehlende
+Zeichen ergänzt man im Skript.
 
 ## Vorschlag: Vorgaben
 

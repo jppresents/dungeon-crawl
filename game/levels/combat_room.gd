@@ -99,6 +99,7 @@ func _on_enemy_died() -> void:
 
 func _on_player_died() -> void:
 	_hud.message = "Besiegt"
+	_hud.defeated = true
 	_after(RESTART_PAUSE, _restart)
 
 

@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bct35e270osnx"
+path="res://.godot/imported/font_quader.fnt-d843fe6df576f5c944c807b2a72ad727.fontdata"
+
+[deps]
+
+source_file="res://assets/font_quader.fnt"
+dest_files=["res://.godot/imported/font_quader.fnt-d843fe6df576f5c944c807b2a72ad727.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

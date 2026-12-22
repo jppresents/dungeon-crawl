@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://2hthug0nffld"
+path="res://.godot/imported/font_meissel.fnt-3beee27fc82392981b71a1b88477180a.fontdata"
+
+[deps]
+
+source_file="res://assets/font_meissel.fnt"
+dest_files=["res://.godot/imported/font_meissel.fnt-3beee27fc82392981b71a1b88477180a.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

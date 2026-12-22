@@ -125,5 +125,4 @@ func _draw_dodge_button() -> void:
 
 
 func _draw_label(center: Vector2, text: String) -> void:
-	draw_string(ThemeDB.fallback_font, center + Vector2(-30, 4), text,
-		HORIZONTAL_ALIGNMENT_CENTER, 60, 10, Color(1, 1, 1, 0.8))
+	Fonts.draw_centered(self, Fonts.SMALL, center + Vector2(0, 4), text, Glow.GOLD_BRIGHT)

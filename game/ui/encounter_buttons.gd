@@ -18,7 +18,7 @@ func _ready() -> void:
 		var button := Button.new()
 		button.text = LABELS[encounter]
 		button.custom_minimum_size = BUTTON_SIZE
-		button.add_theme_font_size_override("font_size", 10)
+		button.add_theme_font_override("font", Fonts.SMALL)
 		# Sonst löst die Leertaste nach dem Antippen den Knopf statt den Angriff aus.
 		button.focus_mode = Control.FOCUS_NONE
 		if encounter == CombatRoom.encounter:

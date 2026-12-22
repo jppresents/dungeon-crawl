@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://2b81r386088n"
+path="res://.godot/imported/font_defeat.fnt-ab93dbcd12513dc8b7d2ff007a67b851.fontdata"
+
+[deps]
+
+source_file="res://assets/font_defeat.fnt"
+dest_files=["res://.godot/imported/font_defeat.fnt-ab93dbcd12513dc8b7d2ff007a67b851.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

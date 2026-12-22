@@ -262,6 +262,7 @@ func _next_level() -> void:
 
 func _on_player_died() -> void:
 	_hud.message = "Besiegt"
+	_hud.defeated = true
 	_after(RESTART_PAUSE, get_tree().reload_current_scene)
 
 

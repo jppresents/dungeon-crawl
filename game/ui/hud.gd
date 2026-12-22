@@ -8,6 +8,7 @@ const LIFE_EMPTY := preload("res://assets/life_empty.png")
 var player: Player
 var wave := 0
 var message := ""
+var defeated := false
 
 var _version := "dev"
 
@@ -23,15 +24,13 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
 	for i in player.max_health:
 		draw_texture(LIFE_FULL if i < player.health else LIFE_EMPTY, Vector2(11 + i * 14, 11))
-	draw_string(font, Vector2(12, 36), "%s   %d FPS   v%s" % [
-			_status(), Engine.get_frames_per_second(), _version],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 1, 1, 0.6))
+	Fonts.draw(self, Fonts.SMALL, Vector2(12, 36), "%s   %d FPS   v%s" % [
+		_status(), Engine.get_frames_per_second(), _version], Fonts.STONE)
 	if message:
-		draw_string(font, Vector2(0, 70), message, HORIZONTAL_ALIGNMENT_CENTER,
-			get_viewport_rect().size.x, 24)
+		Fonts.draw_centered(self, Fonts.DEFEAT if defeated else Fonts.TITLE,
+			Vector2(get_viewport_rect().size.x / 2.0, 72), message)
 
 
 func _status() -> String:
