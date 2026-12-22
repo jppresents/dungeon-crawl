@@ -28,7 +28,7 @@ Soll etwas Neues auf die Karte (Händler, Rätsel, Items):
 
 1. Zeichnen in eine statische Funktion der Spielgrafik legen, um den Ursprung
    herum, und im Spiel wie auf der Karte dieselbe aufrufen. Vorbilder:
-   `Pickup.draw_key` und `draw_portrait` in `melee_enemy_view.gd`.
+   `Pickup.draw_key` und `BossView.draw_portrait`.
    Texturen in der Karte per `preload` festhalten, sonst erscheinen weiße Flächen.
    Figuren und Gegenstände immer als Sprite aus `tools/make_sprites.py`. Bögen und
    schräge Linien wirken nur in der Spielwelt pixelig, auf der Karte sind sie glatt.

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://actors/bosses/skills/burrow_skill.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2")
+windup = 2.2
+active = 0.1
+recovery = 1.2
+knockback = 220.0
+reach = 34.0
+arc_degrees = 360.0
+
+[resource]
+script = ExtResource("1")
+id = &"burrow"
+title = "Graben"
+data = SubResource("attack")
+cooldown = 3.5
+distance = 260.0

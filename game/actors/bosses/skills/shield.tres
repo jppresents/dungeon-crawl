@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://actors/bosses/skills/shield_skill.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2")
+windup = 0.6
+active = 0.1
+recovery = 1.1
+knockback = 280.0
+reach = 44.0
+arc_degrees = 100.0
+
+[resource]
+script = ExtResource("1")
+id = &"shield"
+title = "Schild"
+data = SubResource("attack")
+cooldown = 0.6
+distance = 36.0
+needs_aim = true

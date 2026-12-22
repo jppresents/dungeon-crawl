@@ -160,10 +160,21 @@ func _fill() -> void:
 				# Ein Schlüssel wird bewacht, ein Schatz ist geschenkt.
 				if room.key != RoomPlan.NONE:
 					room.waves.append(_group(2))
-			Kind.MINIBOSS:
-				room.waves.append([&"miniboss"])
-			Kind.BOSS:
-				room.waves.append([&"boss"])
+	_choose_bosses()
+
+
+## Der Endboss hat den Körper des Zwischenbosses. Zwei Fähigkeiten kennt man also
+## schon, der fremde Kopf zeigt, was dazukommt.
+func _choose_bosses() -> void:
+	var bodies := BossRoster.bodies()
+	var body := bodies[_rng.randi_range(0, bodies.size() - 1)]
+	var heads := BossRoster.heads_for(body)
+	var head := heads[_rng.randi_range(0, heads.size() - 1)]
+	for room in _rooms:
+		if room.kind == Kind.MINIBOSS:
+			room.waves.append([BossRoster.mini(body)])
+		elif room.kind == Kind.BOSS:
+			room.waves.append([BossRoster.final(body, head)])
 
 
 func _group(size: int) -> Array[StringName]:

@@ -13,25 +13,39 @@ const MAX_LENGTH := 600.0
 var _has_hit := false
 
 
-## Von hier bis zur nächsten Wand.
-func beam_length() -> float:
-	var ray := PhysicsRayQueryParameters2D.create(global_position,
-		global_position + attack.direction * MAX_LENGTH, Projectile.WALL_MASK)
-	var wall := get_world_2d().direct_space_state.intersect_ray(ray)
-	return global_position.distance_to(wall.position) if wall else MAX_LENGTH
+## Vom Strahlenden bis zur nächsten Wand. Auch der Laser der Bosse nutzt das.
+static func length_from(actor: Actor) -> float:
+	var ray := PhysicsRayQueryParameters2D.create(actor.global_position,
+		actor.global_position + actor.attack.direction * MAX_LENGTH, Projectile.WALL_MASK)
+	var wall := actor.get_world_2d().direct_space_state.intersect_ray(ray)
+	return actor.global_position.distance_to(wall.position) if wall else MAX_LENGTH
+
+
+## Trifft alle Ziele im Strahl. Gibt zurück, ob einer dabei war.
+static func strike_along(actor: Actor, half_width: float) -> bool:
+	var has_hit := false
+	var tip := actor.global_position + actor.attack.direction * length_from(actor)
+	for target in actor.living_targets():
+		var nearest := Geometry2D.get_closest_point_to_segment(
+			target.global_position, actor.global_position, tip)
+		if nearest.distance_to(target.global_position) <= half_width + target.radius \
+				and target.receive_hit(actor.attack.data, nearest - actor.attack.direction):
+			has_hit = true
+	return has_hit
+
+
+## Dreht den Strahl dem Ziel nach.
+static func follow(actor: Actor, target: Actor, wanted_speed: float) -> void:
+	var wanted := actor.global_position.direction_to(target.global_position).angle()
+	actor.attack.direction = Vector2.from_angle(rotate_toward(actor.attack.direction.angle(), wanted,
+		wanted_speed * actor.get_physics_process_delta_time()))
+	actor.facing = actor.attack.direction
 
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if attack.phase != AttackRunner.Phase.ACTIVE or _has_hit:
-		return
-	var tip := global_position + attack.direction * beam_length()
-	for target in living_targets():
-		var nearest := Geometry2D.get_closest_point_to_segment(
-			target.global_position, global_position, tip)
-		if nearest.distance_to(target.global_position) <= BEAM_WIDTH + target.radius \
-				and target.receive_hit(attack.data, nearest - attack.direction):
-			_has_hit = true
+	if attack.phase == AttackRunner.Phase.ACTIVE and not _has_hit:
+		_has_hit = strike_along(self, BEAM_WIDTH)
 
 
 func _decide(target: Actor) -> Vector2:
@@ -43,12 +57,8 @@ func _decide(target: Actor) -> Vector2:
 
 
 func _while_attacking(target: Actor) -> void:
-	if attack.phase == AttackRunner.Phase.RECOVERY:
-		return
-	var wanted := global_position.direction_to(target.global_position).angle()
-	attack.direction = Vector2.from_angle(rotate_toward(attack.direction.angle(), wanted,
-		turn_speed * get_physics_process_delta_time()))
-	facing = attack.direction
+	if attack.phase != AttackRunner.Phase.RECOVERY:
+		follow(self, target, turn_speed)
 
 
 ## Der Strahl trifft selbst, es fliegt nichts los.

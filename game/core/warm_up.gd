@@ -7,7 +7,6 @@ extends Node2D
 
 const WARP_GLOW := preload("res://actors/player/warp_glow.gdshader")
 const MachineView := preload("res://actors/melee/melee_enemy_view.gd")
-const MACHINES: Array[String] = ["guardian", "miniboss", "boss"]
 ## Durchsichtig, aber trotzdem gezeichnet.
 const CLEAR := Color(1, 1, 1, 0)
 const UNLIT := 0
@@ -22,9 +21,9 @@ var _frames_left := FRAMES
 
 func _ready() -> void:
 	if _sprites.is_empty():
-		for machine in MACHINES:
-			for part in MachineView.PARTS:
-				_sprites.append(MachineView.sprite(machine, part))
+		for part in MachineView.PARTS:
+			_sprites.append(MachineView.sprite(part))
+		_sprites.append_array(BossView.all_sprites())
 	var player_glow := ShaderMaterial.new()
 	player_glow.shader = WARP_GLOW
 	for mask: int in [UNLIT, LIT]:

@@ -21,8 +21,7 @@ SEAL_RADII = (26, 34, 42, 50, 64)
 # Je Material: Schatten, Grundton, Licht, Kante
 CLAY = ("#7d6a62", "#b39a82", "#d9c3a0", "#f3e4c0")  # Spieler: warmer Stein
 RUIN = ("#343a55", "#4d5674", "#6b7794", "#93a2b8")  # Wächter: kalter Stein
-RUST = ("#4f3530", "#7a4f3c", "#a8714c", "#d9a26b")  # Miniboss: rostiges Erz
-OBSIDIAN = ("#241f33", "#3b3450", "#584e74", "#9184b0")  # Boss: schwarzer Stein
+RUST = ("#4f3530", "#7a4f3c", "#a8714c", "#d9a26b")  # Steinkoloss: rostiges Erz
 IRON = ("#3a3350", "#574c72", "#7a6b94", "#a596b8")  # Geschütz: dunkles Metall
 FLOOR = ("#4a4750", "#5a5660", "#66626b", "#75707a")
 GAP = "#38353f"
@@ -611,8 +610,6 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     player()
     guardian("guardian", RUIN)
-    guardian("miniboss", RUST, 1.5)
-    guardian("boss", OBSIDIAN, 2.0)
     turret()
     weapons()
     key()

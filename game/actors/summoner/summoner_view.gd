@@ -28,17 +28,8 @@ func _stone(side: float) -> Vector2:
 	return Vector2(side * (13.0 - 4.0 * _call()), roundf(-7 + sway - 16.0 * ease(_call(), 0.4)))
 
 
-## Hier erscheint gleich ein Splitterling.
 func draw_warning(canvas: Node2D) -> void:
-	var center := (actor as Summoner).summon_offset()
-	var ring := circle(11.0 - 3.0 * _call(), center)
-	canvas.draw_colored_polygon(ring, Color(Glow.DANGER, 0.1 + 0.35 * _call()))
-	ring.append(ring[0])
-	canvas.draw_polyline(ring, Color(Glow.DANGER, 0.9), 1.0)
-	for i in 3:
-		var from := center + Vector2.from_angle(_age * 4.0 + i * TAU / 3.0) * 11.0
-		var to := center + Vector2.from_angle(_age * 4.0 + (i + 1) * TAU / 3.0) * 11.0
-		canvas.draw_line(from, to, Color(Glow.DANGER, 0.7), 1.0)
+	draw_summoning(canvas, (actor as Summoner).summon_offset(), _call())
 
 
 func draw_strike(_canvas: Node2D) -> void:

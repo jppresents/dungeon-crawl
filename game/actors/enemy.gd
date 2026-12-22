@@ -27,6 +27,8 @@ var _stagger_left := 0.0
 var _corpse_left := 0.0
 var _stun_left := 0.0
 var _ward_left := 0.0
+## Drehsinn beim Umkreisen.
+var _side := 1.0
 
 
 func _ready() -> void:
@@ -152,6 +154,16 @@ func steer(direction: Vector2) -> Vector2:
 	return direction.normalized()
 
 
+## Richtung einer Bahn um [param target] im Abstand [param orbit]. Kehrt an Wänden um.
+func circle_around(target: Actor, orbit: float) -> Vector2:
+	var distance := global_position.distance_to(target.global_position)
+	var around := facing.orthogonal() * _side + facing * clampf((distance - orbit) / 20.0, -1.5, 1.5)
+	var way := steer(around)
+	if absf(way.angle_to(around)) > 1.0:
+		_side = -_side
+	return way
+
+
 ## Nächster Punkt, der ganz im Raum liegt.
 func inside(point: Vector2) -> Vector2:
 	if not arena.has_area():
@@ -161,7 +173,11 @@ func inside(point: Vector2) -> Vector2:
 
 
 func spawn(scene: PackedScene, at: Vector2) -> Enemy:
-	var enemy: Enemy = scene.instantiate()
+	return bring(scene.instantiate(), at)
+
+
+## Setzt einen fertigen Gegner in den Raum.
+func bring(enemy: Enemy, at: Vector2) -> Enemy:
 	enemy.position = inside(at)
 	enemy.arena = arena
 	enemy.collision_mask |= collision_mask & ~ACTOR_LAYERS
