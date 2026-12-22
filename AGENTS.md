@@ -3,10 +3,11 @@
 Action-Dungeon-Crawler in Echtzeit, von oben gesehen, mit generierten Leveln.
 Vorbilder: Hades, Diablo und die alten Zeldas (Game Boy, SNES).
 
-**Stand:** Meilensteine 1 und 2 parallel.
+**Stand:** Meilenstein 2 steht in erster, abgenommener Version. Am Kampfgefühl
+aus Meilenstein 1 wird parallel weiter gefeilt.
 
 - **Kampfgefühl** wird im Testraum abgestimmt (`game/levels/combat_room.gd`).
-- **Dungeon-Generierung** gibt es in einer ersten spielbaren Version
+- **Dungeon-Generierung** ist in der ersten Version abgenommen
   (`game/levels/dungeon/`): 6 bis 8 zusammenhängende Räume, Schlüssel und
   Schloss, Miniboss, Boss, Portal, Karte. Überlegungen, Aufbau und was noch
   fehlt: [docs/level-generation.md](docs/level-generation.md).

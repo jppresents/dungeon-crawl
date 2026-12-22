@@ -1,5 +1,8 @@
 # Levelgenerierung
 
+**Stand (22.12.2026):** Die erste Version ist vom Projektinhaber abgenommen und
+liegt auf `main`. Darauf bauen die nächsten Schritte unten auf.
+
 ## Entschieden
 
 - Level werden generiert.
@@ -92,7 +95,7 @@ Dazu läuft ein Testspieler zehn Level mit echter Kollision vom Start bis zum Bo
 
 - Miniboss und Boss sind nur größere Nahkämpfer.
 - Ein Neuladen der Seite verliert den Fortschritt.
-- Schwierigkeit ist noch nicht von Hand getestet.
+- Schwierigkeit, Wellen und Herzen sind erste Werte, noch nicht abgestimmt.
 - Trefferpause und Kamerawackeln stehen doppelt in `dungeon.gd` und
   `combat_room.gd`. Zusammenlegen, sobald das Kampfgefühl steht.
 
