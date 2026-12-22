@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Startet das Spiel am Desktop. Weitere Argumente gehen an Godot, z. B.
+# ./start.sh -e für den Editor oder ./start.sh --fullscreen.
+# Ein anderes Godot lässt sich mit GODOT=/pfad/zu/godot ./start.sh wählen.
+set -euo pipefail
+dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+
+godot="${GODOT:-}"
+if [[ -z "$godot" ]]; then
+	if [[ -x "$dir/../godot/godot" ]]; then
+		godot="$dir/../godot/godot"
+	elif ! godot="$(command -v godot)"; then
+		echo "Godot 4.8 nicht gefunden. Pfad mit GODOT=/pfad/zu/godot angeben." >&2
+		exit 1
+	fi
+fi
+
+# Nach dem Klonen fehlen die importierten Grafiken.
+if [[ ! -d "$dir/game/.godot/imported" ]]; then
+	"$godot" --headless --path "$dir/game" --import
+fi
+
+exec "$godot" --path "$dir/game" --resolution 1440x810 "$@"
