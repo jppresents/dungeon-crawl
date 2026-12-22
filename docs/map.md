@@ -9,7 +9,8 @@ Antippen groß. Die große Karte hält das Spiel an, die nächste Eingabe schlie
   werden keine eigenen Symbole gezeichnet.
 - Symbole erscheinen nur auf der großen Karte und nur in Räumen, in denen der
   Spieler schon war.
-- **Räume**: Hintergrund ist eine Bodenkachel des aktuellen Tilesets.
+- **Räume**: Hintergrund ist der gekachelte Boden des aktuellen Tilesets in
+  Originalgröße, nicht vergrößert wie die Symbole.
 - **Rahmen**: Jeder Raum hat einen, der aktuelle weiß, alle anderen grau.
 
 | Inhalt | Symbol | Sichtbar |
@@ -30,7 +31,7 @@ Soll etwas Neues auf die Karte (Händler, Rätsel, Items):
    höchstens ein Symbol, für mehrere fehlt noch eine Anordnung.
 4. Tabelle oben und `test_map_marks_known_things` ergänzen.
 
-Ein neues Tileset wirkt von selbst, solange der Boden aus `Masonry.FLOOR` kommt.
+Ein neues Tileset wirkt von selbst, solange `Masonry.draw_floor` den Boden zeichnet.
 
 ## Vorschlag
 

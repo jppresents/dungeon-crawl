@@ -13,7 +13,7 @@ const MARGIN := 12.0
 ## Rand um die kleine Karte, der beim Antippen noch zählt.
 const TOUCH_MARGIN := 10.0
 const LARGE_MARGIN := 16.0
-## Ein Raum zeigt eine Bodenplatte in ICON_ZOOM und hat Platz für den Kopf des Bosses.
+## Hat Platz für den Kopf des Bosses in ICON_ZOOM.
 const LARGE_ROOM := Vector2(64, 40)
 const MIN_GAP := 6.0
 const MAX_GAP := 16.0
@@ -137,16 +137,19 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## Klein ist ein Raum eine Farbfläche, groß eine Bodenplatte im Farbton des Raums.
+## Klein ist ein Raum eine Farbfläche, groß gekachelter Boden wie im Spiel.
 func _draw_room(plan: RoomPlan, area: Rect2, shown: float) -> void:
 	draw_rect(area, Color("14151f"))
 	draw_rect(area, Color(_room_color(plan), 0.85 if _is_visited(plan) else 0.3))
 	if shown > 0.0:
-		var variant := plan.id % Masonry.FLOOR_VARIANTS
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([Dungeon.run.layout.level_seed, plan.id, "map"])
 		var tint: Color = DungeonRoomView.TINTS.get(plan.kind, Color.WHITE) \
 			if _is_visited(plan) else UNVISITED
-		draw_texture_rect_region(Masonry.FLOOR, area, Rect2(
-			Vector2(variant * Masonry.FLOOR_TILE.x, 0), LARGE_ROOM / ICON_ZOOM), Color(tint, shown))
+		# Immer in voller Größe kacheln, sonst springt das Muster in der Animation.
+		draw_set_transform(area.position, 0.0, area.size / LARGE_ROOM)
+		Masonry.draw_floor(self, Rect2(Vector2.ZERO, LARGE_ROOM), rng, Color(tint, shown))
+		draw_set_transform(Vector2.ZERO)
 	var is_here := dungeon.current and dungeon.current.plan == plan
 	draw_rect(area, FRAME_HERE if is_here else FRAME, false, lerpf(1.0, 2.0, shown))
 
