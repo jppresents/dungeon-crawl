@@ -91,7 +91,8 @@ tools/        Skripte für Veröffentlichung und Sprites
 - Logik: `godot --headless --path game --fixed-fps 60 --script res://tests/run_tests.gd`
   (nach neuen Dateien vorher einmal `godot --headless --path game --import`).
   Den Generator und ganze Durchläufe prüft `run_dungeon_tests.gd` auf dieselbe Art.
-  Beides läuft auch vor jeder Veröffentlichung.
+  Das Verhalten der einzelnen Gegner prüft `run_enemy_tests.gd`.
+  Alles läuft auch vor jeder Veröffentlichung.
 - Optik: Screenshots über `xvfb-run` mit `--rendering-driver opengl3`
   (in der Cloud-Umgebung mit Godot 4.8 ausprobiert, rendert in Software)
 - Web-Version: Export in Chromium mit Handy-Emulation und Touch-Eingaben

@@ -38,6 +38,16 @@ func is_invulnerable() -> bool:
 	return false
 
 
+## Gerade nicht zu treffen und auch kein Ziel, etwa unter der Erde oder in der Luft.
+func is_hidden() -> bool:
+	return false
+
+
+## Hält Geschosse auf, auch wenn sie keinen Schaden machen.
+func stops_projectiles() -> bool:
+	return false
+
+
 ## Der einzige Weg für Schaden. Gibt zurück, ob der Treffer gezählt hat.
 func receive_hit(data: AttackData, from: Vector2) -> bool:
 	if is_dead() or is_invulnerable():
@@ -56,7 +66,7 @@ func living_targets() -> Array[Actor]:
 	var result: Array[Actor] = []
 	for node in get_tree().get_nodes_in_group(target_group):
 		var actor := node as Actor
-		if actor and not actor.is_dead():
+		if actor and not actor.is_dead() and not actor.is_hidden():
 			result.append(actor)
 	return result
 

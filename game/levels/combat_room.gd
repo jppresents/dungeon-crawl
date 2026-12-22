@@ -5,21 +5,31 @@ extends Node2D
 
 signal wave_started
 
-enum Encounter { WAVES, MINIBOSS, BOSS }
+enum Encounter { WAVES, MINIBOSS, BOSS, SINGLE }
 
-const MELEE := preload("res://actors/melee/melee_enemy.tscn")
 const RANGED := preload("res://actors/ranged/ranged_enemy.tscn")
-const MINIBOSS := preload("res://actors/bosses/miniboss.tscn")
-const BOSS := preload("res://actors/bosses/boss.tscn")
 const WAVES: Dictionary[Encounter, Array] = {
 	Encounter.WAVES: [
-		[MELEE],
-		[MELEE, RANGED],
-		[MELEE, MELEE, RANGED],
-		[MELEE, RANGED, RANGED],
+		[&"melee"],
+		[&"melee", &"ranged"],
+		[&"melee", &"melee", &"ranged"],
+		[&"melee", &"ranged", &"ranged"],
+		[&"charger", &"ranged"],
+		[&"shield_bearer", &"mortar"],
+		[&"swarm", &"jumper"],
+		[&"warden", &"melee", &"orbiter"],
+		[&"bomber", &"splitter", &"melee"],
+		[&"summoner", &"burrower"],
+		[&"stomper", &"beamer"],
+		[&"sleeper", &"charger", &"mortar"],
 	],
-	Encounter.MINIBOSS: [[MINIBOSS]],
-	Encounter.BOSS: [[BOSS]],
+	Encounter.MINIBOSS: [[&"miniboss"]],
+	Encounter.BOSS: [[&"boss"]],
+}
+## Manche zeigen erst in Gesellschaft, was sie können.
+const COMPANIONS: Dictionary[StringName, Array] = {
+	&"warden": [&"melee", &"ranged"],
+	&"bomber": [&"melee", &"melee"],
 }
 const SIZE := Vector2(576, 352)
 const WAVE_PAUSE := 1.0
@@ -32,6 +42,8 @@ const SPAWNS: Array[Vector2] = [Vector2(520, 176), Vector2(56, 60), Vector2(288,
 
 ## Überlebt den Neustart des Raums, damit man denselben Kampf wiederholen kann.
 static var encounter := Encounter.WAVES
+## Gegen wen es bei Encounter.SINGLE geht.
+static var single := &"charger"
 
 var wave := 0
 
@@ -74,19 +86,34 @@ func start_next_wave() -> void:
 		return
 	wave += 1
 	_hud.wave = wave if encounter == Encounter.WAVES else 0
+	if encounter == Encounter.SINGLE:
+		_hud.title = EnemyRoster.TITLES[single]
 	# Die entferntesten Punkte zuerst, damit niemand neben dem Spieler erscheint.
 	var spawns := SPAWNS.duplicate()
 	spawns.sort_custom(func(a: Vector2, b: Vector2) -> bool:
 		return a.distance_squared_to(player.position) > b.distance_squared_to(player.position))
-	var waves := WAVES[encounter]
-	var scenes: Array = waves[mini(wave, waves.size()) - 1]
-	_alive = scenes.size()
-	for i in _alive:
-		var enemy: Enemy = scenes[i].instantiate()
-		enemy.position = spawns[i]
-		enemy.died.connect(_on_enemy_died)
-		_actors.add_child(enemy)
+	var group := _group()
+	_alive = 0
+	for i in group.size():
+		for enemy in EnemyRoster.create(group[i], spawns[i]):
+			enemy.arena = Rect2(Vector2.ZERO, SIZE)
+			_register(enemy)
+			_actors.add_child(enemy)
 	wave_started.emit()
+
+
+func _group() -> Array:
+	if encounter == Encounter.SINGLE:
+		return [single] + COMPANIONS.get(single, [])
+	var waves := WAVES[encounter]
+	return waves[mini(wave, waves.size()) - 1]
+
+
+## Zählt einen Gegner mit, auch wenn ihn ein anderer gerufen hat.
+func _register(enemy: Enemy) -> void:
+	_alive += 1
+	enemy.died.connect(_on_enemy_died)
+	enemy.spawned.connect(_register)
 
 
 func _on_enemy_died() -> void:

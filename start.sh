@@ -5,9 +5,24 @@
 # von Level 25.
 # ./start.sh teleport startet neben dem schon aktiven Portal zum Miniboss, auch
 # hier geht eine Levelnummer.
+# ./start.sh enemies öffnet den Testraum mit der Gegnerliste, ./start.sh enemies
+# Rammbock kämpft gleich gegen diesen. Fehlen die Gegner im ausgecheckten Branch,
+# startet der Ordner, in dem claude/gegnerabwechslung ausgecheckt ist.
 # Ein anderes Godot lässt sich mit GODOT=/pfad/zu/godot ./start.sh wählen.
 set -euo pipefail
 dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+
+if [[ "${1:-}" == enemies && ! -e "$dir/game/tests/enemies_preview.gd" ]]; then
+	other="$(git -C "$dir" worktree list --porcelain | awk '
+		/^worktree / { path = substr($0, 10) }
+		$0 == "branch refs/heads/claude/gegnerabwechslung" { print path }')"
+	if [[ -z "$other" || ! -e "$other/game/tests/enemies_preview.gd" ]]; then
+		echo "Die Gegner sind hier nicht dabei. Erst claude/gegnerabwechslung auschecken." >&2
+		exit 1
+	fi
+	echo "Starte die Gegner aus $other"
+	exec "$other/start.sh" "$@"
+fi
 
 godot="${GODOT:-}"
 if [[ -z "$godot" ]]; then
@@ -27,7 +42,9 @@ if [[ ! -e "$stamp" || -n "$(find "$dir/game" -path "$dir/game/.godot" -prune -o
 	touch "$stamp"
 fi
 
-if [[ "${1:-}" == map || "${1:-}" == teleport ]]; then
+if [[ "${1:-}" == enemies ]]; then
+	set -- --script "res://tests/enemies_preview.gd" ${2:+-- "$2"}
+elif [[ "${1:-}" == map || "${1:-}" == teleport ]]; then
 	mode="$1"
 	seed="${2:-}"
 	if [[ -n "$seed" && ! "$seed" =~ ^[0-9]+$ ]]; then

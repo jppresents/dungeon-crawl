@@ -4,6 +4,8 @@
 
 - Echtzeit, direkte Steuerung
 - Die Kamera folgt dem Spieler, damit nie unter den Bedienelementen gekämpft wird
+- Gegner unterscheiden sich vor allem im Verhalten, jeder verlangt eine andere Reaktion.
+  Erst Abwechslung, der Schwierigkeitsgrad kommt später.
 
 ## Umgesetzt im Testraum
 
@@ -12,7 +14,10 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 - Grundangriff, Ausweichrolle, Nahkämpfer, Schütze, Trefferfeedback
 - Rolle mit 2 Sekunden Cooldown (Wunsch des Projektinhabers, Dauer im Test)
 - Vorerst ohne Sound, auf Wunsch des Projektinhabers
-- Wellen: 1 Nahkämpfer, dann 1 + 1 Schütze, 2 + 1, ab Welle 4 immer 1 + 2.
+- Wellen: erst nur Nahkämpfer und Schützen, ab Welle 5 gemischt mit allen anderen.
+  Nach Welle 12 wiederholt sich die letzte.
+- **Einzelne Gegner**: Der Knopf "Gegner" oben rechts klappt eine Liste auf. Wächterstein
+  und Kernsprenger kommen mit Begleitung.
   Nach dem Tod beginnt der Raum neu.
 - **Schütze**: hält Abstand und braucht freie Sicht. Zielt mit dünner Linie mit,
   legt sich mit breiter Linie fest und schießt dann. Zur Seite laufen genügt.
@@ -58,13 +63,36 @@ Gehört in Meilenstein 1, weil sich der Kampf ohne nicht beurteilen lässt.
 Trefferpause und Kamerawackeln stehen für alle Level in `hit_feedback.gd`.
 Kamerawackeln und Blitzen sind abschaltbar (`game_feel.gd`, noch ohne Menü).
 
-### Erste Gegner
+### Gegner
 
-| Gegner | Verhalten | Lehrt |
-|---|---|---|
-| Nahkämpfer | läuft heran, holt aus, schlägt | Ausweichen |
-| Schütze | hält Abstand, schießt | Bewegung |
-| Stürmer | zielt, rennt geradeaus | Position |
+Alle sind umgesetzt. Werte stehen in der Szene und den `.tres` im jeweiligen Ordner
+unter `game/actors/` und sind noch nicht am Handy abgestimmt.
+
+| Gegner | Ordner | Verhalten | Gegenmittel |
+|---|---|---|---|
+| Steinwächter | `melee` | läuft heran, holt aus, schlägt | ausweichen |
+| Geschütz | `ranged` | hält Abstand, schießt | zur Seite laufen |
+| Rammbock | `charger` | rennt geradeaus, an der Wand benommen | in die Wand locken |
+| Springer | `jumper` | springt über alles auf die markierte Stelle | Fläche verlassen, Landung bestrafen |
+| Wühler | `burrower` | unter der Erde unangreifbar, bricht hervor | Erdhügel beobachten |
+| Umkreiser | `orbiter` | kreist, stößt zu, weicht zurück | geduldig kontern |
+| Mörser | `mortar` | wirft über Säulen, Einschlag markiert | in Bewegung bleiben |
+| Strahler | `beamer` | steht fest, dreht einen Strahl nach | mitlaufen, Säulen nutzen |
+| Stampfer | `stomper` | zäh, schickt eine Ringwelle | durchrollen oder weit weg sein |
+| Schildträger | `shield_bearer` | von vorn geschützt, dreht sich langsam | umlaufen oder Stoß abwarten |
+| Schläfer | `sleeper` | als Statue unverwundbar, schleicht nur, wenn man wegsieht | Angriff herauslocken |
+| Spalter | `splitter` | zerbricht in zwei schnelle Hälften | Zeitpunkt wählen |
+| Schwarm | `mite` | vier Splitterlinge mit je einem Leben | mehrere auf einmal treffen |
+| Wächterstein | `warden` | macht bis zu zwei Verbündete unverwundbar, flieht | zuerst besiegen |
+| Beschwörer | `summoner` | ruft Splitterlinge, sie zerfallen mit ihm | unterbrechen, Druck machen |
+| Kernsprenger | `bomber` | zündet neben dem Spieler, trifft auch Gegner | anschlagen und wegstoßen |
+
+Regeln für neue Gegner:
+
+- Eintrag in `enemy_roster.gd` und in `enemy_counts` (`dungeon_config.gd`), dann
+  erscheint er im Testraum und im Dungeon. Prüfung in `run_enemy_tests.gd`.
+- Höchstens zwei Gegner pro Gruppe greifen aus der Ferne an (`FROM_AFAR`).
+- Türkis heißt geschützt, Rot gefährlich. Abgeprallte Treffer sprühen Funken.
 
 ## Offen
 

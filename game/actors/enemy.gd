@@ -1,16 +1,32 @@
 class_name Enemy
 extends Actor
-## Gemeinsames aller Gegner: Erscheinen, Stocken bei Treffern, Schlagpause, Zerfall.
-## Unterklassen entscheiden in [method _decide] über Bewegung und Angriff.
+## Gemeinsames aller Gegner: Erscheinen, Stocken bei Treffern, Schlagpause, Schutz,
+## Betäubung, Zerfall. Unterklassen entscheiden in [method _decide] über Bewegung und Angriff.
+
+## Ein Treffer ist abgeprallt.
+signal blocked
+## Bringt einen weiteren Gegner in den Raum, der mit besiegt werden muss.
+signal spawned(enemy: Enemy)
+
+const ACTOR_LAYERS := 0b110
+const WARD_TIME := 0.12
+## So weit schaut [method steer] nach Hindernissen.
+const FEELER := 20.0
+const STEER_ANGLES: Array[float] = [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1]
 
 @export var attack_cooldown := 0.5
 @export var stagger_time := 0.22
 @export var spawn_delay := 0.7
 @export var corpse_time := 0.4
 
+## Fläche des Raums. Wer springt, landet darin. Leer heißt unbegrenzt.
+var arena := Rect2()
+
 var _cooldown_left := 0.0
 var _stagger_left := 0.0
 var _corpse_left := 0.0
+var _stun_left := 0.0
+var _ward_left := 0.0
 
 
 func _ready() -> void:
@@ -24,6 +40,51 @@ func corpse_ratio() -> float:
 	return _corpse_left / corpse_time
 
 
+func is_stunned() -> bool:
+	return _stun_left > 0.0
+
+
+## Bricht den Angriff ab und macht für [param time] Sekunden wehrlos.
+func stun(time: float) -> void:
+	attack.cancel()
+	_stun_left = time
+
+
+## Schützt vor allem Schaden. Muss ständig erneuert werden.
+func ward() -> void:
+	_ward_left = WARD_TIME
+
+
+func is_warded() -> bool:
+	return _ward_left > 0.0
+
+
+func is_invulnerable() -> bool:
+	return is_hidden() or is_warded()
+
+
+func stops_projectiles() -> bool:
+	return not is_dead() and not is_hidden()
+
+
+func receive_hit(data: AttackData, from: Vector2) -> bool:
+	if not is_dead() and not is_hidden() and (is_invulnerable() or _blocks(from)):
+		blocked.emit()
+		return false
+	return super(data, from)
+
+
+## Zerfällt sofort, ohne Rücksicht auf Schutz.
+func shatter() -> void:
+	if is_dead():
+		return
+	health = 0
+	attack.cancel()
+	_on_hurt()
+	hurt.emit()
+	died.emit()
+
+
 func _physics_process(delta: float) -> void:
 	if is_dead():
 		collision_layer = 0
@@ -34,6 +95,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_cooldown_left = maxf(0.0, _cooldown_left - delta)
 	_stagger_left = maxf(0.0, _stagger_left - delta)
+	_stun_left = maxf(0.0, _stun_left - delta)
+	_ward_left = maxf(0.0, _ward_left - delta)
 	var was_attacking := attack.is_running()
 	advance(_wanted_velocity(), delta)
 	if was_attacking and not attack.is_running():
@@ -45,11 +108,10 @@ func _wanted_velocity() -> Vector2:
 	if attack.is_running():
 		if targets:
 			_while_attacking(targets[0])
-		var recovering := attack.phase == AttackRunner.Phase.RECOVERY
-		return Vector2.ZERO if recovering else attack.direction * attack.data.lunge
-	if _stagger_left > 0.0 or targets.is_empty():
+		return _attack_velocity()
+	if _stagger_left > 0.0 or is_stunned() or targets.is_empty():
 		return Vector2.ZERO
-	facing = global_position.direction_to(targets[0].global_position)
+	_look_at(targets[0])
 	return _decide(targets[0])
 
 
@@ -60,6 +122,52 @@ func _decide(_target: Actor) -> Vector2:
 
 func _while_attacking(_target: Actor) -> void:
 	pass
+
+
+## Bewegung während eines Angriffs.
+func _attack_velocity() -> Vector2:
+	var recovering := attack.phase == AttackRunner.Phase.RECOVERY
+	return Vector2.ZERO if recovering else attack.direction * attack.data.lunge
+
+
+func _look_at(target: Actor) -> void:
+	facing = global_position.direction_to(target.global_position)
+
+
+## Prallt ein Treffer aus dieser Richtung ab?
+func _blocks(_from: Vector2) -> bool:
+	return false
+
+
+## Weicht Wänden und Säulen aus, die [param direction] im Weg stehen.
+func steer(direction: Vector2) -> Vector2:
+	var space := get_world_2d().direct_space_state
+	for angle in STEER_ANGLES:
+		var turned := direction.normalized().rotated(angle)
+		var ray := PhysicsRayQueryParameters2D.create(
+			global_position, global_position + turned * (radius + FEELER),
+			collision_mask & ~ACTOR_LAYERS)
+		if space.intersect_ray(ray).is_empty():
+			return turned
+	return direction.normalized()
+
+
+## Nächster Punkt, der ganz im Raum liegt.
+func inside(point: Vector2) -> Vector2:
+	if not arena.has_area():
+		return point
+	var room := arena.grow(-radius)
+	return point.clamp(room.position, room.end)
+
+
+func spawn(scene: PackedScene, at: Vector2) -> Enemy:
+	var enemy: Enemy = scene.instantiate()
+	enemy.position = inside(at)
+	enemy.arena = arena
+	enemy.collision_mask |= collision_mask & ~ACTOR_LAYERS
+	spawned.emit(enemy)
+	get_parent().add_child(enemy)
+	return enemy
 
 
 func _on_hurt() -> void:

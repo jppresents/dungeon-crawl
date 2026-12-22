@@ -100,10 +100,20 @@ func draw_shadow(canvas: Node2D, width: float) -> void:
 	PixelArt.draw_shadow(canvas, Vector2(0, GROUND * size), width * size * (1.0 - scatter * 0.5))
 
 
+## Fläche des laufenden Angriffs. Der erste Punkt schließt den Umriss.
 func sector(reach: float) -> PackedVector2Array:
+	if actor.attack.data.arc_degrees >= 360.0:
+		return circle(reach)
 	var half := deg_to_rad(actor.attack.data.arc_degrees) / 2.0
 	var middle := actor.attack.direction.angle()
 	var points := PackedVector2Array([Vector2.ZERO])
 	for i in 13:
 		points.append(Vector2.from_angle(middle + lerpf(-half, half, i / 12.0)) * reach)
+	return points
+
+
+static func circle(reach: float, center := Vector2.ZERO) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in 28:
+		points.append(center + Vector2.from_angle(TAU * i / 28.0) * reach)
 	return points

@@ -30,6 +30,10 @@ func _physics_process(delta: float) -> void:
 				and target.receive_hit(data, target.global_position - direction):
 			queue_free()
 			return
+		if nearest.distance_to(target.global_position) <= RADIUS + target.radius \
+				and target.stops_projectiles():
+			queue_free()
+			return
 	var ray := PhysicsRayQueryParameters2D.create(from, to, WALL_MASK)
 	if get_world_2d().direct_space_state.intersect_ray(ray) or _lifetime > MAX_LIFETIME:
 		queue_free()

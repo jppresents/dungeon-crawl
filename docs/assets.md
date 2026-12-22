@@ -37,7 +37,8 @@ Umgesetzt in Testraum und Dungeon.
 - **Echte Pixel**: Die Welt wird in 480x270 gezeichnet und dann vergrößert
   (`pixel_screen.gd`), die Bedienelemente liegen scharf darüber.
 
-`python3 tools/make_sprites.py` erzeugt alle Sprites in `game/assets/`. Farben und
+`python3 tools/make_sprites.py` erzeugt die Sprites in `game/assets/`, die Teile der
+meisten Gegner kommen aus `tools/make_enemy_sprites.py`. Farben und
 Lichter stehen in `game/core/glow.gd`.
 
 ### Sprites statt Formen

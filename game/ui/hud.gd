@@ -7,6 +7,8 @@ const LIFE_EMPTY := preload("res://assets/life_empty.png")
 
 var player: Player
 var wave := 0
+## Steht ohne Wellen an ihrer Stelle.
+var title := "Bosstest"
 var message := ""
 var defeated := false
 
@@ -34,4 +36,4 @@ func _draw() -> void:
 
 
 func _status() -> String:
-	return "Welle %d" % wave if wave else "Bosstest"
+	return "Welle %d" % wave if wave else title

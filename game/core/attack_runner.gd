@@ -24,6 +24,12 @@ func cancel() -> void:
 	phase = Phase.NONE
 
 
+## Beendet den Treffer vorzeitig, die Erholung folgt trotzdem.
+func finish() -> void:
+	phase = Phase.RECOVERY
+	_elapsed = 0.0
+
+
 func is_running() -> bool:
 	return phase != Phase.NONE
 

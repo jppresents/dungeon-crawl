@@ -6,12 +6,6 @@ extends Node2D
 signal cleared
 signal wave_started
 
-const ENEMIES: Dictionary[StringName, PackedScene] = {
-	&"melee": preload("res://actors/melee/melee_enemy.tscn"),
-	&"ranged": preload("res://actors/ranged/ranged_enemy.tscn"),
-	&"miniboss": preload("res://actors/bosses/miniboss.tscn"),
-	&"boss": preload("res://actors/bosses/boss.tscn"),
-}
 ## Hält nur Gegner auf. So bleiben sie im Raum und brauchen keine Wegfindung
 ## durch Türen, während Spieler und Schüsse durchkommen.
 const ENEMY_BARRIER := 1 << 3
@@ -89,16 +83,23 @@ func _spawn(group: Array, awake: bool) -> void:
 	spawns.sort_custom(func(a: Vector2, b: Vector2) -> bool:
 		return a.distance_squared_to(from) > b.distance_squared_to(from))
 	_enemies.clear()
-	_alive = group.size()
+	_alive = 0
 	for i in group.size():
-		var enemy: Enemy = ENEMIES[group[i]].instantiate()
-		enemy.position = plan.center + spawns[i]
-		enemy.collision_mask |= ENEMY_BARRIER
-		enemy.died.connect(_on_enemy_died)
-		enemy.visible = visible
-		actors.add_child(enemy)
-		enemy.set_physics_process(awake)
-		_enemies.append(enemy)
+		for enemy in EnemyRoster.create(group[i], plan.center + spawns[i]):
+			enemy.collision_mask |= ENEMY_BARRIER
+			enemy.arena = plan.rect()
+			_register(enemy)
+			actors.add_child(enemy)
+			enemy.set_physics_process(awake)
+
+
+## Zählt einen Gegner mit, auch wenn ihn ein anderer gerufen hat.
+func _register(enemy: Enemy) -> void:
+	_alive += 1
+	enemy.died.connect(_on_enemy_died)
+	enemy.spawned.connect(_register)
+	enemy.visible = visible
+	_enemies.append(enemy)
 
 
 func _on_enemy_died() -> void:

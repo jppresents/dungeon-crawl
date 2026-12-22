@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://actors/burrower/burrower.gd" id="1"]
+[ext_resource type="Script" path="res://actors/burrower/burrower_view.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/burrower/emerge.tres" id="3"]
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 7.0
+
+[node name="Burrower" type="CharacterBody2D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1")
+max_health = 3
+speed = 92.0
+attack_cooldown = 0.5
+attack_data = ExtResource("3")
+target_group = &"player"
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
+
+[node name="View" type="Node2D" parent="."]
+script = ExtResource("2")

@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://actors/splitter/splitter_half.gd" id="1"]
+[ext_resource type="Script" path="res://actors/splitter/splitter_half_view.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/splitter/half_bite.tres" id="3"]
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 5.0
+
+[node name="SplitterHalf" type="CharacterBody2D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1")
+radius = 5.0
+max_health = 1
+speed = 96.0
+attack_distance = 18.0
+spawn_delay = 0.4
+attack_data = ExtResource("3")
+target_group = &"player"
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
+
+[node name="View" type="Node2D" parent="."]
+script = ExtResource("2")
+shadow_width = 6.0
+pips_height = 24.0
