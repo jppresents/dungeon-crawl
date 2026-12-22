@@ -31,6 +31,7 @@ Nächstes wichtig ist.
 - Rätselräume (die Raumart fehlt noch im Generator)
 - Räume mit echten Items statt nur Kerne
 - Händler und Ruheräume
+- **Tiers in den Dungeon-Generator einbauen** (siehe Waffen-Tiers unter Kampf)
 - Vorlagen als Szenen mit TileMapLayer, sobald es echte Grafik gibt
 
 ### Kampf
@@ -56,6 +57,7 @@ Nächstes wichtig ist.
 
 ### Technik
 
+- **Ladebalken** beim ersten Start des Spiels und beim Laden eines Levels
 - Speichern: Ein Neuladen der Seite verliert den Fortschritt. Vorschlag: nach
   jedem Raum automatisch speichern, nur Daten und Seed, mit Versionsnummer.
 - Menü, um Kamerawackeln und Blitzen abzuschalten (Schalter in `game_feel.gd`)
