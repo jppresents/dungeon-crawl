@@ -25,7 +25,6 @@ Eine Fähigkeit ist eine Resource, zusammengesetzt aus Bausteinen:
 | Bombe | Flächenschaden | sprengt rissige Wände |
 | Enterhaken | zieht Gegner heran | überquert Abgründe |
 | Feuerstoß | lässt Gegner brennen | entzündet Fackeln |
-| Sprint | durchstößt Gegner | überquert kurze Lücken |
 
 Für den Generator heißt das: Ein Hindernis auf dem Hauptweg darf nur
 erscheinen, wenn der Spieler die passende Fähigkeit hat oder vorher findet.
