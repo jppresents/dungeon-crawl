@@ -319,6 +319,67 @@ func test_hit_feedback() -> void:
 	await until(func() -> bool: return Engine.time_scale == 1.0, 60)
 
 
+func test_large_map() -> void:
+	await open_level(1)
+	var map: DungeonMap = dungeon.get_node("Interface/Map")
+	var controls: TouchControls = dungeon.get_node("Interface/TouchControls")
+	var attacks := [0]
+	controls.attack_pressed.connect(func() -> void: attacks[0] += 1)
+	var is_small := func() -> bool: return map._openness == 0.0 and not paused
+
+	press_key(KEY_M)
+	check(map.is_open and paused, "M öffnet die Karte und hält das Spiel an")
+	check(await until(func() -> bool: return map._openness == 1.0, 120), "Karte wird groß")
+	press_key(KEY_SPACE)
+	check(not map.is_open, "nächste Taste schließt die Karte")
+	check(await until(is_small, 120), "Karte ist klein, das Spiel läuft weiter")
+	check(attacks[0] == 0, "Schließen greift nicht an")
+
+	touch(map.small_area().get_center())
+	check(map.is_open, "Antippen öffnet die Karte")
+	touch(Vector2(300, 200))
+	check(not map.is_open and attacks[0] == 0, "nächste Berührung schließt nur die Karte")
+	check(await until(is_small, 120), "Karte ist wieder klein")
+	touch(controls.attack_center())
+	check(not map.is_open and attacks[0] == 1, "neben der Karte wird angegriffen")
+
+	press_key(KEY_M)
+	paused = false
+	check(await until(func() -> bool: return not map.is_open and is_small.call(), 120),
+		"Fortsetzen von außen schließt die Karte")
+
+
+func test_map_marks_known_things() -> void:
+	await open_level(1)
+	var map: DungeonMap = dungeon.get_node("Interface/Map")
+	var run := Dungeon.run
+	var boss := run.layout.first_of(Kind.BOSS)
+	var key_room := run.layout.rooms.filter(
+		func(room: RoomPlan) -> bool: return room.key != RoomPlan.NONE)[0] as RoomPlan
+	check(not map.is_boss_marked(boss) and not map.is_key_marked(key_room), "Unbekanntes fehlt")
+	run.visited.append_array([boss.id, key_room.id])
+	check(map.is_boss_marked(boss) and map.is_key_marked(key_room), "Besuchtes ist eingezeichnet")
+	run.keys.append(key_room.key)
+	check(not map.is_key_marked(key_room), "eingesammelter Schlüssel verschwindet")
+
+
+func press_key(key: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.pressed = pressed
+		root.push_input(event)
+
+
+func touch(at: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = at
+		event.pressed = pressed
+		root.push_input(event, true)
+
+
 func test_death_keeps_progress() -> void:
 	await open_level(3)
 	var layout := Dungeon.run.layout

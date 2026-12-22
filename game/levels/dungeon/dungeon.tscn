@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://levels/dungeon/dungeon.gd" id="1"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://ui/touch_controls.gd" id="4"]
 [ext_resource type="Script" path="res://ui/dungeon_hud.gd" id="5"]
 [ext_resource type="Script" path="res://core/pixel_screen.gd" id="6"]
+[ext_resource type="Script" path="res://ui/dungeon_map.gd" id="7"]
 
 [node name="Dungeon" type="Node2D"]
 script = ExtResource("1")
@@ -41,3 +42,6 @@ script = ExtResource("5")
 
 [node name="TouchControls" type="Node2D" parent="Interface"]
 script = ExtResource("4")
+
+[node name="Map" type="Node2D" parent="Interface"]
+script = ExtResource("7")

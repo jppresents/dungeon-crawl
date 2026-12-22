@@ -1,1 +1,42 @@
-# dungeon-crawl
+# Dungeon Crawl
+
+Action-Dungeon-Crawler in Echtzeit, von oben gesehen, mit generierten Leveln.
+
+**[Direkt im Browser spielen](https://jppresents.github.io/dungeon-crawl/)**, am
+Rechner oder auf dem Handy (im Querformat).
+
+## So wird gespielt
+
+Kämpfe dich durch die Räume bis zum Boss und nimm danach den Ausgang in den
+nächsten Dungeon.
+
+- In Kampfräumen schließen sich die Gitter, bis alle Gegner besiegt sind.
+- Verschlossene Türen brauchen den Schlüssel in ihrer Farbe.
+- Glühende Kerne heilen.
+- Auf halbem Weg wartet ein Miniboss. Ist er besiegt, verbindet ein Portal
+  seinen Raum mit dem Start.
+- Nach dem Tod geht es am Start desselben Dungeons weiter. Schlüssel, offene
+  Schlösser, die Karte und der Sieg über den Miniboss bleiben erhalten.
+
+## Steuerung
+
+| Aktion | Tastatur | Gamepad (Xbox) | Touch |
+|---|---|---|---|
+| Bewegen | WASD oder Pfeiltasten | linker Stick | linke Bildhälfte ziehen |
+| Angriff | J oder Leertaste | X | "Angriff" oder freie Fläche rechts |
+| Ausweichen | K oder Umschalt | A | "Rolle" |
+| Große Karte | M | Ansicht-Taste (Back) | Karte oben rechts antippen |
+
+Die große Karte hält das Spiel an, die nächste Eingabe schließt sie wieder. Sie
+zeigt Bosse und liegende Schlüssel in Räumen, in denen du schon warst.
+
+## Lokal starten
+
+Mit [Godot 4.8](https://godotengine.org/):
+
+```
+godot --headless --path game --import   # einmalig nach dem Klonen
+godot --path game
+```
+
+Mehr zu Aufbau, Tests und Planung steht in [AGENTS.md](AGENTS.md).

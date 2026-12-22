@@ -53,7 +53,8 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
 | `dungeon_run.gd` | was den Tod übersteht: Schlüssel, offene Schlösser, Karte, Miniboss |
 | `door.gd`, `pickup.gd`, `portal.gd` | Gitter und Schloss, Schlüssel und Kern, Portal |
 | `dungeon_ground.gd`, `dungeon_room_view.gd` | Aussehen: Mauerwerk und Gänge, einzelner Raum |
-| `game/ui/dungeon_hud.gd` | Karte und Schlüssel in der Anzeige |
+| `game/ui/dungeon_hud.gd` | eingesammelte Schlüssel in der Anzeige |
+| `game/ui/dungeon_map.gd` | Karte, klein in der Ecke oder groß in der Mitte |
 
 | Raumart | Türen | Inhalt |
 |---|---|---|
@@ -77,6 +78,9 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
 - Gegner verlassen ihren Raum nicht. Eine Sperre in den Türen hält nur sie auf,
   deshalb brauchen sie weiter keine Wegfindung.
 - Unbekannte Räume bleiben dunkel. Eine kleine Karte zeigt, was bekannt ist.
+- Antippen oder M vergrößert die Karte und hält das Spiel an, die nächste Eingabe
+  schließt sie. Groß zeigt sie in besuchten Räumen auch Bosse (besiegt: blass) und
+  Schlüssel, die dort noch liegen.
 - Kerne heilen: klein nach Kampfräumen, groß im Schatzraum und nach dem Miniboss.
 - Der Seed steht als "Level" oben links. `?seed=123` an der Adresse öffnet genau
   diesen Level.

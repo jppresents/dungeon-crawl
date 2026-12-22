@@ -41,6 +41,7 @@ func _enter_tree() -> void:
 	$Screen/World/Camera.target = $Screen/World/Actors/Player
 	$Interface/Hud.player = $Screen/World/Actors/Player
 	$Interface/Hud.dungeon = self
+	$Interface/Map.dungeon = self
 
 
 func _ready() -> void:
