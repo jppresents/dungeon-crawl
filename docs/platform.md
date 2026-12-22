@@ -43,6 +43,13 @@ jederzeit beenden kann.
 `.github/workflows/pages.yml` exportiert bei jedem Push auf `main` und
 veröffentlicht unter <https://jppresents.github.io/dungeon-crawl/>.
 
+Offene Branches `claude/<name>` sind als Vorschau spielbar unter
+`https://jppresents.github.io/dungeon-crawl/vorschau/<name>/`, die Übersicht
+liegt unter <https://jppresents.github.io/dungeon-crawl/vorschau/>. Jeder Push
+auf so einen Branch aktualisiert sie nach bestandenen Tests. Ist der Branch
+in `main` oder gelöscht, verschwindet sie beim nächsten Lauf.
+Zuständig ist `tools/build_pages.sh`.
+
 Die Versionsnummer ist die Nummer des CI-Laufs und steht im Spiel oben links.
 `tools/version_web.py` sorgt dafür, dass normales Öffnen oder Neuladen immer
 die neueste Version bringt, obwohl GitHub Pages Dateien zehn Minuten cachen lässt.
