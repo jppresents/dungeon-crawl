@@ -15,6 +15,13 @@ const DODGE_RADIUS := 20.0
 const DODGE_TOUCH_RADIUS := 30.0
 const NO_FINGER := -1
 
+## Von 0 bis 1, füllt den Rollen-Knopf wieder auf.
+var dodge_charge := 1.0:
+	set(value):
+		if value != dodge_charge:
+			dodge_charge = value
+			queue_redraw()
+
 var _stick_finger := NO_FINGER
 var _attack_finger := NO_FINGER
 var _origin := Vector2.ZERO
@@ -97,12 +104,20 @@ func _drag_stick(at: Vector2) -> void:
 func _draw() -> void:
 	var held := _attack_finger != NO_FINGER
 	draw_circle(attack_center(), ATTACK_RADIUS, Color(1, 0.4, 0.4, 0.65 if held else 0.4))
-	draw_circle(dodge_center(), DODGE_RADIUS, Color(0.55, 0.8, 0.9, 0.4))
+	_draw_dodge_button()
 	_draw_label(attack_center(), "Angriff")
 	_draw_label(dodge_center(), "Rolle")
 	if _stick_finger != NO_FINGER:
 		draw_circle(_origin, STICK_RADIUS, Color(1, 1, 1, 0.15))
 		draw_circle(_origin + _stick * STICK_RADIUS, 12, Color(1, 1, 1, 0.5))
+
+
+func _draw_dodge_button() -> void:
+	var ready_to_dodge := dodge_charge >= 1.0
+	draw_circle(dodge_center(), DODGE_RADIUS, Color(0.55, 0.8, 0.9, 0.45 if ready_to_dodge else 0.12))
+	if not ready_to_dodge:
+		draw_arc(dodge_center(), DODGE_RADIUS - 2, -PI / 2, -PI / 2 + TAU * dodge_charge, 32,
+			Color(0.55, 0.8, 0.9, 0.8), 4.0)
 
 
 func _draw_label(center: Vector2, text: String) -> void:

@@ -9,10 +9,13 @@
 
 Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 
-- Grundangriff, Ausweichrolle, Nahkämpfer, Trefferfeedback
+- Grundangriff, Ausweichrolle, Nahkämpfer, Schütze, Trefferfeedback
+- Rolle mit 2 Sekunden Cooldown (Wunsch des Projektinhabers, Dauer im Test)
 - Vorerst ohne Sound, auf Wunsch des Projektinhabers
-- Wellen mit einem, zwei und dann immer drei Gegnern. Nach dem Tod beginnt der
-  Raum neu.
+- Wellen: 1 Nahkämpfer, dann 1 + 1 Schütze, 2 + 1, ab Welle 4 immer 1 + 2.
+  Nach dem Tod beginnt der Raum neu.
+- **Schütze**: hält Abstand und braucht freie Sicht. Zielt mit dünner Linie mit,
+  legt sich mit breiter Linie fest und schießt dann. Zur Seite laufen genügt.
 - **Zielhilfe**: Beim Laufen zählt der nächste Gegner grob in Laufrichtung, im
   Stehen der nächste in jeder Richtung. Ohne Gegner geht der Schlag nach vorn.
 - Angriff gedrückt halten schlägt weiter
@@ -20,8 +23,8 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 - Treffer bringen Gegner ins Stocken, unterbrechen aber keinen begonnenen Schlag
 - Gegner haben keine Wegfindung. Hindernisse sind deshalb vorerst rund.
 
-Werte zum Abstimmen: `slash.tres` und `swing.tres` für die Angriffe, die
-Szenen `player.tscn` und `melee_enemy.tscn` für Leben, Tempo und Rolle.
+Werte zum Abstimmen: `slash.tres`, `swing.tres` und `shot.tres` für die Angriffe,
+`player.gd` für die Rolle, die Szenen der Figuren für Leben und Tempo.
 
 ## Vorschlag: Grundregeln
 

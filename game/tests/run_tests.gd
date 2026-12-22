@@ -55,12 +55,12 @@ func take_control() -> void:
 	room.set_physics_process(false)
 
 
-func enemy() -> MeleeEnemy:
+func enemy() -> Enemy:
 	return get_first_node_in_group("enemies")
 
 
 ## Stellt den Gegner neben den Spieler, der sich dabei nicht wehrt.
-func place_enemy(offset: Vector2) -> MeleeEnemy:
+func place_enemy(offset: Vector2) -> Enemy:
 	var foe := enemy()
 	foe.global_position = player.global_position + offset
 	return foe
@@ -140,6 +140,88 @@ func test_dodge_avoids_hit() -> void:
 	await until(func() -> bool: return foe.attack.phase == AttackRunner.Phase.RECOVERY)
 	check(player.health == player.max_health, "Rolle durch den Gegner vermeidet den Treffer")
 	check(player.global_position.x > foe.global_position.x, "Spieler rollt durch den Gegner")
+
+
+func test_dodge_cooldown() -> void:
+	take_control()
+	enemy().set_physics_process(false)
+	player.press_dodge()
+	await ticks(2)
+	check(player.is_dodging(), "erste Rolle")
+	await ticks(60)
+	player.press_dodge()
+	await ticks(3)
+	check(not player.is_dodging(), "nach 1 s noch nicht bereit")
+	await until(func() -> bool: return player.dodge_charge() >= 1.0)
+	player.press_dodge()
+	await ticks(2)
+	check(player.is_dodging(), "nach dem Cooldown wieder bereit")
+
+
+## Ersetzt den Nahkämpfer durch einen Schützen.
+func place_shooter(offset: Vector2) -> RangedEnemy:
+	enemy().free()
+	var shooter: RangedEnemy = CombatRoom.RANGED.instantiate()
+	shooter.position = player.position + offset
+	player.get_parent().add_child(shooter)
+	return shooter
+
+
+func projectiles() -> Array[Node]:
+	return player.get_parent().get_children().filter(
+		func(node: Node) -> bool: return node is Projectile)
+
+
+func locked(shooter: RangedEnemy) -> bool:
+	return shooter.attack.is_running() and shooter.has_locked_aim()
+
+
+func test_shooter_hits_standing_player() -> void:
+	take_control()
+	place_shooter(Vector2(100, 0))
+	check(await until(func() -> bool: return projectiles().size() == 1), "schießt")
+	check(player.health == player.max_health, "Schaden erst beim Einschlag")
+	await until(func() -> bool: return projectiles().is_empty(), 120)
+	check(player.health == player.max_health - 1, "Stehenbleiben kostet ein Leben")
+
+
+func test_shooter_misses_moving_player() -> void:
+	take_control()
+	var shooter := place_shooter(Vector2(100, 0))
+	await until(locked.bind(shooter))
+	player.move_input = Vector2.DOWN
+	await until(func() -> bool: return projectiles().size() == 1)
+	await until(func() -> bool: return projectiles().is_empty(), 240)
+	check(player.health == player.max_health, "Zur Seite laufen reicht ohne Rolle")
+
+
+func test_shooter_needs_clear_line() -> void:
+	take_control()
+	var shooter := place_shooter(Vector2.ZERO)
+	player.global_position = CombatRoom.PILLARS[0] + Vector2(-40, 0)
+	shooter.global_position = CombatRoom.PILLARS[0] + Vector2(40, 0)
+	await ticks(1)
+	check(not shooter.has_clear_line(player.global_position), "Säule verdeckt die Sicht")
+	check(await until(func() -> bool: return shooter.attack.is_running(), 400), "sucht freie Sicht")
+	check(shooter.has_clear_line(player.global_position), "schießt nicht durch Säulen")
+
+
+func test_shooter_keeps_distance() -> void:
+	take_control()
+	var shooter := place_shooter(Vector2(40, 0))
+	player.set_physics_process(false)
+	await ticks(400)
+	var distance := shooter.global_position.distance_to(player.global_position)
+	check(distance >= 78 and distance <= 120, "hält Abstand, ist %d" % distance)
+
+
+func test_projectile_stops_at_wall() -> void:
+	take_control()
+	var shooter := place_shooter(Vector2(100, 0))
+	await until(func() -> bool: return projectiles().size() == 1)
+	shooter.free()
+	player.global_position = Vector2(20, 330)
+	check(await until(func() -> bool: return projectiles().is_empty(), 200), "Wand stoppt Projektil")
 
 
 func test_waves_grow() -> void:

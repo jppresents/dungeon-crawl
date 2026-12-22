@@ -72,9 +72,27 @@ func advance(wanted: Vector2, delta: float) -> void:
 	velocity = wanted + knockback
 	knockback = knockback.move_toward(Vector2.ZERO, KNOCKBACK_FADE * delta)
 	move_and_slide()
+	var was_winding_up := attack.phase == AttackRunner.Phase.WINDUP
 	attack.tick(delta)
+	if was_winding_up and attack.phase == AttackRunner.Phase.ACTIVE and attack.data.is_ranged():
+		_launch_projectile()
 	for target in attack.strike(global_position, living_targets()):
 		landed_hit.emit(target)
+
+
+## Ist zwischen hier und [param point] keine Wand?
+func has_clear_line(point: Vector2) -> bool:
+	var ray := PhysicsRayQueryParameters2D.create(global_position, point, Projectile.WALL_MASK)
+	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func _launch_projectile() -> void:
+	var projectile := Projectile.new()
+	projectile.data = attack.data
+	projectile.direction = attack.direction
+	projectile.target_group = target_group
+	projectile.position = position + attack.direction * radius
+	get_parent().add_child(projectile)
 
 
 func _on_hurt() -> void:

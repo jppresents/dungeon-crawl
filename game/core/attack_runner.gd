@@ -45,7 +45,7 @@ func tick(delta: float) -> void:
 ## Trifft jedes Ziel höchstens einmal pro Angriff. Gibt die Getroffenen zurück.
 func strike(origin: Vector2, targets: Array[Actor]) -> Array[Actor]:
 	var struck: Array[Actor] = []
-	if phase != Phase.ACTIVE:
+	if phase != Phase.ACTIVE or data.is_ranged():
 		return struck
 	for target in targets:
 		if target in _already_hit:

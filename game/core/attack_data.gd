@@ -1,6 +1,7 @@
 class_name AttackData
 extends Resource
-## Beschreibt einen Angriff als Kreisausschnitt mit drei Phasen (Sekunden).
+## Beschreibt einen Angriff mit drei Phasen (Sekunden). Er trifft entweder einen
+## Kreisausschnitt oder verschießt beim Treffer-Start ein Projektil.
 
 @export var windup := 0.1
 @export var active := 0.1
@@ -11,6 +12,12 @@ extends Resource
 @export_range(0, 360) var arc_degrees := 90.0
 ## Geschwindigkeit nach vorn während Ausholen und Treffer.
 @export var lunge := 0.0
+## Größer als 0: Fernangriff. Reichweite und Winkel zählen dann nicht.
+@export var projectile_speed := 0.0
+
+
+func is_ranged() -> bool:
+	return projectile_speed > 0.0
 
 
 ## Trifft der Angriff einen Kreis mit [param radius] um [param target]?

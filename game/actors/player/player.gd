@@ -8,7 +8,8 @@ enum Action { NONE, ATTACK, DODGE }
 
 @export var dodge_speed := 310.0
 @export var dodge_time := 0.2
-@export var dodge_cooldown := 0.3
+## Zählt ab dem Ende der Rolle.
+@export var dodge_cooldown := 2.0
 @export var hurt_invulnerability := 0.7
 ## So lange merkt sich das Spiel eine zu frühe Eingabe.
 @export var buffer_time := 0.2
@@ -34,6 +35,11 @@ func press_dodge() -> void:
 
 func is_dodging() -> bool:
 	return _dodge_left > 0.0
+
+
+## Wie weit die Rolle wieder bereit ist, von 0 bis 1.
+func dodge_charge() -> float:
+	return 1.0 - _cooldown_left / (dodge_time + dodge_cooldown)
 
 
 func is_recovering_from_hurt() -> bool:

@@ -1,12 +1,18 @@
 class_name CombatRoom
 extends Node2D
-## Testraum für das Kampfgefühl. Jede Welle bringt einen Gegner mehr.
+## Testraum für das Kampfgefühl. Nach der letzten Welle wiederholt sich diese.
 
-const ENEMY := preload("res://actors/melee/melee_enemy.tscn")
+const MELEE := preload("res://actors/melee/melee_enemy.tscn")
+const RANGED := preload("res://actors/ranged/ranged_enemy.tscn")
+const WAVES: Array[Array] = [
+	[MELEE],
+	[MELEE, RANGED],
+	[MELEE, MELEE, RANGED],
+	[MELEE, RANGED, RANGED],
+]
 const SIZE := Vector2(576, 352)
 const WALL := 24.0
 const TILE := 32
-const MAX_ENEMIES := 3
 const WAVE_PAUSE := 1.0
 const RESTART_PAUSE := 1.6
 ## Säulen sind rund, damit Gegner ohne Wegfindung daran vorbeigleiten.
@@ -49,6 +55,7 @@ func _exit_tree() -> void:
 func _physics_process(_delta: float) -> void:
 	player.move_input = _controls.get_move()
 	player.attack_held = _controls.is_attack_held()
+	_controls.dodge_charge = player.dodge_charge()
 
 
 func start_next_wave() -> void:
@@ -60,9 +67,10 @@ func start_next_wave() -> void:
 	var spawns := SPAWNS.duplicate()
 	spawns.sort_custom(func(a: Vector2, b: Vector2) -> bool:
 		return a.distance_squared_to(player.position) > b.distance_squared_to(player.position))
-	_alive = mini(wave, MAX_ENEMIES)
+	var scenes: Array = WAVES[mini(wave, WAVES.size()) - 1]
+	_alive = scenes.size()
 	for i in _alive:
-		var enemy: MeleeEnemy = ENEMY.instantiate()
+		var enemy: Enemy = scenes[i].instantiate()
 		enemy.position = spawns[i]
 		enemy.died.connect(_on_enemy_died)
 		_actors.add_child(enemy)
