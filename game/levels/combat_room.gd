@@ -80,6 +80,7 @@ func _physics_process(_delta: float) -> void:
 	player.attack_held = _controls.is_attack_held()
 	player.dodge_held = _controls.is_dodge_held()
 	_controls.dodge_charge = player.dodge_charge()
+	_controls.sprinting = player.is_sprinting()
 
 
 func start_next_wave() -> void:

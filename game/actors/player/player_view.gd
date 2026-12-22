@@ -30,6 +30,13 @@ const LAMP_ENERGY := 1.4
 const COLLAPSE_TIME := 0.5
 const BLINK_EVERY := 3.2
 
+## Deckkraft der Nachbilder bei Rolle und Rennen, das nächste zuerst.
+const GHOSTS: Array[float] = [0.45, 0.1]
+## So viele Sekunden liegen die Nachbilder auseinander.
+const GHOST_DELAY := 0.045
+## So schnell verblassen sie danach.
+const GHOST_FADE := 0.15
+
 const WARP := preload("res://actors/player/warp.gdshader")
 const WARP_GLOW := preload("res://actors/player/warp_glow.gdshader")
 const SPARKS := 140
@@ -51,6 +58,9 @@ var _swing := 1.0
 var _lamp: PointLight2D
 var _lamp_on_objects: PointLight2D
 var _sparks: Node2D
+## Orte der letzten Ticks bei Rolle und Rennen, der neueste zuerst.
+var _trail: Array[Vector2] = []
+var _ghost_strength := 0.0
 
 
 func _ready() -> void:
@@ -97,6 +107,31 @@ func _animate(delta: float) -> void:
 		_body = Vector2(0, 0)
 		_head = Vector2(0, -3)
 	_aim_weapon(delta)
+	_ghost_strength = 1.0 if player.is_dodging() or player.is_sprinting() \
+		else maxf(0.0, _ghost_strength - delta / GHOST_FADE)
+
+
+func _physics_process(_delta: float) -> void:
+	if _ghost_strength <= 0.0:
+		_trail.clear()
+		return
+	_trail.push_front(actor.global_position)
+	var needed := ceili(GHOST_DELAY * GHOSTS.size() * Engine.physics_ticks_per_second) + 2
+	if _trail.size() > needed:
+		_trail.resize(needed)
+
+
+## Wo die Figur vor [param age] Sekunden war, relativ zu der Stelle, an der sie
+## gerade gezeichnet wird. Die liegt durch die Interpolation bis zu einen Tick zurück.
+func _trail_offset(age: float) -> Vector2:
+	var lag := 1.0 - Engine.get_physics_interpolation_fraction()
+	return (_trail_at(lag + age * Engine.physics_ticks_per_second) - _trail_at(lag)).round()
+
+
+func _trail_at(ticks_ago: float) -> Vector2:
+	var newer := mini(floori(ticks_ago), _trail.size() - 1)
+	var older := mini(newer + 1, _trail.size() - 1)
+	return _trail[newer].lerp(_trail[older], ticks_ago - floorf(ticks_ago))
 
 
 func _weapon() -> WeaponData:
@@ -147,8 +182,18 @@ func _carry_angle(side: float) -> float:
 
 func _draw_parts() -> void:
 	var player := actor as Player
+	if not _trail.is_empty() and not player.is_dead():
+		# Das blasseste zuerst, damit die näheren darüber liegen.
+		for i in range(GHOSTS.size() - 1, -1, -1):
+			draw_set_transform(_trail_offset(GHOST_DELAY * (i + 1)))
+			_draw_figure(Color(1, 1, 1, GHOSTS[i] * _ghost_strength))
+		draw_set_transform(Vector2.ZERO)
 	var blink := player.is_recovering_from_hurt() and Time.get_ticks_msec() / 70 % 2 == 0
-	var tint := Color(1, 1, 1, 0.35 if blink else 1.0)
+	_draw_figure(Color(1, 1, 1, 0.35 if blink else 1.0))
+
+
+func _draw_figure(tint: Color) -> void:
+	var player := actor as Player
 	if not player.is_dodging():
 		draw_part(FOOT, Vector2(-3, 4) + step(-1), tint)
 		draw_part(FOOT, Vector2(3, 4) + step(1), tint)
@@ -249,13 +294,6 @@ func _draw_under(canvas: Node2D) -> void:
 	var gone := (actor as Player).warp_amount() / BODY_SHARE
 	if gone < 1.0:
 		draw_shadow(canvas, 8 * (1.0 - gone))
-	if (actor as Player).is_dodging():
-		for i in range(4, 0, -1):
-			PixelArt.draw_disc(canvas, -actor.facing * i * 9.0, 7 - i, Color(Glow.GOLD, 0.5 / i))
-	elif (actor as Player).is_sprinting():
-		for i in range(3, 0, -1):
-			PixelArt.draw_disc(canvas, Vector2(0, GROUND) - actor.facing * i * 7.0, 4 - i,
-				Color(Glow.GOLD, 0.35 / i))
 
 
 func _draw_over(canvas: Node2D) -> void:

@@ -16,9 +16,12 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 
 - Grundangriff, Ausweichrolle, Nahkämpfer, Schütze, Trefferfeedback
 - Rolle mit 2 Sekunden Cooldown (Wunsch des Projektinhabers, Dauer im Test)
-- **Rennen**: Wer die Rolle gedrückt hält, rennt danach weiter, bis er loslässt oder
-  angreift. Ein Treffer beim Rennen macht 1,5 Sekunden benommen. Es ist nur zum
-  Reisen durch geräumte Räume gedacht (Wunsch des Projektinhabers).
+- **Rennen**: Wer die Rolle gedrückt hält, rennt danach weiter, bis er loslässt,
+  angreift oder länger als 0,1 Sekunden stehen bleibt. Das Tempo baut sich nach der
+  Rolle über 1,5 Sekunden auf, ihr Cooldown läuft erst nach dem Rennen. Ab 0,5
+  Sekunden nach der Rolle zählt schon das Berühren eines Gegners als Treffer, und
+  jeder Treffer macht 1,5 Sekunden benommen. Es ist nur zum Reisen durch geräumte
+  Räume gedacht (Wunsch des Projektinhabers).
 - Vorerst ohne Sound, auf Wunsch des Projektinhabers
 - Wellen: erst nur Nahkämpfer und Schützen, ab Welle 5 gemischt mit allen anderen.
   Nach Welle 12 wiederholt sich die letzte.

@@ -26,6 +26,13 @@ var dodge_charge := 1.0:
 			dodge_charge = value
 			queue_redraw()
 
+## Beim Rennen steht das auch auf dem Knopf.
+var sprinting := false:
+	set(value):
+		if value != sprinting:
+			sprinting = value
+			queue_redraw()
+
 var _stick_finger := NO_FINGER
 var _attack_finger := NO_FINGER
 var _dodge_finger := NO_FINGER
@@ -119,7 +126,7 @@ func _draw() -> void:
 	PixelArt.draw(self, ATTACK, attack_center(), Color(1, 0.72, 0.3, 0.6 if held else 0.35))
 	_draw_dodge_button()
 	_draw_label(attack_center(), "Angriff")
-	_draw_label(dodge_center(), "Rolle")
+	_draw_label(dodge_center(), "Sprint" if sprinting else "Rolle")
 	if _stick_finger != NO_FINGER:
 		PixelArt.draw(self, STICK, _origin, Color(1, 1, 1, 0.15))
 		PixelArt.draw(self, KNOB, _origin + _stick * STICK_RADIUS, Color(1, 1, 1, 0.5))

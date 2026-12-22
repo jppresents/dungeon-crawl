@@ -29,7 +29,8 @@ nächsten Dungeon.
 | Rennen | Ausweichen gedrückt halten | A halten | "Rolle" halten |
 | Große Karte | M | Ansicht-Taste (Back) | Karte oben rechts antippen |
 
-Wer beim Rennen getroffen wird, ist kurz benommen.
+Beim Rennen schadet schon das Berühren von Gegnern, und jeder Treffer macht kurz
+benommen. Die Rolle lädt erst nach dem Rennen wieder auf.
 
 Die große Karte hält das Spiel an, die nächste Eingabe schließt sie wieder. Sie
 zeigt Bosse und liegende Schlüssel in Räumen, in denen du schon warst.
