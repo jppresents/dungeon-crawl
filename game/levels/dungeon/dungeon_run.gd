@@ -6,6 +6,8 @@ var layout: DungeonLayout
 var keys: Array[int] = []
 var opened_locks: Array[int] = []
 var visited: Array[int] = []
+## Bleibt auch im nächsten Dungeon. Leer heißt: die Startwaffe.
+var weapon: WeaponData
 var miniboss_beaten := false
 ## Der Spieler kommt aus dem Ausgang des vorigen Dungeons. Gilt nur für den ersten Start.
 var arrives_by_portal := false

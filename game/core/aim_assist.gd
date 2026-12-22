@@ -1,16 +1,16 @@
 class_name AimAssist
 ## Lenkt Angriffe auf den nächsten Gegner grob in Laufrichtung.
 
-const RANGE := 64.0
 const CONE_DEGREES := 150.0
 
 
 ## Steht der Spieler still ([param move] ist null), zählen Gegner in jeder Richtung.
 ## Ohne passenden Gegner geht der Angriff in Lauf- oder Blickrichtung.
 static func pick_direction(
-		origin: Vector2, move: Vector2, facing: Vector2, targets: Array[Actor]) -> Vector2:
+		origin: Vector2, move: Vector2, facing: Vector2, targets: Array[Actor],
+		reach := 64.0) -> Vector2:
 	var best := move.normalized() if move else facing
-	var best_distance := RANGE
+	var best_distance := reach
 	for target in targets:
 		var offset := target.global_position - origin
 		var distance := offset.length() - target.radius

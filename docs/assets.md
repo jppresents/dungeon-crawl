@@ -4,7 +4,7 @@
 
 - Pixel-Art zum Start, späterer Wechsel möglich
 - Thema und Stil "Lebendige Ruine", wie unten beschrieben
-- Der Spieler trägt sichtbar ein Schwert und schlägt damit zu
+- Der Spieler trägt seine Hauptwaffe sichtbar und schlägt damit zu
 - Weiches Licht ohne sichtbare Ringe
 - Alles Sichtbare kommt aus Sprites, Ausnahmen siehe unten
 
@@ -22,8 +22,9 @@ Umgesetzt in Testraum und Dungeon.
   des Portals, seine Pixel steigen in den eigenen Farben auf und verblassen. Im letzten
   Viertel wird das Bild schwarz. Beim Erscheinen läuft es rückwärts. Shader:
   `warp.gdshaderinc` neben dem Spieler.
-- **Schwert**: beim Laufen geschultert, Schläge abwechselnd von links und rechts.
-  Es ist in 32 Richtungen vorgezeichnet, statt im Spiel gedreht zu werden.
+- **Waffen**: beim Laufen geschultert, Schläge abwechselnd von links und rechts. Dolche,
+  Bogen und Armbrust zeigen nach vorn. Speer, Bogen und Armbrust liegen vor dem Körper. Alle sind in 32 Richtungen vorgezeichnet, statt im Spiel
+  gedreht zu werden.
 - **Boden**: Fugen liegen immer rechts und unten an der Platte, deshalb Platten nie
   spiegeln. Risse und Moos liegen als eigene Ebene darüber.
 - **Mauerwerk**: `masonry.gd` zeichnet Boden, Mauern und Säulen, `runes.gd` Siegel und

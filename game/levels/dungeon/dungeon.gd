@@ -17,6 +17,20 @@ const FADE_SHARE := 0.25
 const EXIT_COLOR := Color("ffd166")
 const HEART_OFFSET := Vector2(28, 0)
 
+const WEAPONS: Array[WeaponData] = [
+	preload("res://actors/player/weapons/sword.tres"),
+	preload("res://actors/player/weapons/daggers.tres"),
+	preload("res://actors/player/weapons/spear.tres"),
+	preload("res://actors/player/weapons/hammer.tres"),
+	preload("res://actors/player/weapons/scythe.tres"),
+	preload("res://actors/player/weapons/bow.tres"),
+	preload("res://actors/player/weapons/crossbow.tres"),
+]
+## Plätze im Startraum, passend zu WEAPONS. Neben den Laufwegen und dem Portal.
+const WEAPON_SPOTS: Array[Vector2] = [
+	Vector2(-85, -50), Vector2(-50, -85), Vector2(-85, 50),
+	Vector2(-50, 85), Vector2(50, 85), Vector2(85, 50), Vector2(130, -45)]
+
 ## Leer heißt: neuer Dungeon.
 static var run: DungeonRun
 
@@ -49,7 +63,11 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	if run.weapon:
+		player.weapon = run.weapon
+	player.weapon_changed.connect(func() -> void: run.weapon = player.weapon)
 	_build()
+	_lay_out_weapons()
 	_controls.attack_pressed.connect(player.press_attack)
 	_controls.dodge_pressed.connect(player.press_dodge)
 	add_child(HitFeedback.new(player, camera))
@@ -115,6 +133,18 @@ func _build() -> void:
 	if run.miniboss_beaten:
 		_miniboss_room().skip_fight()
 		_link_miniboss()
+
+
+## Alle Waffen außer der getragenen.
+func _lay_out_weapons() -> void:
+	for i in WEAPONS.size():
+		if WEAPONS[i] == player.weapon:
+			continue
+		var pickup := WeaponPickup.new()
+		pickup.weapon = WEAPONS[i]
+		pickup.player = player
+		pickup.position = WEAPON_SPOTS[i]
+		rooms[0].add_child(pickup)
 
 
 func _corridor_walls(plan: RoomPlan) -> Array[Rect2]:
@@ -258,7 +288,9 @@ func _on_exit_entered(exit: Portal) -> void:
 
 
 func _next_level() -> void:
+	var weapon := run.weapon
 	start_new(randi_range(1, MAX_SEED))
+	run.weapon = weapon
 	run.arrives_by_portal = true
 	get_tree().reload_current_scene()
 

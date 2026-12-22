@@ -13,6 +13,7 @@ nächsten Dungeon.
 - In Kampfräumen schließen sich die Gitter, bis alle Gegner besiegt sind.
 - Verschlossene Türen brauchen den Schlüssel in ihrer Farbe.
 - Glühende Kerne heilen.
+- Im Startraum liegen Waffen. Drüberlaufen tauscht sie gegen deine, die dann dort liegt.
 - Auf halbem Weg wartet ein Miniboss. Ist er besiegt, verbindet ein Portal
   seinen Raum mit dem Start.
 - Nach dem Tod geht es am Start desselben Dungeons weiter. Schlüssel, offene

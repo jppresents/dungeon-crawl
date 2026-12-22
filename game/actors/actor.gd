@@ -89,6 +89,7 @@ func has_clear_line(point: Vector2) -> bool:
 func _launch_projectile() -> void:
 	var projectile := Projectile.new()
 	projectile.data = attack.data
+	projectile.shooter = self
 	projectile.direction = attack.direction
 	projectile.target_group = target_group
 	projectile.position = position + attack.direction * radius

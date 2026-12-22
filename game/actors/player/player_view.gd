@@ -1,5 +1,5 @@
 extends ActorView
-## Kleiner Golem mit großem Schwert, dessen glühender Kern den Raum beleuchtet.
+## Kleiner Golem mit seiner Hauptwaffe, dessen glühender Kern den Raum beleuchtet.
 
 const HEAD_FRONT := preload("res://assets/golem_head_front.png")
 const HEAD_BACK := preload("res://assets/golem_head_back.png")
@@ -8,16 +8,21 @@ const BODY_BACK := preload("res://assets/golem_body_back.png")
 const FIST := preload("res://assets/golem_fist.png")
 const FOOT := preload("res://assets/golem_foot.png")
 
-const SWORD := preload("res://assets/sword.png")
-
-const SWORD_STEPS := 32
-const SWORD_CELL := 56
-## Abstand der Schwerthand vom Körper beim Schlag. Mit der Klinge endet er an
+## Abstand der Waffenhand vom Körper beim Schlag. Mit der Klinge endet er an
 ## der Reichweite des Angriffs.
 const SWING_DISTANCE := 11.0
-## So weit holt das Schwert über den Trefferbogen hinaus aus.
+## Beim Stich fährt die Hand von hinten nach vorn.
+const THRUST_BACK := 2.0
+const THRUST_DISTANCE := 20.0
+## So weit zieht die andere Hand die Bogensehne zurück.
+const DRAW_LENGTH := 8.0
+## So weit vor dem Körper trägt er Bogen und Armbrust.
+const HOLD_AHEAD := Vector2(9, 6)
+## Ab diesem Anteil der Erholung liegt der nächste Bolzen auf der Armbrust.
+const RELOADED := 0.8
+## So weit holt die Waffe über den Trefferbogen hinaus aus.
 const SWING_BACK := 0.5
-## Neigung des geschulterten Schwerts nach hinten.
+## Neigung der geschulterten Waffe nach hinten.
 const CARRY_LEAN := 0.75
 const CARRY_SPEED := 14.0
 
@@ -40,10 +45,9 @@ const STONE := Color("f3e4c0")
 var _time := 0.0
 var _head := Vector2.ZERO
 var _body := Vector2.ZERO
-var _sword_angle := -PI / 2.0
+var _weapon_angle := -PI / 2.0
 ## Jeder zweite Schlag kommt von der anderen Seite.
 var _swing := 1.0
-var _sword_frames: Array[AtlasTexture] = []
 var _lamp: PointLight2D
 var _lamp_on_objects: PointLight2D
 var _sparks: Node2D
@@ -51,17 +55,13 @@ var _sparks: Node2D
 
 func _ready() -> void:
 	super()
-	for i in SWORD_STEPS:
-		var frame := AtlasTexture.new()
-		frame.atlas = SWORD
-		frame.region = Rect2(i * SWORD_CELL, 0, SWORD_CELL, SWORD_CELL)
-		_sword_frames.append(frame)
 	# Immer gesetzt, damit der Shader nicht erst beim Teleport übersetzt wird.
 	material = _warp_material(WARP)
 	_over.material = _warp_material(WARP_GLOW)
 	_sparks = Glow.layer(_draw_sparks)
 	add_child(_sparks)
-	actor.attack_started.connect(func() -> void: _swing = -_swing)
+	actor.attack_started.connect(func() -> void:
+		_swing = 1.0 if _weapon().one_sided else -_swing)
 	_lamp = Glow.light(Glow.LARGE, Color("ffb765"), LAMP_ENERGY, Glow.GROUND_LAYER)
 	_lamp.shadow_enabled = true
 	_lamp.shadow_color = Color(0, 0, 0, 0.75)
@@ -96,36 +96,52 @@ func _animate(delta: float) -> void:
 		# Zusammengekugelt.
 		_body = Vector2(0, 0)
 		_head = Vector2(0, -3)
-	_aim_sword(delta)
+	_aim_weapon(delta)
 
 
-func _aim_sword(delta: float) -> void:
+func _weapon() -> WeaponData:
+	return (actor as Player).weapon
+
+
+func _aim_weapon(delta: float) -> void:
 	var attack := actor.attack
 	var middle := attack.direction.angle()
-	var half := _swing_half()
+	var swings := _weapon().style == WeaponData.Style.SWING
+	# Stich und Schuss zeigen die ganze Zeit geradeaus.
+	var half := _swing_half() if swings else 0.0
+	var back := SWING_BACK if swings else 0.0
 	match attack.phase:
 		AttackRunner.Phase.WINDUP:
-			_sword_angle = middle - (half + SWING_BACK * attack.progress()) * _swing
+			_weapon_angle = middle - (half + back * attack.progress()) * _swing
 		AttackRunner.Phase.ACTIVE:
-			_sword_angle = middle + lerpf(-half, half, attack.progress()) * _swing
+			_weapon_angle = middle + lerpf(-half, half, attack.progress()) * _swing
 		AttackRunner.Phase.RECOVERY when attack.progress() < 0.5:
-			_sword_angle = middle + (half + SWING_BACK * attack.progress()) * _swing
+			_weapon_angle = middle + (half + back * attack.progress()) * _swing
 		_:
-			_sword_angle = lerp_angle(_sword_angle, _carry_angle(), 1.0 - exp(-CARRY_SPEED * delta))
+			_weapon_angle = lerp_angle(
+				_weapon_angle, _carry_angle(_weapon_side()), 1.0 - exp(-CARRY_SPEED * delta))
 
 
 func _swing_half() -> float:
 	return deg_to_rad(actor.attack_data.arc_degrees) / 2.0
 
 
+## Hand, die gerade zuschlägt: rechts (1), bei zwei Waffen abwechselnd.
+func _weapon_side() -> float:
+	return _swing if _weapon().paired else 1.0
+
+
 ## Geschultert: Die Klinge zeigt nach oben und lehnt sich gegen die Laufrichtung.
-func _carry_angle() -> float:
+func _carry_angle(side: float) -> float:
 	if (actor as Player).is_dodging():
 		return (-actor.facing).angle()
+	# Kurze Klingen wären geschultert hinter dem Körper verborgen.
+	if _weapon().style == WeaponData.Style.SHOT or _weapon().paired:
+		return actor.facing.angle()
 	var lean := -actor.facing.x
 	if absf(actor.facing.y) > 0.4:
-		# Zur Seite der Schwerthand, sonst verschwindet die Klinge hinter dem Kopf.
-		lean = 0.6 * signf(beside(1, 1).x)
+		# Zur Seite der Waffenhand, sonst verschwindet die Klinge hinter dem Kopf.
+		lean = 0.6 * signf(beside(side, 1).x)
 	return -PI / 2.0 + clampf(lean * 1.4, -1.0, 1.0) * CARRY_LEAN + sin(_walk) * 0.12
 
 
@@ -138,39 +154,95 @@ func _draw_parts() -> void:
 		draw_part(FOOT, Vector2(3, 4) + step(1), tint)
 	var left := _hand(-1)
 	var right := _hand(1)
-	var sword_in_front := sin(_sword_angle) > 0.0 if actor.attack.is_running() else not shows_face()
-	if not sword_in_front:
-		_draw_sword(right, tint)
-	for hand: Vector2 in [left, right]:
-		if hand.y < 0:
-			draw_part(FIST, hand, tint)
+	var side := _weapon_side()
+	var in_front := _is_weapon_in_front()
+	if not in_front:
+		_draw_weapon(right if side > 0 else left, tint)
+	if _weapon().paired and shows_face():
+		_draw_second_weapon(left if side > 0 else right, tint)
+	# Hält die Hand etwas vor dem Körper, gehört sie auch davor.
+	var holds_ahead := in_front and _weapon().style != WeaponData.Style.SWING
+	var left_in_front := left.y >= 0
+	var right_in_front := right.y >= 0 or holds_ahead
+	if not left_in_front:
+		draw_part(FIST, left, tint)
+	if not right_in_front:
+		draw_part(FIST, right, tint)
 	draw_part(BODY_FRONT if shows_face() else BODY_BACK, _body, tint)
 	draw_part(HEAD_FRONT if shows_face() else HEAD_BACK, _head, tint)
-	if sword_in_front:
-		_draw_sword(right, tint)
-	for hand: Vector2 in [left, right]:
-		if hand.y >= 0:
-			draw_part(FIST, hand, tint)
+	if in_front:
+		_draw_weapon(right if side > 0 else left, tint)
+	if _weapon().paired and not shows_face():
+		_draw_second_weapon(left if side > 0 else right, tint)
+	if left_in_front:
+		draw_part(FIST, left, tint)
+	if right_in_front:
+		draw_part(FIST, right, tint)
 
 
-func _draw_sword(hand: Vector2, tint: Color) -> void:
-	var step_index := posmod(roundi(_sword_angle / TAU * SWORD_STEPS), SWORD_STEPS)
-	draw_part(_sword_frames[step_index], hand, tint)
+## Speer, Bogen und Armbrust hält er vor sich. Nur beim Angriff nach oben verdeckt
+## sie der Körper. Geschulterte Klingen liegen auf dem Rücken.
+func _is_weapon_in_front() -> bool:
+	var attacks := actor.attack.is_running()
+	if _weapon().style != WeaponData.Style.SWING:
+		return shows_face() or not attacks
+	return sin(_weapon_angle) > 0.0 if attacks else not shows_face()
 
 
-## Die rechte Hand (1) führt das Schwert.
+func _draw_weapon(hand: Vector2, tint: Color) -> void:
+	draw_part(_weapon().frame(_weapon_angle), hand, tint)
+	if _is_drawing_bow() or _has_bolt():
+		# Beim Bogen liegt der Pfeil mit dem Ende in der ziehenden Hand.
+		var arrow := _hand(-1) + actor.attack.direction * 8.0 if _is_drawing_bow() \
+			else hand + Vector2.from_angle(_weapon_angle) * 6.0
+		PixelArt.draw_cell(self, Projectile.ARROW, WeaponData.STEPS, posmod(
+			roundi(_weapon_angle / TAU * WeaponData.STEPS), WeaponData.STEPS), arrow, tint)
+
+
+func _draw_second_weapon(hand: Vector2, tint: Color) -> void:
+	draw_part(_weapon().frame(_carry_angle(-_weapon_side())), hand, tint)
+
+
+func _is_drawing_bow() -> bool:
+	return _weapon().style == WeaponData.Style.SHOT and not _weapon().preloaded \
+		and actor.attack.phase == AttackRunner.Phase.WINDUP
+
+
+func _has_bolt() -> bool:
+	var attack := actor.attack
+	return _weapon().preloaded and attack.phase != AttackRunner.Phase.ACTIVE \
+		and (attack.phase != AttackRunner.Phase.RECOVERY or attack.progress() > RELOADED)
+
+
+## Die freie Hand spannt die Sehne der Armbrust nach dem Schuss.
+func _is_reloading() -> bool:
+	return _weapon().preloaded and actor.attack.phase == AttackRunner.Phase.RECOVERY
+
+
 func _hand(side: float) -> Vector2:
 	var attack := actor.attack
 	var rest := beside(side, 8.0) + Vector2(0, bob() - step(side).y * 0.5)
 	if (actor as Player).is_dodging():
 		return rest * 0.5
-	if side < 0 or not attack.is_running():
+	if side > 0 and _weapon().style == WeaponData.Style.SHOT and shows_face():
+		rest = actor.facing * HOLD_AHEAD + Vector2(0, 2 + bob())
+	if not attack.is_running():
 		return rest
-	var swinging := Vector2.from_angle(_sword_angle) * SWING_DISTANCE
+	if side != _weapon_side():
+		if _is_reloading():
+			var pull := smoothstep(0.3, RELOADED, attack.progress())
+			return _hand(1) + attack.direction * lerpf(5.0, -5.0, pull) if pull < 1.0 else rest
+		if not _is_drawing_bow():
+			return rest
+		return attack.direction * (SWING_DISTANCE - 3.0 - DRAW_LENGTH * attack.progress())
+	var thrusts := _weapon().style == WeaponData.Style.THRUST
+	var ahead := Vector2.from_angle(_weapon_angle)
+	var from := ahead * (THRUST_BACK if thrusts else SWING_DISTANCE)
+	var to := ahead * (THRUST_DISTANCE if thrusts else SWING_DISTANCE)
 	match attack.phase:
-		AttackRunner.Phase.WINDUP: return rest.lerp(swinging, attack.progress())
-		AttackRunner.Phase.ACTIVE: return swinging
-	return swinging.lerp(rest, smoothstep(0.4, 1.0, attack.progress()))
+		AttackRunner.Phase.WINDUP: return rest.lerp(from, attack.progress())
+		AttackRunner.Phase.ACTIVE: return from.lerp(to, minf(1.0, attack.progress() * 2.0))
+	return to.lerp(rest, smoothstep(0.4, 1.0, attack.progress()))
 
 
 func _draw_under(canvas: Node2D) -> void:
@@ -225,7 +297,8 @@ func _draw_sparks(canvas: Node2D) -> void:
 
 func _draw_slash(canvas: Node2D) -> void:
 	var attack := actor.attack
-	if attack.phase != AttackRunner.Phase.ACTIVE and attack.phase != AttackRunner.Phase.RECOVERY:
+	if attack.phase != AttackRunner.Phase.ACTIVE and attack.phase != AttackRunner.Phase.RECOVERY \
+			or attack.data.is_ranged():
 		return
 	var fade := 1.0
 	var swept := attack.progress()
@@ -233,6 +306,10 @@ func _draw_slash(canvas: Node2D) -> void:
 		fade = 1.0 - attack.progress() * 2.0
 		swept = 1.0
 	if fade <= 0.0:
+		return
+	if _weapon().style == WeaponData.Style.THRUST:
+		_draw_streak(canvas, 10.0 * fade, Color(Glow.GOLD, 0.6 * fade))
+		_draw_streak(canvas, 4.0 * fade, Color(Glow.GOLD_BRIGHT, fade))
 		return
 	var start := attack.direction.angle() - _swing_half() * _swing
 	var turn := 2.0 * _swing_half() * _swing * maxf(swept, 0.2)
@@ -243,10 +320,10 @@ func _draw_slash(canvas: Node2D) -> void:
 ## Sichel, die zur Klinge hin breiter und kräftiger wird.
 func _draw_crescent(canvas: Node2D, start: float, turn: float, radius: float,
 		width: float, tint: Color) -> void:
-	const PARTS := 14
-	for i in PARTS:
-		var from := float(i) / PARTS
-		var to := float(i + 1) / PARTS
+	var parts := maxi(14, ceili(absf(turn) / 0.15))
+	for i in parts:
+		var from := float(i) / parts
+		var to := float(i + 1) / parts
 		var a := Vector2.from_angle(start + turn * from)
 		var b := Vector2.from_angle(start + turn * to)
 		canvas.draw_primitive(
@@ -254,3 +331,14 @@ func _draw_crescent(canvas: Node2D, start: float, turn: float, radius: float,
 			PackedColorArray([Color(tint, tint.a * from), Color(tint, tint.a * to),
 				Color(tint, tint.a * to), Color(tint, tint.a * from)]),
 			PackedVector2Array())
+
+
+## Spur eines Stichs, zur Spitze hin breiter und kräftiger.
+func _draw_streak(canvas: Node2D, width: float, tint: Color) -> void:
+	var ahead := actor.attack.direction
+	var side := ahead.orthogonal() * width / 2.0
+	var reach := actor.attack.data.reach
+	var neck := ahead * (reach - 8.0)
+	var clear := Color(tint, 0.0)
+	canvas.draw_primitive(PackedVector2Array([ahead * 14.0, neck + side, ahead * reach, neck - side]),
+		PackedColorArray([clear, tint, tint, tint]), PackedVector2Array())

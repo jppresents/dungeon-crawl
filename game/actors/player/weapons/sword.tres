@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://actors/player/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sword.png" id="3"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2")
+windup = 0.06
+active = 0.08
+recovery = 0.18
+damage = 1
+knockback = 190.0
+reach = 36.0
+arc_degrees = 120.0
+lunge = 120.0
+
+[resource]
+script = ExtResource("1")
+title = "Schwert"
+attack = SubResource("attack")
+sheet = ExtResource("3")
+center = 10.0

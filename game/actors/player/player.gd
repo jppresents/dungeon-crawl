@@ -5,10 +5,17 @@ extends Actor
 signal dodged
 ## Ganz im Portal verschwunden. Bleibt so bis [method appear].
 signal vanished
+signal weapon_changed
 
 enum Action { NONE, ATTACK, DODGE }
 enum Warp { NONE, VANISHING, GONE, APPEARING }
 
+## Die einzige Hauptwaffe. Sie bestimmt den Angriff.
+@export var weapon: WeaponData:
+	set(value):
+		weapon = value
+		attack_data = value.attack
+		weapon_changed.emit()
 @export var dodge_speed := 310.0
 @export var dodge_time := 0.2
 ## Zählt ab dem Ende der Rolle.
@@ -34,6 +41,11 @@ var _warp := Warp.NONE
 var _warp_left := 0.0
 var _warp_from := Vector2.ZERO
 var _warp_center := Vector2.ZERO
+
+
+## Mitten in Schlag, Rolle oder Teleport bleibt die Waffe in der Hand.
+func can_swap_weapon() -> bool:
+	return not (is_dead() or attack.is_running() or is_dodging() or is_warping())
 
 
 func press_attack() -> void:
@@ -148,7 +160,7 @@ func _try_action(action: Action) -> bool:
 			if attack.is_running():
 				return false
 			start_attack(AimAssist.pick_direction(
-				global_position, move_input, facing, living_targets()))
+				global_position, move_input, facing, _aim_targets(), weapon.aim_range))
 			return true
 		Action.DODGE:
 			# Ausweichen bricht Ausholen und Erholung ab, nur nicht den Treffer selbst.
@@ -163,6 +175,15 @@ func _try_action(action: Action) -> bool:
 			dodged.emit()
 			return true
 	return false
+
+
+## Mit Fernwaffen zählt nur, was der Schuss auch erreicht.
+func _aim_targets() -> Array[Actor]:
+	var targets := living_targets()
+	if not attack_data.is_ranged():
+		return targets
+	return targets.filter(func(target: Actor) -> bool:
+		return target.visible and has_clear_line(target.global_position))
 
 
 func _wanted_velocity() -> Vector2:

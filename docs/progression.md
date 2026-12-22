@@ -8,7 +8,8 @@
 - Ist der Miniboss besiegt, führt ein Portal vom Eingang zu ihm.
 
 Umgesetzt, noch nicht bestätigt: Schlüssel, offene Schlösser und der besiegte
-Miniboss bleiben nach dem Tod erhalten.
+Miniboss bleiben nach dem Tod erhalten. Die getragene Waffe bleibt auch im nächsten
+Dungeon, alle anderen liegen dann wieder im Startraum.
 
 ## Vorschlag: Tod kostet den Lauf, nicht den Charakter
 

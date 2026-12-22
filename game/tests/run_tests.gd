@@ -104,6 +104,64 @@ func test_player_attack_hits_once() -> void:
 	check(foe.health == foe.max_health - 1, "genau ein Treffer pro Angriff")
 
 
+## Jede Waffe trifft bis an ihre Reichweite genau einmal mit ihrem Schaden.
+func test_every_weapon_hits_once() -> void:
+	take_control()
+	for weapon in Dungeon.WEAPONS:
+		player.weapon = weapon
+		var reach := 90.0 if weapon.attack.is_ranged() else weapon.attack.reach + 3.0
+		var foe := place_enemy(Vector2(reach, 0))
+		foe.set_physics_process(false)
+		foe.max_health = 9
+		foe.health = 9
+		player.global_position = Vector2(200, 176)
+		foe.global_position = player.global_position + Vector2(reach, 0)
+		player.press_attack()
+		await ticks(2)
+		check(player.attack.is_running() and not player.can_swap_weapon(),
+			"%s: kein Tausch im Schlag" % weapon.title)
+		await until(func() -> bool:
+			return not player.attack.is_running() and projectiles().is_empty())
+		check(foe.health == 9 - weapon.attack.damage,
+			"%s: ein Treffer, Gegner hat %d" % [weapon.title, foe.health])
+
+
+func test_weapon_shapes() -> void:
+	var spear := weapon_called("Speer").attack
+	check(spear.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(30, 0), 7)
+		and spear.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(60, 0), 7), "Speer trifft hintereinander")
+	check(not spear.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(30, 20), 7), "Speer ist schmal")
+	check(weapon_called("Sense").attack.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(-40, 0), 7),
+		"Sense trifft im Rücken")
+	check(weapon_called("Kriegshammer").attack.damage >= 3, "Hammer fällt einen Nahkämpfer")
+
+
+func weapon_called(title: String) -> WeaponData:
+	for weapon in Dungeon.WEAPONS:
+		if weapon.title == title:
+			return weapon
+	return null
+
+
+func test_bow_aims_only_at_reachable_targets() -> void:
+	take_control()
+	player.weapon = weapon_called("Bogen")
+	var foe := enemy()
+	foe.set_physics_process(false)
+	player.global_position = CombatRoom.PILLARS[0] + Vector2(-60, 0)
+	foe.global_position = CombatRoom.PILLARS[0] + Vector2(60, 0)
+	await ticks(2)
+	check(player._aim_targets().is_empty(), "zielt nicht durch Säulen")
+	foe.global_position = player.global_position + Vector2(0, 150)
+	await ticks(2)
+	check(player._aim_targets().size() == 1, "zielt weit bei freier Sicht")
+	var hits := [0]
+	player.landed_hit.connect(func(_target: Actor) -> void: hits[0] += 1)
+	player.press_attack()
+	check(await until(func() -> bool: return projectiles().size() == 1, 60), "schießt einen Pfeil")
+	check(await until(func() -> bool: return hits[0] == 1, 120), "Pfeil gibt Trefferfeedback")
+
+
 func test_early_input_is_buffered() -> void:
 	take_control()
 	player.press_attack()
