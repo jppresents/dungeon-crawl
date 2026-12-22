@@ -24,7 +24,6 @@ mit Handy-Emulation:
   (unkomprimiert 32 MB)
 
 Auf iPad (Safari) und Android geprüft: Licht und erster Schlag in Ordnung.
-Noch offen: iPhone und die Bildrate über längere Zeit.
 
 ### Eigenheiten im Browser
 
@@ -66,7 +65,3 @@ die neueste Version bringt, obwohl GitHub Pages Dateien zehn Minuten cachen läs
 
 Einmalig nötig: Repo öffentlich stellen und unter Settings > Pages als Quelle
 "GitHub Actions" wählen.
-
-## Offen
-
-- Welche Handys müssen mindestens flüssig laufen?

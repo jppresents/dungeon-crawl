@@ -51,7 +51,7 @@ Werte zum Abstimmen: `actors/player/weapons/` für die Waffen, `swing.tres` und 
 
 ## Hauptwaffen
 
-Umgesetzt, die Werte sind Startwerte zum Abstimmen.
+Umgesetzt.
 
 | Waffe | Schaden | Dauer | Reichweite | Besonderheit |
 |---|---|---|---|---|
@@ -69,9 +69,6 @@ Umgesetzt, die Werte sind Startwerte zum Abstimmen.
 - Eine neue Waffe ist eine `.tres` mit `WeaponData`, ein Sprite in `weapons()` in
   `tools/make_sprites.py` und ein Eintrag samt Platz in `dungeon.gd`.
 - Pfeile fliegen auch in Nachbarräume. Getroffene Gegner wachen dort auf.
-
-Ideen für später: **Magierstab** (langsame Kugel mit Flächenschaden) und **Wurfklinge**
-(fliegt hin und zurück, bis dahin ist man unbewaffnet).
 
 ## Vorschlag: Grundregeln
 
@@ -100,12 +97,12 @@ Spieler, Gegner und zerstörbare Objekte nutzen dieselben Komponenten.
 Kurzes Einfrieren, Aufblitzen, Rückstoß, Kamerawackeln und Sound.
 Gehört in Meilenstein 1, weil sich der Kampf ohne nicht beurteilen lässt.
 Trefferpause und Kamerawackeln stehen für alle Level in `hit_feedback.gd`.
-Kamerawackeln und Blitzen sind abschaltbar (`game_feel.gd`, noch ohne Menü).
+Kamerawackeln und Blitzen sind abschaltbar (`game_feel.gd`).
 
 ### Gegner
 
 Alle sind umgesetzt. Werte stehen in der Szene und den `.tres` im jeweiligen Ordner
-unter `game/actors/` und sind noch nicht am Handy abgestimmt.
+unter `game/actors/`.
 
 | Gegner | Ordner | Verhalten | Gegenmittel |
 |---|---|---|---|
@@ -135,7 +132,7 @@ Regeln für neue Gegner:
 
 ### Bosse
 
-Umgesetzt in `game/actors/bosses/`, die Werte sind Startwerte zum Abstimmen.
+Umgesetzt in `game/actors/bosses/`.
 
 | Zwischenboss | `id` | Körper | Kopf |
 |---|---|---|---|
@@ -158,10 +155,3 @@ Umgesetzt in `game/actors/bosses/`, die Werte sind Startwerte zum Abstimmen.
 - Neue Fähigkeit: Unterklasse von `BossSkill` und eine `.tres` in `skills/`, Warnung und
   Teile in `boss_view.gd`. Neuer Boss: `.tres` in `data/`, Eintrag in `boss_roster.gd`,
   Teile in `tools/make_boss_sprites.py`. Prüfung in `run_boss_tests.gd`.
-
-## Offen
-
-- Bleibt die Zielhilfe so, oder reine Blickrichtung?
-- Tempo: eher bedächtig oder eher schnell?
-- Ausweichrolle, Schild oder beides?
-- Wo findet man Waffen später, wenn sie nicht mehr im Startraum liegen?

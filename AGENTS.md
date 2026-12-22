@@ -9,8 +9,8 @@ aus Meilenstein 1 wird parallel weiter gefeilt.
 - **Kampfgefühl** wird im Testraum abgestimmt (`game/levels/combat_room.gd`).
 - **Dungeon-Generierung** ist in der ersten Version abgenommen
   (`game/levels/dungeon/`): 6 bis 8 zusammenhängende Räume, Schlüssel und
-  Schloss, Miniboss, Boss, Portal, Karte. Überlegungen, Aufbau und was noch
-  fehlt: [docs/level-generation.md](docs/level-generation.md).
+  Schloss, Miniboss, Boss, Portal, Karte. Überlegungen und Aufbau:
+  [docs/level-generation.md](docs/level-generation.md).
 - Das Startmenü führt zu beidem.
 
 Veröffentlicht wird `main` unter <https://jppresents.github.io/dungeon-crawl/>,
@@ -21,7 +21,9 @@ offene Branches als Vorschau unter
 
 - **Entschieden**: vom Projektinhaber festgelegt. Nur nach Rücksprache ändern.
 - **Vorschlag**: Arbeitshypothese, noch nicht bestätigt.
-- **Offen**: muss noch geklärt werden.
+
+Alles, was noch zu tun oder zu klären ist, steht nur in [todo.md](todo.md), nicht in
+den Themendokumenten. Erledigtes und Geklärtes fliegt dort raus.
 
 Wird etwas entschieden, wandert es im selben Commit nach "Entschieden".
 Details stehen nur im Themendokument, hier steht nur der Überblick.
@@ -36,11 +38,11 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 | Grafik und Sound | [docs/assets.md](docs/assets.md) |
 | Handy, Web, Veröffentlichung | [docs/platform.md](docs/platform.md) |
 
-Aufgeschobenes steht in [todo.md](todo.md).
-
 ## Entschieden
 
+- Arbeitstitel: "Dungeon Crawl"
 - Echtzeit-Action
+- Vorerst nur Einzelspieler
 - Engine: Godot
 - Mobile first im Browser, zunächst als Versuch
 - Öffentliches Repo, Veröffentlichung über GitHub Pages
@@ -98,8 +100,3 @@ tools/        Skripte für Veröffentlichung und Sprites
   (in der Cloud-Umgebung mit Godot 4.8 ausprobiert, rendert in Software)
 - Web-Version: Export in Chromium mit Handy-Emulation und Touch-Eingaben
 - Spielgefühl und Bildrate: nur durch den Projektinhaber am eigenen Handy
-
-## Offen
-
-- Name
-- Nur Einzelspieler? Koop müsste von Anfang an eingeplant werden.
