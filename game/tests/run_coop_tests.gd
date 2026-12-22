@@ -323,6 +323,18 @@ func test_revive_and_defeat() -> void:
 	await wait(0.4)
 	check((await look(first)).health == 2, "mit 2 Leben kostet es nichts")
 
+	# Ein neuer Kampf holt auch Besiegte und weckt sie, ohne dass jemand bezahlt.
+	await tell(first, "set_health", [90])
+	await tell(second, "place", [start + Vector2(100, 0)])
+	await tell(second, "hurt", [99])
+	await until(first, func(it: Dictionary) -> bool: return it.others.values()[0][1] == 0)
+	var room := first_of(await look(first), Kind.COMBAT)
+	await tell(first, "place", [room.center])
+	check(await until(first, func(it: Dictionary) -> bool: return it.others.values()[0][3]), "Host sieht den Teleport")
+	check(await until(second, func(it: Dictionary) -> bool:
+		return it.room == room.id and it.health == 2 and not it.warping), "Besiegter steht im Kampf wieder auf")
+	check((await look(first)).health >= 88, "das kostet den anderen nichts")
+
 	# Alle am Boden: gleicher Level von vorn.
 	var before := await look(first)
 	await tell(first, "hurt", [99])

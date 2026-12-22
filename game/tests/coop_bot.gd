@@ -42,7 +42,7 @@ func look() -> Dictionary:
 	var others := {}
 	for player in Player.all(self):
 		if player.is_remote:
-			others[player.glow.to_html()] = [player.global_position, player.health, player.revive_progress]
+			others[player.glow.to_html()] = [player.global_position, player.health, player.revive_progress, player.is_warping()]
 	var fight := dungeon.fighting_room()
 	return {
 		"playing": true, "role": session.role, "id": session.my_id(), "epoch": session.epoch,

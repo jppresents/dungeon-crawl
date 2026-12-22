@@ -337,7 +337,7 @@ func _join_fight() -> void:
 ## Wer am Boden liegt, rechnet selbst, wie weit das Aufwecken ist.
 func _help_up(delta: float) -> void:
 	var player := dungeon.player
-	if not player.is_dead() or _phase == WorldState.Phase.COMPLETE:
+	if not player.is_dead() or player.is_warping() or _phase == WorldState.Phase.COMPLETE:
 		player.revive_progress = 0.0
 		return
 	var helper := 0

@@ -348,11 +348,8 @@ func _teleport(from: Portal, target: Portal) -> void:
 	player.vanish(from.global_position, from.color)
 
 
-## Holt die eigene Figur an eine andere Stelle.
+## Holt die eigene Figur an eine andere Stelle. Wer am Boden liegt, steht dort wieder auf.
 func summon(at: Vector2) -> void:
-	if player.is_dead():
-		_place_player(at)
-		return
 	player.vanished.connect(_arrive.bind(at), CONNECT_ONE_SHOT)
 	player.vanish(player.global_position, SUMMON_COLOR)
 
@@ -361,6 +358,8 @@ func _arrive(at: Vector2, target: Portal = null) -> void:
 	if target:
 		target.disarm()
 	_place_player(at)
+	if player.is_dead():
+		player.revive(DungeonSync.REVIVED_HEALTH, DungeonSync.REVIVE_PROTECTION)
 	player.appear()
 
 

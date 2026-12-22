@@ -174,7 +174,7 @@ func _physics_process(delta: float) -> void:
 	if is_remote:
 		attack.tick(delta)
 		return
-	if is_dead():
+	if is_dead() and not is_warping():
 		advance(Vector2.ZERO, delta)
 		return
 	_dodge_left = maxf(0.0, _dodge_left - delta)

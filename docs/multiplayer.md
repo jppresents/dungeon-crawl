@@ -12,7 +12,8 @@ Der Branch startet ohne Menü direkt in den Koop.
 - **Jeder berechnet seine eigene Figur selbst**, auch ob sie getroffen wird. Die Steuerung
   reagiert dadurch sofort. Schummeln wäre möglich und ist in Ordnung.
 - **Einsteigen geht jederzeit.** Man erscheint neben einem zufälligen Mitspieler.
-- **Kämpfe**: Beginnt ein Kampf mit Gittern, werden alle anderen in den Raum geholt.
+- **Kämpfe**: Beginnt ein Kampf mit Gittern, werden alle anderen in den Raum
+  teleportiert. Wer am Boden liegt, steht dort mit 2 Leben wieder auf, das kostet niemanden etwas.
 - **Wiederbeleben**: 3 Sekunden neben dem Besiegten bleiben, der Fortschritt ist sichtbar.
   Er steht mit 2 Leben auf. Den Helfer kostet es 1 Leben, wenn er mehr als 2 hat.
   Liegen alle, beginnt der Level neu, der Fortschritt bleibt wie im Einzelspiel.
