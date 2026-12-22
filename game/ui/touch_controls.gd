@@ -6,12 +6,16 @@ extends Node2D
 signal attack_pressed
 signal dodge_pressed
 
+const ATTACK := preload("res://assets/touch_attack.png")
+const DODGE := preload("res://assets/touch_dodge.png")
+const STICK := preload("res://assets/touch_stick.png")
+const KNOB := preload("res://assets/touch_knob.png")
+const CHARGE := preload("res://assets/touch_charge.png")
+const CHARGE_STEPS := 32
 const STICK_RADIUS := 30.0
 const DEAD_ZONE := 0.2
 ## Ab diesem Ausschlag läuft die Figur mit vollem Tempo.
 const FULL_SPEED_AT := 0.7
-const ATTACK_RADIUS := 27.0
-const DODGE_RADIUS := 20.0
 const DODGE_TOUCH_RADIUS := 30.0
 const NO_FINGER := -1
 
@@ -103,21 +107,21 @@ func _drag_stick(at: Vector2) -> void:
 
 func _draw() -> void:
 	var held := _attack_finger != NO_FINGER
-	draw_circle(attack_center(), ATTACK_RADIUS, Color(1, 0.72, 0.3, 0.6 if held else 0.35))
+	PixelArt.draw(self, ATTACK, attack_center(), Color(1, 0.72, 0.3, 0.6 if held else 0.35))
 	_draw_dodge_button()
 	_draw_label(attack_center(), "Angriff")
 	_draw_label(dodge_center(), "Rolle")
 	if _stick_finger != NO_FINGER:
-		draw_circle(_origin, STICK_RADIUS, Color(1, 1, 1, 0.15))
-		draw_circle(_origin + _stick * STICK_RADIUS, 12, Color(1, 1, 1, 0.5))
+		PixelArt.draw(self, STICK, _origin, Color(1, 1, 1, 0.15))
+		PixelArt.draw(self, KNOB, _origin + _stick * STICK_RADIUS, Color(1, 1, 1, 0.5))
 
 
 func _draw_dodge_button() -> void:
 	var ready_to_dodge := dodge_charge >= 1.0
-	draw_circle(dodge_center(), DODGE_RADIUS, Color(0.55, 0.8, 0.9, 0.45 if ready_to_dodge else 0.12))
+	PixelArt.draw(self, DODGE, dodge_center(), Color(0.55, 0.8, 0.9, 0.45 if ready_to_dodge else 0.12))
 	if not ready_to_dodge:
-		draw_arc(dodge_center(), DODGE_RADIUS - 2, -PI / 2, -PI / 2 + TAU * dodge_charge, 32,
-			Color(0.55, 0.8, 0.9, 0.8), 4.0)
+		PixelArt.draw_cell(self, CHARGE, CHARGE_STEPS, int(dodge_charge * CHARGE_STEPS),
+			dodge_center(), Color(0.55, 0.8, 0.9, 0.8))
 
 
 func _draw_label(center: Vector2, text: String) -> void:

@@ -147,7 +147,7 @@ func _draw_under(canvas: Node2D) -> void:
 	draw_shadow(canvas, 8)
 	if (actor as Player).is_dodging():
 		for i in range(4, 0, -1):
-			canvas.draw_circle((-actor.facing * i * 9.0).round(), 7 - i, Color(Glow.GOLD, 0.5 / i))
+			PixelArt.draw_disc(canvas, -actor.facing * i * 9.0, 7 - i, Color(Glow.GOLD, 0.5 / i))
 
 
 func _draw_over(canvas: Node2D) -> void:

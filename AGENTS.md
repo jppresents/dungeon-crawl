@@ -36,6 +36,8 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 | Grafik und Sound | [docs/assets.md](docs/assets.md) |
 | Handy, Web, Veröffentlichung | [docs/platform.md](docs/platform.md) |
 
+Aufgeschobenes steht in [todo.md](todo.md).
+
 ## Entschieden
 
 - Echtzeit-Action

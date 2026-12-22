@@ -16,6 +16,8 @@ OUT = Path(__file__).resolve().parent.parent / "game" / "assets"
 INK = "#14131f"
 # Alle Säulengrößen aus Testraum und Raumvorlagen
 PILLAR_RADII = (12, 13, 15, 16, 18, 20)
+# Alle Siegelgrößen aus DungeonRoomView.SEALS und Runes.seal_radius
+SEAL_RADII = (26, 34, 42, 50, 64)
 # Je Material: Schatten, Grundton, Licht, Kante
 CLAY = ("#7d6a62", "#b39a82", "#d9c3a0", "#f3e4c0")  # Spieler: warmer Stein
 RUIN = ("#343a55", "#4d5674", "#6b7794", "#93a2b8")  # Wächter: kalter Stein
@@ -26,6 +28,7 @@ FLOOR = ("#4a4750", "#5a5660", "#66626b", "#75707a")
 GAP = "#38353f"
 STEEL = ("#8c9db3", "#eaf2f5")
 BRASS = ("#a8702f", "#ffcf6b")
+GOLD = ("#a8702f", "#ffc24d", "#fff0b8")
 MOSS = ("#33543f", "#4d7a4c", "#7ba35a")
 
 
@@ -230,16 +233,193 @@ def key():
         "####..####...##..##",
         ".########....##..##",
         "..######.........##")
-    filled = {(x + 1, y + 1) for y, row in enumerate(shape)
-              for x, mark in enumerate(row) if mark == "#"}
+    save("key", relief(shape))
+
+
+def relief(shape):
+    """Form aus Zeichen: # ist Metall in Grautönen, o ein dunkles Loch."""
+    marks = {(x + 1, y + 1): mark for y, row in enumerate(shape)
+             for x, mark in enumerate(row) if mark != "."}
+    filled = {at for at, mark in marks.items() if mark == "#"}
     image, draw = canvas(len(shape[0]) + 2, len(shape) + 2)
-    for x, y in filled:
-        for neighbor in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+    for x, y in marks:
+        for neighbor in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1), (x, y)):
             draw.point(neighbor, INK)
     for x, y in filled:
         lit, dark = (x, y - 1) not in filled, (x, y + 1) not in filled
         draw.point((x, y), "#ffffff" if lit else "#a8a8a8" if dark else "#dedede")
-    save("key", image)
+    return image
+
+
+def white(alpha=1.0):
+    """Leuchtendes ist weiß, das Spiel färbt es mit den Farben aus glow.gd."""
+    return (255, 255, 255, round(alpha * 255))
+
+
+def ring(image, radius, width, start=0.0, turn=math.tau):
+    """Ring oder Bogen um die Mitte, im Uhrzeigersinn ab start."""
+    middle_x, middle_y = (image.width - 1) / 2, (image.height - 1) / 2
+    for y in range(image.height):
+        for x in range(image.width):
+            dx, dy = x - middle_x, y - middle_y
+            if abs(math.hypot(dx, dy) - radius) < width / 2 \
+                    and (math.atan2(dy, dx) - start) % math.tau <= turn:
+                image.putpixel((x, y), white())
+
+
+def door():
+    """Steinplatte, Schloss und Gitter, für waagrechte (h) und senkrechte (v) Mauern."""
+    lock = relief((
+        "...#####...",
+        ".#########.",
+        "###########",
+        "####ooo####",
+        "###ooooo###",
+        "###ooooo###",
+        "####ooo####",
+        "####ooo####",
+        "####ooo####",
+        "###ooooo###",
+        "###########",
+        ".#########."))
+    save("lock", lock)
+    shadow, base, light, edge = RUIN
+    for name, width, height in (("h", 48, 24), ("v", 24, 48)):
+        image, draw = canvas(width, height)
+        draw.rectangle((0, 0, width - 1, height - 1), fill=INK)
+        draw.rectangle((1, 1, width - 2, height - 2), fill=base)
+        draw.line((1, 1, width - 2, 1), fill=edge)
+        draw.line((1, 2, width - 2, 2), fill=light)
+        draw.rectangle((1, height - 4, width - 2, height - 2), fill=shadow)
+        draw.rectangle((4, 5, width - 5, height - 6), outline=shadow)
+        for x in (2, width - 3):
+            for y in (4, height - 6):
+                draw.point((x, y), edge)
+        save(f"door_{name}", image)
+    image, draw = canvas(48, 24)
+    for x in (3, 13, 23, 33, 43):
+        draw.rectangle((x - 1, 0, x + 2, 23), fill=white(0.35))
+    draw.line((0, 12, 47, 12), fill=white(0.6))
+    for x in (3, 13, 23, 33, 43):
+        draw.rectangle((x, 0, x + 1, 23), fill=white())
+        draw.rectangle((x - 1, 11, x + 2, 13), fill=white())
+    save("gate_h", image)
+    save("gate_v", image.transpose(Image.Transpose.TRANSPOSE))
+
+
+def core():
+    """Heilende Kerne und die Lebensanzeige in derselben Form."""
+    shadow, base, light = GOLD
+    for name, size, inner in (("small", 9, 3), ("large", 12, 6)):
+        side = 22 if name == "large" else 9
+        image, draw = canvas(side, side)
+        if name == "large":
+            ring(image, 10, 1)
+            image.putdata([rgb(base) + (180,) if pixel[3] else pixel for pixel in image.getdata()])
+        start = (side - size) // 2
+        end = start + size - 1
+        draw.rectangle((start, start, end, end), fill=INK)
+        draw.rectangle((start + 1, start + 1, end - 1, end - 1), fill=base)
+        draw.line((start + 1, end - 1, end - 1, end - 1), fill=shadow)
+        inset = (size - inner) // 2
+        draw.rectangle((start + inset, start + inset, end - inset, end - inset), fill=light)
+        save(f"core_{name}", image)
+    for name, colors in (("full", GOLD), ("empty", ("#1d1c2b", "#2b2a3d", "#2b2a3d"))):
+        image, draw = canvas(13, 11)
+        draw.rectangle((0, 0, 12, 10), fill=INK)
+        draw.rectangle((1, 1, 11, 9), fill=colors[1])
+        draw.line((1, 1, 11, 1), fill=colors[2])
+        draw.line((1, 9, 11, 9), fill=colors[0])
+        save(f"life_{name}", image)
+
+
+def discs():
+    """Reihen gefüllter Scheiben, Zelle n hat den Radius n + 1. Schatten sind halb
+    so hoch wie breit."""
+    sheet, draw = canvas(16 * 8, 16)
+    for radius in range(1, 9):
+        x = 16 * (radius - 1) + 8
+        draw.ellipse((x - radius, 8 - radius, x + radius - 1, 7 + radius), fill=white())
+    save("discs", sheet)
+    sheet, draw = canvas(36 * 18, 18)
+    for radius in range(1, 19):
+        x, half = 36 * (radius - 1) + 18, max(1, round(radius / 2))
+        draw.ellipse((x - radius, 9 - half, x + radius - 1, 8 + half), fill=white())
+    save("shadows", sheet)
+
+
+def turning(name, size, steps, radius, width, turn):
+    """Bogen in allen Drehungen nebeneinander."""
+    sheet, _ = canvas(size * steps, size)
+    for step in range(steps):
+        cell, _ = canvas(size, size)
+        ring(cell, radius, width, math.tau * step / steps, turn)
+        sheet.paste(cell, (size * step, 0))
+    save(name, sheet)
+
+
+def portal():
+    image, draw = canvas(34, 34)
+    draw.ellipse((1, 1, 32, 32), fill=white())
+    save("portal_disc", image)
+    image, _ = canvas(34, 34)
+    ring(image, 16, 2)
+    save("portal_ring", image)
+    turning("portal_swirl", 24, 24, 10, 2, 4.0)
+    turning("portal_core", 12, 24, 5, 1.2, 3.5)
+
+
+def runes():
+    """Siegel für die Raummitte und Lampe für die Nordmauer."""
+    for radius in SEAL_RADII:
+        middle = radius + 6
+        image, _ = canvas(2 * middle + 1, 2 * middle + 1)
+        ring(image, radius, 1)
+        ring(image, radius - 6, 2)
+        ring(image, 12, 1)
+        for index in range(12):
+            cos, sin = math.cos(math.tau * index / 12), math.sin(math.tau * index / 12)
+            for y in range(image.height):
+                for x in range(image.width):
+                    dx, dy = x - middle, y - middle
+                    along, across = dx * cos + dy * sin, abs(dy * cos - dx * sin)
+                    if radius <= along <= radius + 5 and across < 1.5 \
+                            or index % 3 == 0 and 12 <= along <= radius - 6 and across < 0.5:
+                        image.putpixel((x, y), white())
+        save(f"seal_{radius}", image)
+    image, draw = canvas(15, 15)
+    ring(image, 7, 1)
+    draw.polygon(((7, 3), (11, 7), (7, 11), (3, 7)), fill=white())
+    save("rune_lamp", image)
+
+
+def controls():
+    """Touch-Knöpfe, die Ladeanzeige der Rolle und Knöpfe für Menüs."""
+    for name, radius in (("attack", 27), ("dodge", 20), ("stick", 30), ("knob", 12)):
+        image, draw = canvas(2 * radius, 2 * radius)
+        draw.ellipse((0, 0, 2 * radius - 1, 2 * radius - 1), fill=white(0.85), outline=white())
+        save(f"touch_{name}", image)
+    steps = 32
+    sheet, _ = canvas(40 * steps, 40)
+    for step in range(1, steps):
+        cell, _ = canvas(40, 40)
+        ring(cell, 18, 4, -math.pi / 2, math.tau * step / steps)
+        sheet.paste(cell, (40 * step, 0))
+    save("touch_charge", sheet)
+    shadow, base, light, edge = RUIN
+    for name, fill, top, bottom in (("normal", shadow, base, "#262a40"),
+                                    ("hover", base, light, shadow),
+                                    ("pressed", "#262a40", INK, shadow)):
+        image, draw = canvas(12, 12)
+        draw.rectangle((1, 0, 10, 11), fill=INK)
+        draw.rectangle((0, 1, 11, 10), fill=INK)
+        draw.rectangle((1, 1, 10, 10), fill=fill)
+        draw.line((1, 1, 10, 1), fill=top)
+        draw.line((1, 10, 10, 10), fill=bottom)
+        save(f"button_{name}", image)
+    image, draw = canvas(12, 12)
+    draw.rectangle((1, 1, 10, 10), outline=GOLD[1])
+    save("button_focus", image)
 
 
 def wall():
@@ -325,6 +505,12 @@ if __name__ == "__main__":
     turret()
     sword()
     key()
+    door()
+    core()
+    discs()
+    portal()
+    runes()
+    controls()
     floor()
     floor_decor()
     wall()

@@ -5,7 +5,11 @@ extends StaticBody2D
 const KEY_COLORS: Array[Color] = [
 	Color("ffd166"), Color("06d6a0"), Color("ef8ad8"), Color("7cc6fe")]
 
-const BARS := 5
+const SLAB_H := preload("res://assets/door_h.png")
+const SLAB_V := preload("res://assets/door_v.png")
+const GATE_H := preload("res://assets/gate_h.png")
+const GATE_V := preload("res://assets/gate_v.png")
+const LOCK := preload("res://assets/lock.png")
 
 var size := Vector2.ZERO
 var lock := RoomPlan.NONE
@@ -54,29 +58,13 @@ func is_near(point: Vector2) -> bool:
 
 
 func _draw() -> void:
-	if lock == RoomPlan.NONE:
-		return
-	# Steinplatte vor der Öffnung
-	var area := Rect2(-size / 2.0, size)
-	draw_rect(area, Masonry.OUTLINE)
-	draw_rect(area.grow(-1), Color("4d5674"))
-	draw_rect(Rect2(area.position + Vector2(1, 1), Vector2(size.x - 2, 1)), Color("93a2b8"))
-	draw_rect(Rect2(area.position + Vector2(1, size.y - 4), Vector2(size.x - 2, 3)), Color("343a55"))
-	draw_rect(area.grow(-4), Color("343a55"), false, 1.0)
+	if lock != RoomPlan.NONE:
+		PixelArt.draw(self, SLAB_H if size.x > size.y else SLAB_V)
 
 
 ## Schlösser zeigen die Farbe ihres Schlüssels, Gitter sind Energiestäbe.
 func _draw_glow(canvas: Node2D) -> void:
 	if lock != RoomPlan.NONE:
-		var tint := key_color(lock)
-		canvas.draw_rect(Rect2(-size / 2.0, size).grow(-3), Color(tint, 0.8), false, 1.0)
-		canvas.draw_circle(Vector2(0, -3), 4, tint)
-		canvas.draw_rect(Rect2(-1.5, -1, 3, 8), tint)
-		return
-	var along := Vector2.RIGHT if size.x > size.y else Vector2.DOWN
-	var across := Vector2(along.y, along.x) * minf(size.x, size.y) / 2.0
-	for i in BARS:
-		var at := along * (i - (BARS - 1) / 2.0) * 10.0
-		canvas.draw_line(at - across, at + across, Color(Glow.RUNE, 0.35), 5.0)
-		canvas.draw_line(at - across, at + across, Glow.RUNE, 2.0)
-	canvas.draw_line(-along * size / 2.0, along * size / 2.0, Color(Glow.RUNE, 0.6), 1.0)
+		PixelArt.draw(canvas, LOCK, Vector2.ZERO, key_color(lock))
+	else:
+		PixelArt.draw(canvas, GATE_H if size.x > size.y else GATE_V, Vector2.ZERO, Glow.RUNE)

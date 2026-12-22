@@ -5,6 +5,11 @@ extends Node2D
 
 signal entered
 
+const DISC := preload("res://assets/portal_disc.png")
+const RING := preload("res://assets/portal_ring.png")
+const SWIRL := preload("res://assets/portal_swirl.png")
+const CORE := preload("res://assets/portal_core.png")
+const STEPS := 24
 const REACH := 14.0
 
 var player: Player
@@ -44,10 +49,10 @@ func _process(delta: float) -> void:
 
 func _draw_glow(canvas: Node2D) -> void:
 	var pulse := 0.5 + 0.5 * sin(_time * 2.5)
-	canvas.draw_circle(Vector2.ZERO, 16, Color(color, 0.25 + 0.1 * pulse))
-	canvas.draw_arc(Vector2.ZERO, 16, 0, TAU, 32, color, 2.0)
-	canvas.draw_arc(Vector2.ZERO, 10, _time * 2.0, _time * 2.0 + 4.0, 24, color, 2.0)
-	canvas.draw_arc(Vector2.ZERO, 5, -_time * 3.0, -_time * 3.0 + 3.5, 16, Color.WHITE, 1.0)
+	PixelArt.draw(canvas, DISC, Vector2.ZERO, Color(color, 0.25 + 0.1 * pulse))
+	PixelArt.draw(canvas, RING, Vector2.ZERO, color)
+	PixelArt.draw_turned(canvas, SWIRL, STEPS, _time * 2.0, color)
+	PixelArt.draw_turned(canvas, CORE, STEPS, -_time * 3.0)
 	for i in 6:
 		# Funken, die in den Strudel gezogen werden
 		var age := fposmod(_time * 0.6 + i / 6.0, 1.0)

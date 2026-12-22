@@ -38,6 +38,6 @@ func _physics_process(delta: float) -> void:
 
 func _draw_glow(canvas: Node2D) -> void:
 	for i in range(3, 0, -1):
-		canvas.draw_circle((-direction * i * 5.0).round(), RADIUS - i * 0.8, Color(Glow.DANGER, 0.6 / i))
-	canvas.draw_circle(Vector2.ZERO, RADIUS + 1, Glow.DANGER)
-	canvas.draw_circle(Vector2.ZERO, RADIUS - 1.5, Glow.DANGER_BRIGHT)
+		PixelArt.draw_disc(canvas, -direction * i * 5.0, RADIUS - i * 0.8, Color(Glow.DANGER, 0.6 / i))
+	PixelArt.draw_disc(canvas, Vector2.ZERO, RADIUS + 1, Glow.DANGER)
+	PixelArt.draw_disc(canvas, Vector2.ZERO, RADIUS - 2, Glow.DANGER_BRIGHT)

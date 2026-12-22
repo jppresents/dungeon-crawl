@@ -5,6 +5,8 @@ extends Node2D
 signal collected
 
 const KEY := preload("res://assets/key.png")
+const CORE_SMALL := preload("res://assets/core_small.png")
+const CORE_LARGE := preload("res://assets/core_large.png")
 const REACH := 16.0
 
 var player: Player
@@ -40,8 +42,7 @@ func _process(delta: float) -> void:
 
 
 func _draw_shadow(canvas: Node2D) -> void:
-	canvas.draw_set_transform(Vector2(0, 7), 0.0, Vector2(1, 0.5))
-	canvas.draw_circle(Vector2.ZERO, 7, Color(0, 0, 0.05, 0.45))
+	PixelArt.draw_shadow(canvas, Vector2(0, 7), 7)
 
 
 func _draw_icon(canvas: Node2D) -> void:
@@ -49,14 +50,9 @@ func _draw_icon(canvas: Node2D) -> void:
 		draw_key(canvas, key)
 		return
 	# Glühender Kern wie in der Brust des Golems, in der Form der Lebensanzeige.
-	var size := 5.0 if heal > 1 else 3.5
-	if heal > 1:
-		canvas.draw_arc(Vector2.ZERO, 10, 0, TAU, 24, Color(Glow.GOLD, 0.7), 1.0)
-	canvas.draw_rect(Rect2(-Vector2.ONE * (size + 1), Vector2.ONE * (size + 1) * 2), Masonry.OUTLINE)
-	canvas.draw_rect(Rect2(-Vector2.ONE * size, Vector2.ONE * size * 2), Glow.GOLD)
-	canvas.draw_rect(Rect2(-Vector2.ONE * (size - 2), Vector2.ONE * (size - 2) * 2), Glow.GOLD_BRIGHT)
+	PixelArt.draw(canvas, CORE_LARGE if heal > 1 else CORE_SMALL)
 
 
 ## Mitte im Ursprung. Auch für Karte und Anzeige.
 static func draw_key(canvas: CanvasItem, which: int, alpha := 1.0) -> void:
-	canvas.draw_texture(KEY, -(KEY.get_size() / 2.0).floor(), Color(Door.key_color(which), alpha))
+	PixelArt.draw(canvas, KEY, Vector2.ZERO, Color(Door.key_color(which), alpha))

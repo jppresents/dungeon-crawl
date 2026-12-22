@@ -6,6 +6,7 @@
 - Thema und Stil "Lebendige Ruine", wie unten beschrieben
 - Der Spieler trägt sichtbar ein Schwert und schlägt damit zu
 - Weiches Licht ohne sichtbare Ringe
+- Alles Sichtbare kommt aus Sprites, Ausnahmen siehe unten
 
 ## Lebendige Ruine
 
@@ -34,6 +35,21 @@ Umgesetzt in Testraum und Dungeon.
 
 `python3 tools/make_sprites.py` erzeugt alle Sprites in `game/assets/`. Farben und
 Lichter stehen in `game/core/glow.gd`.
+
+### Sprites statt Formen
+
+Bögen und schräge Linien aus dem Code wirken nur in der groben Spielwelt pixelig,
+in Anzeige und Karte sind sie glatt. Deshalb zeichnet `game/core/pixel_art.gd` Sprites auf
+ganze Pixel. Leuchtendes ist im Bild weiß und bekommt seine Farbe aus `glow.gd`.
+Neue Siegelgrößen brauchen einen Eintrag in `SEAL_RADII`.
+
+Weiter im Code gezeichnet:
+
+- **Angriffe**: Warnflächen, Schwertspur und Ziellinie. Sie folgen stufenlos Richtung und
+  Reichweite aus den Angriffsdaten und zeigen so genau, wo es trifft.
+- **Gerade Rechtecke**: Umrisse, Schatten unter Mauern, Leitungen, Augen, Funken,
+  Lebensbalken der Gegner, Rahmen und Gänge der Karte.
+- **Schrift**: siehe [todo.md](../todo.md)
 
 ## Vorschlag: Vorgaben
 

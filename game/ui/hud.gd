@@ -2,6 +2,9 @@ class_name Hud
 extends Node2D
 ## Leben oben links, Welle und Bildrate daneben, große Meldungen in der Mitte.
 
+const LIFE_FULL := preload("res://assets/life_full.png")
+const LIFE_EMPTY := preload("res://assets/life_empty.png")
+
 var player: Player
 var wave := 0
 var message := ""
@@ -22,8 +25,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	for i in player.max_health:
-		var tint := Color("ffc24d") if i < player.health else Color(1, 1, 1, 0.2)
-		draw_rect(Rect2(12 + i * 14, 12, 11, 9), tint)
+		draw_texture(LIFE_FULL if i < player.health else LIFE_EMPTY, Vector2(11 + i * 14, 11))
 	draw_string(font, Vector2(12, 36), "%s   %d FPS   v%s" % [
 			_status(), Engine.get_frames_per_second(), _version],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 1, 1, 0.6))

@@ -3,6 +3,7 @@ extends Node2D
 ## Leuchtende Zeichen der Ruine: Siegel in der Raummitte, Leitungen zu den Säulen
 ## und Lampen in der Nordmauer. Der Ursprung ist die Raummitte.
 
+const LAMP := preload("res://assets/rune_lamp.png")
 const CONDUIT_GAP := 5.0
 const REST_GLOW := 0.3
 const AWAKE_GLOW := 0.6
@@ -19,11 +20,14 @@ var awake := false
 
 var _lights: Array[PointLight2D] = []
 var _signs: Node2D
+var _seal: Texture2D
 var _flare := 0.0
 var _time := 0.0
 
 
 func _ready() -> void:
+	if seal_radius > 0.0:
+		_seal = load("res://assets/seal_%d.png" % int(seal_radius))
 	_signs = Glow.layer(_draw_signs)
 	add_child(_signs)
 	for lamp in lamps:
@@ -58,27 +62,17 @@ func _draw_signs(canvas: Node2D) -> void:
 	if seal_radius > 0.0:
 		_draw_seal(canvas)
 	for lamp in lamps:
-		var at := lamp - Vector2(0, LAMP_HEIGHT)
-		canvas.draw_arc(at, 7, 0, TAU, 20, Glow.RUNE, 1.0)
-		canvas.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -5),
-			at + Vector2(4, 0), at + Vector2(0, 5), at + Vector2(-4, 0)]), Glow.RUNE)
+		PixelArt.draw(canvas, LAMP, lamp - Vector2(0, LAMP_HEIGHT), Glow.RUNE)
 
 
 func _draw_seal(canvas: Node2D) -> void:
-	canvas.draw_arc(Vector2.ZERO, seal_radius, 0, TAU, 48, Glow.RUNE, 1.0)
-	canvas.draw_arc(Vector2.ZERO, seal_radius - 6, 0, TAU, 48, Glow.RUNE, 2.0)
-	canvas.draw_arc(Vector2.ZERO, 12, 0, TAU, 24, Glow.RUNE, 1.0)
-	for i in 12:
-		var out := Vector2.from_angle(TAU * i / 12)
-		canvas.draw_line(out * seal_radius, out * (seal_radius + CONDUIT_GAP), Glow.RUNE, 3.0)
-		if i % 3 == 0:
-			canvas.draw_line(out * 12, out * (seal_radius - 6), Glow.RUNE, 1.0)
+	PixelArt.draw(canvas, _seal, Vector2.ZERO, Glow.RUNE)
 	for pillar in pillars:
 		# Leitung mit Knick vom Siegel zur Säule
 		var start := Vector2(signf(pillar.x) * (seal_radius + CONDUIT_GAP), 0)
 		var corner := Vector2(pillar.x, 0)
 		if absf(corner.x) <= absf(start.x):
 			continue
-		canvas.draw_line(start, corner, Glow.RUNE, 1.0)
-		canvas.draw_line(corner, pillar, Glow.RUNE, 1.0)
-		canvas.draw_rect(Rect2(corner - Vector2(2, 2), Vector2(4, 4)), Glow.RUNE)
+		canvas.draw_rect(Rect2(start, Vector2(corner.x - start.x, 1)).abs(), Glow.RUNE)
+		canvas.draw_rect(Rect2(corner, Vector2(1, pillar.y)).abs(), Glow.RUNE)
+		canvas.draw_rect(Rect2(corner - Vector2(2, 2), Vector2(5, 5)), Glow.RUNE)

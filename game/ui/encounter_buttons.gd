@@ -13,6 +13,7 @@ const IDLE_ALPHA := 0.55
 
 
 func _ready() -> void:
+	theme = preload("res://ui/theme.tres")
 	for encounter in LABELS:
 		var button := Button.new()
 		button.text = LABELS[encounter]

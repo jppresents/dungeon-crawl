@@ -17,9 +17,12 @@ if [[ -z "$godot" ]]; then
 	fi
 fi
 
-# Nach dem Klonen fehlen die importierten Grafiken.
-if [[ ! -d "$dir/game/.godot/imported" ]]; then
+# Neue Grafiken und Skripte muss Godot erst einlesen, etwa nach Klonen oder Pull.
+stamp="$dir/game/.godot/start_stamp"
+if [[ ! -e "$stamp" || -n "$(find "$dir/game" -path "$dir/game/.godot" -prune -o \
+		\( -name '*.png' -o -name '*.uid' \) -newer "$stamp" -print -quit)" ]]; then
 	"$godot" --headless --path "$dir/game" --import
+	touch "$stamp"
 fi
 
 if [[ "${1:-}" == map ]]; then

@@ -173,10 +173,13 @@ func _reachable(layout: DungeonLayout, missing_key: int) -> Array[int]:
 	return reached
 
 
-func test_pillar_sprites_exist() -> void:
+func test_sized_sprites_exist() -> void:
 	for template in Dungeon.CONFIG.templates:
 		check(ResourceLoader.exists("res://assets/pillar_%d.png" % int(template.pillar_radius)),
 			"Säulengrafik für %s" % template.resource_path)
+	for radius: float in DungeonRoomView.SEALS.values():
+		check(radius == 0.0 or ResourceLoader.exists("res://assets/seal_%d.png" % int(radius)),
+			"Siegelgrafik mit Radius %d" % int(radius))
 
 
 # --- Spiel ---

@@ -97,9 +97,7 @@ func draw_part(texture: Texture2D, center: Vector2, tint := Color.WHITE) -> void
 
 
 func draw_shadow(canvas: Node2D, width: float) -> void:
-	canvas.draw_set_transform(Vector2(0, GROUND * size), 0.0, Vector2(1, 0.5))
-	canvas.draw_circle(Vector2.ZERO, width * size * (1.0 - scatter * 0.5), Color(0, 0, 0.05, 0.45))
-	canvas.draw_set_transform(Vector2.ZERO)
+	PixelArt.draw_shadow(canvas, Vector2(0, GROUND * size), width * size * (1.0 - scatter * 0.5))
 
 
 func sector(reach: float) -> PackedVector2Array:
