@@ -29,6 +29,9 @@ liegt auf `main`. Darauf bauen die nächsten Schritte unten auf.
   Wegfindung. Bleiben sie im Raum und sind Hindernisse rund, brauchen sie keine.
 - **Warum liegen Portale neben der Raummitte?** Durch die Mitte führen alle Wege.
   Dort lief der Testspieler ungewollt hinein.
+- **Warum löst ein Portal nach der Ankunft nicht gleich wieder aus?** Sonst
+  reist man zu leicht aus Versehen zurück. Erst wer es ganz verlassen hat, kann
+  es wieder benutzen. Ausprobieren: `./start.sh teleport`.
 - **Warum Plan und Szene trennen?** Der Plan lässt sich ohne Spiel über tausende
   Seeds prüfen und später als Seed plus Fortschritt speichern.
 

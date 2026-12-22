@@ -7,6 +7,8 @@ var keys: Array[int] = []
 var opened_locks: Array[int] = []
 var visited: Array[int] = []
 var miniboss_beaten := false
+## Der Spieler kommt aus dem Ausgang des vorigen Dungeons. Gilt nur für den ersten Start.
+var arrives_by_portal := false
 
 
 func _init(new_layout: DungeonLayout) -> void:

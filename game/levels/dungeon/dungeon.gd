@@ -12,6 +12,9 @@ const MAX_SEED := 999999
 const ENTER_MARGIN := 14.0
 ## Neben den Wegen von Tür zu Tür, damit niemand aus Versehen hineinläuft.
 const PORTAL_OFFSET := Vector2(70, -60)
+## Anteil der Teleport-Animation, in dem das Bild schwarz wird, bei der Ankunft umgekehrt.
+const FADE_SHARE := 0.25
+const EXIT_COLOR := Color("ffd166")
 const HEART_OFFSET := Vector2(28, 0)
 
 ## Leer heißt: neuer Dungeon.
@@ -25,6 +28,7 @@ var _ground := DungeonGround.new()
 
 @onready var player: Player = $Screen/World/Actors/Player
 @onready var camera: FollowCamera = $Screen/World/Camera
+@onready var _screen: PixelScreen = $Screen
 @onready var _controls: TouchControls = $Interface/TouchControls
 @onready var _hud: DungeonHud = $Interface/Hud
 
@@ -50,6 +54,10 @@ func _ready() -> void:
 	_controls.dodge_pressed.connect(player.press_dodge)
 	add_child(HitFeedback.new(player, camera))
 	player.died.connect(_on_player_died)
+	if run.arrives_by_portal:
+		run.arrives_by_portal = false
+		player.warp_color = EXIT_COLOR
+		player.appear()
 	_update_room()
 
 
@@ -59,6 +67,12 @@ func _physics_process(_delta: float) -> void:
 	_controls.dodge_charge = player.dodge_charge()
 	_update_room()
 	_try_locks()
+
+
+## Blendet nur die Spielwelt ab, Anzeige und Bedienelemente bleiben sichtbar.
+func _process(_delta: float) -> void:
+	var light := minf(1.0, (1.0 - player.warp_amount()) / FADE_SHARE)
+	_screen.modulate = Color(light, light, light)
 
 
 ## Im Browser lässt sich mit ?seed=123 ein bestimmter Level öffnen.
@@ -168,8 +182,8 @@ func _on_room_cleared(room: DungeonRoom) -> void:
 			_link_miniboss()
 		RoomTemplate.Kind.BOSS:
 			var exit := _add_portal(room, Vector2.ZERO)
-			exit.color = Color("ffd166")
-			exit.entered.connect(_on_exit_entered)
+			exit.color = EXIT_COLOR
+			exit.entered.connect(_on_exit_entered.bind(exit))
 
 
 ## Schlüsselräume geben den Schlüssel, Kampfräume dazu einen kleinen Kern,
@@ -214,26 +228,35 @@ func _miniboss_room() -> DungeonRoom:
 func _link_miniboss() -> void:
 	var here := _add_portal(rooms[0], PORTAL_OFFSET)
 	var there := _add_portal(_miniboss_room(), PORTAL_OFFSET)
-	here.entered.connect(_teleport.bind(there))
-	there.entered.connect(_teleport.bind(here))
+	here.entered.connect(_teleport.bind(here, there))
+	there.entered.connect(_teleport.bind(there, here))
 
 
-func _teleport(target: Portal) -> void:
+func _teleport(from: Portal, target: Portal) -> void:
+	player.vanished.connect(_arrive.bind(target), CONNECT_ONE_SHOT)
+	player.vanish(from.global_position, from.color)
+
+
+func _arrive(target: Portal) -> void:
 	target.disarm()
 	player.global_position = target.global_position
 	player.reset_physics_interpolation()
 	camera.global_position = target.global_position
 	camera.reset_physics_interpolation()
+	# Sofort aufdecken, sonst bleibt ein unbekannter Raum ein Bild lang dunkel.
+	_update_room()
+	player.appear()
 
 
-func _on_exit_entered() -> void:
+func _on_exit_entered(exit: Portal) -> void:
 	_hud.message = "Dungeon geschafft"
-	player.set_physics_process(false)
+	player.vanish(exit.global_position, exit.color)
 	_after(NEXT_LEVEL_PAUSE, _next_level)
 
 
 func _next_level() -> void:
 	start_new(randi_range(1, MAX_SEED))
+	run.arrives_by_portal = true
 	get_tree().reload_current_scene()
 
 

@@ -25,6 +25,18 @@ const LAMP_ENERGY := 1.4
 const COLLAPSE_TIME := 0.5
 const BLINK_EVERY := 3.2
 
+const WARP := preload("res://actors/player/warp.gdshader")
+const WARP_GLOW := preload("res://actors/player/warp_glow.gdshader")
+const SPARKS := 140
+## Anteil des Teleports, in dem sich der Körper auflöst. Im Rest verblassen die
+## letzten Funken, zusammen mit SPARK_LIFE ergibt das 1.
+const BODY_SHARE := 0.65
+## Anteil des Teleports, den ein einzelner Funke unterwegs ist.
+const SPARK_LIFE := 0.35
+const SPARK_RISE := 30.0
+## Heller Stein des Golems, wie in seinen Sprites.
+const STONE := Color("f3e4c0")
+
 var _time := 0.0
 var _head := Vector2.ZERO
 var _body := Vector2.ZERO
@@ -34,6 +46,7 @@ var _swing := 1.0
 var _sword_frames: Array[AtlasTexture] = []
 var _lamp: PointLight2D
 var _lamp_on_objects: PointLight2D
+var _sparks: Node2D
 
 
 func _ready() -> void:
@@ -43,6 +56,11 @@ func _ready() -> void:
 		frame.atlas = SWORD
 		frame.region = Rect2(i * SWORD_CELL, 0, SWORD_CELL, SWORD_CELL)
 		_sword_frames.append(frame)
+	# Immer gesetzt, damit der Shader nicht erst beim Teleport übersetzt wird.
+	material = _warp_material(WARP)
+	_over.material = _warp_material(WARP_GLOW)
+	_sparks = Glow.layer(_draw_sparks)
+	add_child(_sparks)
 	actor.attack_started.connect(func() -> void: _swing = -_swing)
 	_lamp = Glow.light(Glow.LARGE, Color("ffb765"), LAMP_ENERGY, Glow.GROUND_LAYER)
 	_lamp.shadow_enabled = true
@@ -52,13 +70,25 @@ func _ready() -> void:
 	add_child(_lamp_on_objects)
 
 
+func _warp_material(shader: Shader) -> ShaderMaterial:
+	var result := ShaderMaterial.new()
+	result.shader = shader
+	return result
+
+
 func _animate(delta: float) -> void:
 	_time += delta
 	var player := actor as Player
+	var gone := player.warp_amount()
+	for layer: CanvasItem in [self, _over]:
+		var shader := layer.material as ShaderMaterial
+		shader.set_shader_parameter("gone", minf(1.0, gone / BODY_SHARE))
+		shader.set_shader_parameter("glow", player.warp_color)
+	_sparks.queue_redraw()
 	if player.is_dead():
 		scatter = move_toward(scatter, 0.6, delta / COLLAPSE_TIME)
 	var lamp := LAMP_ENERGY * (1.0 + 0.04 * sin(_time * 5.0) + 0.03 * sin(_time * 13.0))
-	_lamp.energy = lamp * (1.0 - scatter * 1.4)
+	_lamp.energy = lamp * (1.0 - scatter * 1.4) * (1.0 - gone)
 	_lamp_on_objects.energy = _lamp.energy
 	_body = Vector2(0, -1 + bob())
 	_head = Vector2(0, -11 + bob() + roundf(sin(_time * 2.5) * 0.6))
@@ -144,7 +174,9 @@ func _hand(side: float) -> Vector2:
 
 
 func _draw_under(canvas: Node2D) -> void:
-	draw_shadow(canvas, 8)
+	var gone := (actor as Player).warp_amount() / BODY_SHARE
+	if gone < 1.0:
+		draw_shadow(canvas, 8 * (1.0 - gone))
 	if (actor as Player).is_dodging():
 		for i in range(4, 0, -1):
 			PixelArt.draw_disc(canvas, -actor.facing * i * 9.0, 7 - i, Color(Glow.GOLD, 0.5 / i))
@@ -165,6 +197,30 @@ func _draw_over(canvas: Node2D) -> void:
 	if not (actor as Player).is_dodging():
 		canvas.draw_rect(Rect2(_body + Vector2(-2, -2), Vector2(4, 4)), Glow.GOLD)
 		canvas.draw_rect(Rect2(_body + Vector2(-1, -1), Vector2(2, 2)), Glow.GOLD_BRIGHT)
+
+
+## Pixel lösen sich dort, wo der Körper gerade zerfällt, steigen auf und verblassen.
+## Beim Erscheinen umgekehrt.
+func _draw_sparks(canvas: Node2D) -> void:
+	var player := actor as Player
+	var gone := player.warp_amount()
+	if gone <= 0.0 or gone >= 1.0:
+		return
+	for i in SPARKS:
+		var height := float(i) / SPARKS
+		# Passt zu TOP, BOTTOM und EDGE im Shader.
+		var age := (gone - BODY_SHARE * lerpf(0.2, 1.0, height)) / SPARK_LIFE
+		if age <= 0.0 or age >= 1.0:
+			continue
+		# Feste Streuung je Funke, ohne sichtbares Muster.
+		var spread := fposmod(sin(i * 12.9898) * 43758.5453, 1.0)
+		var speed := lerpf(0.5, 1.4, fposmod(sin(i * 78.233) * 43758.5453, 1.0))
+		var at := Vector2(lerpf(-8.0, 8.0, spread), lerpf(-20.0, 7.0, height))
+		at.y -= SPARK_RISE * speed * age
+		# Stein und Glut des Golems.
+		var tint := Glow.GOLD if i % 4 == 1 else STONE
+		canvas.draw_rect(Rect2(at.round(), Vector2.ONE * (1 if i % 3 else 2)),
+			Color(tint, 1.0 - age * age))
 
 
 func _draw_slash(canvas: Node2D) -> void:

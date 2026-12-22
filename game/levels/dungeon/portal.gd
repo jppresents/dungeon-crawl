@@ -1,7 +1,7 @@
 class_name Portal
 extends Node2D
-## Löst beim Betreten aus. Wer beim Erscheinen oder Ankommen schon darauf steht,
-## muss erst heruntertreten.
+## Löst beim Betreten aus. Wer beim Erscheinen schon darauf steht, muss erst
+## heruntertreten. Wer hier ankommt, muss es erst ganz verlassen.
 
 signal entered
 
@@ -11,11 +11,15 @@ const SWIRL := preload("res://assets/portal_swirl.png")
 const CORE := preload("res://assets/portal_core.png")
 const STEPS := 24
 const REACH := 14.0
+## Erst ab hier gilt das Portal nach der Ankunft als verlassen: Figur und Scheibe
+## berühren sich nicht mehr, dazu etwas Luft.
+const LEAVE_DISTANCE := 32.0
 
 var player: Player
 var color := Color("9b8cff")
 
 var _armed := false
+var _arm_distance := REACH
 var _time := 0.0
 var _glow: Node2D
 var _light: PointLight2D
@@ -29,16 +33,18 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	var touching := global_position.distance_to(player.global_position) <= REACH
-	if not touching:
+	var distance := global_position.distance_to(player.global_position)
+	if distance > _arm_distance:
 		_armed = true
-	elif _armed and not player.is_dead():
+	elif _armed and distance <= REACH and not player.is_dead():
 		_armed = false
 		entered.emit()
 
 
+## Für die Ankunft: löst erst wieder aus, wenn der Spieler ganz weg war.
 func disarm() -> void:
 	_armed = false
+	_arm_distance = LEAVE_DISTANCE
 
 
 func _process(delta: float) -> void:

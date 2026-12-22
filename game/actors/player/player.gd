@@ -3,8 +3,11 @@ extends Actor
 ## Wird von außen gesteuert: move_input, attack_held, press_attack(), press_dodge().
 
 signal dodged
+## Ganz im Portal verschwunden. Bleibt so bis [method appear].
+signal vanished
 
 enum Action { NONE, ATTACK, DODGE }
+enum Warp { NONE, VANISHING, GONE, APPEARING }
 
 @export var dodge_speed := 310.0
 @export var dodge_time := 0.2
@@ -13,9 +16,13 @@ enum Action { NONE, ATTACK, DODGE }
 @export var hurt_invulnerability := 0.7
 ## So lange merkt sich das Spiel eine zu frühe Eingabe.
 @export var buffer_time := 0.2
+## Dauer des Verschwindens und ebenso des Erscheinens.
+@export var warp_time := 0.7
 
 var move_input := Vector2.ZERO
 var attack_held := false
+## Farbe des Portals, durch das der Spieler geht. Nur für die Darstellung.
+var warp_color := Color.WHITE
 
 var _buffered := Action.NONE
 var _buffer_left := 0.0
@@ -23,6 +30,10 @@ var _dodge_left := 0.0
 var _cooldown_left := 0.0
 var _hurt_left := 0.0
 var _dodge_direction := Vector2.RIGHT
+var _warp := Warp.NONE
+var _warp_left := 0.0
+var _warp_from := Vector2.ZERO
+var _warp_center := Vector2.ZERO
 
 
 func press_attack() -> void:
@@ -37,6 +48,38 @@ func is_dodging() -> bool:
 	return _dodge_left > 0.0
 
 
+## Löst sich über [param center] auf und wird dabei dorthin gezogen.
+func vanish(center: Vector2, color: Color) -> void:
+	warp_color = color
+	attack.cancel()
+	knockback = Vector2.ZERO
+	_dodge_left = 0.0
+	_warp = Warp.VANISHING
+	_warp_left = warp_time
+	_warp_from = global_position
+	_warp_center = center
+
+
+## Setzt sich an der aktuellen Stelle wieder zusammen.
+func appear() -> void:
+	_warp = Warp.APPEARING
+	_warp_left = warp_time
+
+
+## Solange reagiert der Spieler auf nichts und ist unverwundbar.
+func is_warping() -> bool:
+	return _warp != Warp.NONE
+
+
+## 0: ganz da, 1: verschwunden.
+func warp_amount() -> float:
+	match _warp:
+		Warp.VANISHING: return 1.0 - _warp_left / warp_time
+		Warp.GONE: return 1.0
+		Warp.APPEARING: return _warp_left / warp_time
+	return 0.0
+
+
 ## Wie weit die Rolle wieder bereit ist, von 0 bis 1.
 func dodge_charge() -> float:
 	return 1.0 - _cooldown_left / (dodge_time + dodge_cooldown)
@@ -47,7 +90,7 @@ func is_recovering_from_hurt() -> bool:
 
 
 func is_invulnerable() -> bool:
-	return is_dodging() or is_recovering_from_hurt()
+	return is_dodging() or is_recovering_from_hurt() or is_warping()
 
 
 func _physics_process(delta: float) -> void:
@@ -61,7 +104,25 @@ func _physics_process(delta: float) -> void:
 	# Beim Ausweichen durch Gegner hindurch, aber nie durch Wände.
 	set_collision_mask_value(3, not is_dodging())
 	set_collision_layer_value(2, not is_dodging())
+	if is_warping():
+		velocity = Vector2.ZERO
+		_run_warp(delta)
+		return
 	advance(_wanted_velocity(), delta)
+
+
+func _run_warp(delta: float) -> void:
+	_warp_left = maxf(0.0, _warp_left - delta)
+	if _warp == Warp.VANISHING:
+		global_position = _warp_from.lerp(_warp_center, smoothstep(0.0, 0.5, warp_amount()))
+	if _warp_left > 0.0:
+		return
+	match _warp:
+		Warp.VANISHING:
+			_warp = Warp.GONE
+			vanished.emit()
+		Warp.APPEARING:
+			_warp = Warp.NONE
 
 
 func _buffer(action: Action) -> void:
@@ -80,7 +141,7 @@ func _run_buffer(delta: float) -> void:
 
 
 func _try_action(action: Action) -> bool:
-	if is_dodging():
+	if is_dodging() or is_warping():
 		return false
 	match action:
 		Action.ATTACK:

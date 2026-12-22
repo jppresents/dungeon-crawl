@@ -18,6 +18,10 @@ Umgesetzt in Testraum und Dungeon.
   und haben feste Bedeutung: Gold ist der Spieler, Rot ist Gefahr, Türkis die Ruine.
 - **Figuren aus starren Teilen**: Das Spiel verschiebt Kopf, Rumpf, Fäuste und Füße
   selbst. Das erspart Einzelbild-Animationen, und Figuren können zerfallen.
+- **Teleport**: Der Golem löst sich von oben nach unten auf. Die Kante glüht in der Farbe
+  des Portals, seine Pixel steigen in den eigenen Farben auf und verblassen. Im letzten
+  Viertel wird das Bild schwarz. Beim Erscheinen läuft es rückwärts. Shader:
+  `warp.gdshaderinc` neben dem Spieler.
 - **Schwert**: beim Laufen geschultert, Schläge abwechselnd von links und rechts.
   Es ist in 32 Richtungen vorgezeichnet, statt im Spiel gedreht zu werden.
 - **Boden**: Fugen liegen immer rechts und unten an der Platte, deshalb Platten nie

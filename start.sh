@@ -3,6 +3,8 @@
 # ./start.sh -e für den Editor oder ./start.sh --fullscreen.
 # ./start.sh map zeigt die große Karte mit allen Räumen, ./start.sh map 25 die
 # von Level 25.
+# ./start.sh teleport startet neben dem schon aktiven Portal zum Miniboss, auch
+# hier geht eine Levelnummer.
 # Ein anderes Godot lässt sich mit GODOT=/pfad/zu/godot ./start.sh wählen.
 set -euo pipefail
 dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
@@ -25,13 +27,14 @@ if [[ ! -e "$stamp" || -n "$(find "$dir/game" -path "$dir/game/.godot" -prune -o
 	touch "$stamp"
 fi
 
-if [[ "${1:-}" == map ]]; then
+if [[ "${1:-}" == map || "${1:-}" == teleport ]]; then
+	mode="$1"
 	seed="${2:-}"
 	if [[ -n "$seed" && ! "$seed" =~ ^[0-9]+$ ]]; then
-		echo "Aufruf: ./start.sh map [Levelnummer]" >&2
+		echo "Aufruf: ./start.sh $mode [Levelnummer]" >&2
 		exit 1
 	fi
-	set -- --script res://tests/map_preview.gd ${seed:+-- "$seed"}
+	set -- --script "res://tests/${mode}_preview.gd" ${seed:+-- "$seed"}
 fi
 
 exec "$godot" --path "$dir/game" --resolution 1440x810 "$@"

@@ -309,6 +309,8 @@ func test_play_through() -> void:
 	check(await until(func() -> bool: return Dungeon.run != old_run, 300), "Ausgang führt weiter")
 	await _wait_for_scene(old)
 	check(dungeon.current.plan.kind == Kind.START, "neuer Level beginnt am Start")
+	check(dungeon.player.is_warping(), "Spieler erscheint aus dem Portal")
+	check(await until(func() -> bool: return not dungeon.player.is_warping(), 60), "und ist dann da")
 
 
 func test_hit_feedback() -> void:
@@ -413,6 +415,54 @@ func test_death_keeps_progress() -> void:
 	check(not dungeon.current.is_fighting, "Miniboss bleibt besiegt")
 	await until(func() -> bool: return false, 60)
 	check(dungeon.current.plan.kind == Kind.MINIBOSS, "Portal schickt nicht sofort zurück")
+
+
+func test_portal_needs_leaving_after_arrival() -> void:
+	Dungeon.start_new(3)
+	Dungeon.run.miniboss_beaten = true
+	change_scene_to_file(SCENE)
+	await _wait_for_scene(dungeon)
+	var player := dungeon.player
+	var is_at := func(kind: Kind) -> bool: return dungeon.current.plan.kind == kind
+	var here := player.global_position + Dungeon.PORTAL_OFFSET
+	var there := Dungeon.run.layout.first_of(Kind.MINIBOSS).center + Dungeon.PORTAL_OFFSET
+	var stand := func(at: Vector2) -> void:
+		player.global_position = at
+		await until(func() -> bool: return false, 5)
+		await until(func() -> bool: return not player.is_warping(), 120)
+
+	await stand.call(here + Vector2(Portal.LEAVE_DISTANCE - 4, 0))
+	await stand.call(here)
+	check(is_at.call(Kind.MINIBOSS), "Portal löst beim ersten Betreten aus")
+	await stand.call(there + Vector2(Portal.LEAVE_DISTANCE - 4, 0))
+	await stand.call(there)
+	check(is_at.call(Kind.MINIBOSS), "Schritt an den Rand reicht nicht für die Rückreise")
+	await stand.call(there + Vector2(Portal.LEAVE_DISTANCE + 4, 0))
+	await stand.call(there)
+	check(is_at.call(Kind.START), "Nach dem Verlassen löst das Portal wieder aus")
+
+
+func test_warp_blocks_player() -> void:
+	await open_level(1)
+	var player := dungeon.player
+	var center := player.global_position + Vector2(10, 0)
+	player.vanish(center, Color.WHITE)
+	player.move_input = Vector2.LEFT
+	player.press_attack()
+	check(not player.receive_hit(AttackData.new(), Vector2.ZERO), "unverwundbar")
+	check(await until(func() -> bool: return player.warp_amount() == 1.0, 60), "verschwindet ganz")
+	await process_frame
+	await process_frame
+	check(dungeon._screen.modulate == Color.BLACK, "Bild ist schwarz")
+	check(player.global_position.is_equal_approx(center), "wird ins Portal gezogen")
+	check(not player.attack.is_running(), "greift dabei nicht an")
+	player.appear()
+	check(await until(func() -> bool: return not player.is_warping(), 60), "erscheint wieder")
+	check(player.warp_amount() == 0.0, "ist ganz da")
+	await until(func() -> bool: return false, 5)
+	check(dungeon._screen.modulate == Color.WHITE, "Bild ist wieder hell")
+	check(player.global_position.x < center.x, "lässt sich wieder steuern")
+	player.move_input = Vector2.ZERO
 
 
 func test_enemies_stay_in_their_room() -> void:
