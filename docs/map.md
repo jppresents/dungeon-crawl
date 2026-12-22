@@ -29,6 +29,8 @@ Soll etwas Neues auf die Karte (Händler, Rätsel, Items):
    herum, und im Spiel wie auf der Karte dieselbe aufrufen. Vorbilder:
    `Pickup.draw_key` und `draw_portrait` in `melee_enemy_view.gd`.
    Texturen in der Karte per `preload` festhalten, sonst erscheinen weiße Flächen.
+   Figuren und Gegenstände immer als Sprite aus `tools/make_sprites.py`. Bögen und
+   schräge Linien wirken nur in der Spielwelt pixelig, auf der Karte sind sie glatt.
 2. In `DungeonMap._draw_icon` aufrufen. Position und Vergrößerung sind dort gesetzt.
 3. Platz im Raum: höchstens 30x18 Pixel in Originalgröße. Bisher hat jeder Raum
    höchstens ein Symbol, für mehrere fehlt noch eine Anordnung.

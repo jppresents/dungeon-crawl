@@ -4,6 +4,7 @@ extends Node2D
 
 signal collected
 
+const KEY := preload("res://assets/key.png")
 const REACH := 16.0
 
 var player: Player
@@ -56,10 +57,6 @@ func _draw_icon(canvas: Node2D) -> void:
 	canvas.draw_rect(Rect2(-Vector2.ONE * (size - 2), Vector2.ONE * (size - 2) * 2), Glow.GOLD_BRIGHT)
 
 
-## Auch für die Karte.
+## Mitte im Ursprung. Auch für Karte und Anzeige.
 static func draw_key(canvas: CanvasItem, which: int, alpha := 1.0) -> void:
-	var tint := Color(Door.key_color(which), alpha)
-	canvas.draw_arc(Vector2(-5, 0), 4, 0, TAU, 16, tint, 2.5)
-	canvas.draw_line(Vector2(-1, 0), Vector2(9, 0), tint, 2.5)
-	canvas.draw_line(Vector2(8, 0), Vector2(8, 5), tint, 2.5)
-	canvas.draw_line(Vector2(4, 0), Vector2(4, 4), tint, 2.0)
+	canvas.draw_texture(KEY, -(KEY.get_size() / 2.0).floor(), Color(Door.key_color(which), alpha))

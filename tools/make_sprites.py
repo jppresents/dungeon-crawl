@@ -217,6 +217,31 @@ def sword():
     save("sword", sheet)
 
 
+def key():
+    """Schlüssel in Grautönen, das Spiel färbt ihn passend zum Schloss."""
+    shape = (
+        "..######...........",
+        ".########..........",
+        "####..####.........",
+        "###....###.........",
+        "##......###########",
+        "##......###########",
+        "###....###...##..##",
+        "####..####...##..##",
+        ".########....##..##",
+        "..######.........##")
+    filled = {(x + 1, y + 1) for y, row in enumerate(shape)
+              for x, mark in enumerate(row) if mark == "#"}
+    image, draw = canvas(len(shape[0]) + 2, len(shape) + 2)
+    for x, y in filled:
+        for neighbor in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            draw.point(neighbor, INK)
+    for x, y in filled:
+        lit, dark = (x, y - 1) not in filled, (x, y + 1) not in filled
+        draw.point((x, y), "#ffffff" if lit else "#a8a8a8" if dark else "#dedede")
+    save("key", image)
+
+
 def wall():
     """Mauerkrone, die sich endlos wiederholen lässt, und Mauerfront, je 32x24."""
     image, draw = canvas(32, 24)
@@ -299,6 +324,7 @@ if __name__ == "__main__":
     guardian("boss", OBSIDIAN, 2.0)
     turret()
     sword()
+    key()
     floor()
     floor_decor()
     wall()
