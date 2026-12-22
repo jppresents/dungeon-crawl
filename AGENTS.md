@@ -3,8 +3,9 @@
 Action-Dungeon-Crawler in Echtzeit, von oben gesehen, mit generierten Leveln.
 Vorbilder: Hades, Diablo und die alten Zeldas (Game Boy, SNES).
 
-**Stand:** Meilenstein 1. Der erste Kampfraum ist spielbar unter
-<https://jppresents.github.io/dungeon-crawl/>, das Spielgefühl wird abgestimmt.
+**Stand:** Meilensteine 1 und 2 parallel. Das Spielgefühl wird im Kampfraum
+abgestimmt, dazu gibt es eine erste Version des generierten Dungeons.
+Veröffentlicht wird unter <https://jppresents.github.io/dungeon-crawl/>.
 
 ## So lesen wir die Dokumente
 
@@ -31,7 +32,7 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 - Mobile first im Browser, zunächst als Versuch
 - Öffentliches Repo, Veröffentlichung über GitHub Pages
 - Grafik: Pixel-Art zum Start. Ein späterer Stilwechsel muss möglich bleiben.
-- Level werden generiert
+- Level werden generiert: erst als Baum geplant, dann zusammenhängend gebaut
 - Tod setzt den Fortschritt nicht zwingend zurück
 
 ## Vorschlag: Technik
@@ -75,7 +76,8 @@ tools/        Skripte für die Veröffentlichung
 
 - Logik: `godot --headless --path game --fixed-fps 60 --script res://tests/run_tests.gd`
   (nach neuen Dateien vorher einmal `godot --headless --path game --import`).
-  Läuft auch vor jeder Veröffentlichung.
+  Den Generator und ganze Durchläufe prüft `run_dungeon_tests.gd` auf dieselbe Art.
+  Beides läuft auch vor jeder Veröffentlichung.
 - Optik: Screenshots über `xvfb-run` mit `--rendering-driver opengl3`
   (in der Cloud-Umgebung mit Godot 4.8 ausprobiert, rendert in Software)
 - Web-Version: Export in Chromium mit Handy-Emulation und Touch-Eingaben

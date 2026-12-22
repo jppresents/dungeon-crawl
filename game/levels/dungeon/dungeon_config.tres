@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DungeonConfig" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://levels/dungeon/dungeon_config.gd" id="config"]
+[ext_resource type="Script" path="res://levels/dungeon/room_template.gd" id="template"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/start.tres" id="start"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/travel_hall.tres" id="travel_hall"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/travel_columns.tres" id="travel_columns"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/travel_court.tres" id="travel_court"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_four.tres" id="combat_four"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_diagonal.tres" id="combat_diagonal"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_wide.tres" id="combat_wide"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/item_chamber.tres" id="item_chamber"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/item_alcove.tres" id="item_alcove"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/miniboss.tres" id="miniboss"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/boss.tres" id="boss"]
+
+[resource]
+script = ExtResource("config")
+min_rooms = 6
+max_rooms = 8
+templates = Array[ExtResource("template")]([ExtResource("start"), ExtResource("travel_hall"), ExtResource("travel_columns"), ExtResource("travel_court"), ExtResource("combat_four"), ExtResource("combat_diagonal"), ExtResource("combat_wide"), ExtResource("item_chamber"), ExtResource("item_alcove"), ExtResource("miniboss"), ExtResource("boss")])

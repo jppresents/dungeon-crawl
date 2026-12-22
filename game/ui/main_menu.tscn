@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/main_menu.gd" id="1"]
+
+[node name="MainMenu" type="CenterContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 16
+
+[node name="Dungeon" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 56)
+text = "Dungeon"
+
+[node name="CombatRoom" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 56)
+text = "Kampfraum (Test)"
