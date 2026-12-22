@@ -9,6 +9,12 @@
 - Die Kamera folgt dem Spieler, damit nie unter den Bedienelementen gekämpft wird
 - Gegner unterscheiden sich vor allem im Verhalten, jeder verlangt eine andere Reaktion.
   Erst Abwechslung, der Schwierigkeitsgrad kommt später.
+- Zwischenbosse haben immer 2 Fähigkeiten, Endbosse 3 bis 4, möglichst von den normalen
+  Gegnern übernommen. Beim Endboss passt der Körper zu den ersten beiden, der Kopf zu den
+  neuen. Endbosse sind größer.
+- Der Spalter ist eine Fähigkeit für Endbosse: Er zerfällt in zwei Zwischenbosse, die alles
+  andere können. Ein Boss, der beschwört, ruft drei auf einmal.
+- Wächterstein, Schwarm und Schläfer werden keine Bosse.
 
 ## Umgesetzt im Testraum
 
@@ -32,9 +38,9 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
   legt sich mit breiter Linie fest und schießt dann. Zur Seite laufen genügt.
 - **Zielhilfe**: Beim Laufen zählt der nächste Gegner grob in Laufrichtung, im
   Stehen der nächste in jeder Richtung. Ohne Gegner geht der Schlag nach vorn.
-- **Bosstest**: Knöpfe oben rechts wechseln zwischen Wellen, Miniboss und Boss.
-  Es sind dieselben Bosse wie im Dungeon: vorerst größere Steinwächter mit mehr
-  Leben und weiterem Schlag. Nach Sieg oder Tod beginnt derselbe Kampf neu.
+- **Bosstest**: "Miniboss" klappt alle Zwischenbosse auf. Bei "Boss" wählt man erst den
+  Körper, der Kopf startet dann den Kampf. "4 Skills" gibt dem Kopf beide Fähigkeiten
+  seines Zwischenbosses mit. Nach Sieg oder Tod beginnt derselbe Kampf neu.
 - Angriff gedrückt halten schlägt weiter
 - Die Rolle geht durch Gegner hindurch und bricht Ausholen und Erholung ab
 - Treffer bringen Gegner ins Stocken, unterbrechen aber keinen begonnenen Schlag
@@ -126,6 +132,32 @@ Regeln für neue Gegner:
   erscheint er im Testraum und im Dungeon. Prüfung in `run_enemy_tests.gd`.
 - Höchstens zwei Gegner pro Gruppe greifen aus der Ferne an (`FROM_AFAR`).
 - Türkis heißt geschützt, Rot gefährlich. Abgeprallte Treffer sprühen Funken.
+
+### Bosse
+
+Umgesetzt in `game/actors/bosses/`, die Werte sind Startwerte zum Abstimmen.
+
+| Zwischenboss | `id` | Körper | Kopf |
+|---|---|---|---|
+| Steinkoloss | `colossus` | Faust | Laser |
+| Donnerwidder | `thunder` | Ringwelle | Ansturm |
+| Springwächter | `leaper` | Schild und Stoß | Sprung |
+| Klingenpriester | `priest` | drei Splitterlinge rufen | Klingenstoß |
+| Bombarde | `bombard` | drei Mörserwürfe | Schuss als Fächer |
+| Bohrkern | `drill` | Explosion | Eingraben |
+| nur als Kopf | `geode` | | Spalten |
+
+- Der Endboss hat den Körper des Zwischenbosses und einen fremden Kopf, das ergibt 30
+  Paarungen. Nicht zusammen kommen Ansturm und Klingenstoß, Sprung und Eingraben, Laser und
+  Schuss, weil sie dieselbe Reaktion verlangen (`TOO_SIMILAR` in `boss_roster.gd`).
+- Ein Boss wählt die Fähigkeit, die am längsten nicht dran war und gerade passt. Der Kopf
+  beginnt. Treffer bringen ihn nicht ins Stocken und unterbrechen nichts.
+- Leben: 10 und 18. Mit Geodenkopf 12, danach zwei Hälften mit je 6.
+- **Vorschlag**: Körper wie der Zwischenboss desselben Dungeons, dann kennt man zwei
+  Fähigkeiten schon. Im Dungeon vorerst immer 3 Fähigkeiten, 4 erst in schwereren.
+- Neue Fähigkeit: Unterklasse von `BossSkill` und eine `.tres` in `skills/`, Warnung und
+  Teile in `boss_view.gd`. Neuer Boss: `.tres` in `data/`, Eintrag in `boss_roster.gd`,
+  Teile in `tools/make_boss_sprites.py`. Prüfung in `run_boss_tests.gd`.
 
 ## Offen
 

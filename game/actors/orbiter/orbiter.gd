@@ -5,8 +5,6 @@ extends Enemy
 @export var orbit := 72.0
 @export var dash_speed := 290.0
 
-var _side := 1.0
-
 
 func _ready() -> void:
 	super()
@@ -20,11 +18,7 @@ func _decide(target: Actor) -> Vector2:
 			and has_clear_line(target.global_position):
 		start_attack(facing)
 		return Vector2.ZERO
-	var around := facing.orthogonal() * _side + facing * clampf((distance - orbit) / 20.0, -1.5, 1.5)
-	var way := steer(around)
-	if absf(way.angle_to(around)) > 1.0:
-		_side = -_side
-	return way * speed
+	return circle_around(target, orbit) * speed
 
 
 func _attack_velocity() -> Vector2:

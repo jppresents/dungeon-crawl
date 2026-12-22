@@ -10,13 +10,17 @@ const CENTER := Vector2(288, 176)
 func _run() -> void:
 	var only := OS.get_cmdline_user_args()
 	for method in (get_script() as Script).get_script_method_list():
-		if method.name.begins_with("test_enemy_type_") \
+		if method.name.begins_with(_test_prefix()) \
 				and (only.is_empty() or method.name in only):
 			await _open_room()
 			print(method.name)
 			await call(method.name)
 	print("%d Prüfungen, %d fehlgeschlagen" % [_checks, _failures])
 	quit(1 if _failures else 0)
+
+
+func _test_prefix() -> String:
+	return "test_enemy_type_"
 
 
 ## Leerer Raum, der Spieler steht in der Mitte.

@@ -30,14 +30,8 @@ func _head() -> Vector2:
 	return _body() + Vector2(roundf(actor.facing.x * 5.0), -7 if not shows_face() else -5)
 
 
-## So weit läuft die Welle.
 func draw_warning(canvas: Node2D) -> void:
-	var progress := actor.attack.progress()
-	var area := circle(actor.attack.data.reach)
-	canvas.draw_colored_polygon(area, Color(Glow.DANGER, 0.05 + 0.07 * progress))
-	area.append(area[0])
-	canvas.draw_polyline(area, Color(Glow.DANGER, 0.5), 1.0)
-	canvas.draw_colored_polygon(circle(4.0 + 14.0 * progress), Color(Glow.DANGER, 0.5))
+	draw_wave_warning(canvas)
 
 
 func draw_strike(canvas: Node2D) -> void:

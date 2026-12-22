@@ -23,8 +23,6 @@ const WAVES: Dictionary[Encounter, Array] = {
 		[&"stomper", &"beamer"],
 		[&"sleeper", &"charger", &"mortar"],
 	],
-	Encounter.MINIBOSS: [[&"miniboss"]],
-	Encounter.BOSS: [[&"boss"]],
 }
 ## Manche zeigen erst in Gesellschaft, was sie können.
 const COMPANIONS: Dictionary[StringName, Array] = {
@@ -44,6 +42,8 @@ const SPAWNS: Array[Vector2] = [Vector2(520, 176), Vector2(56, 60), Vector2(288,
 static var encounter := Encounter.WAVES
 ## Gegen wen es bei Encounter.SINGLE geht.
 static var single := &"charger"
+## Welcher Boss bei Encounter.MINIBOSS und Encounter.BOSS kommt, siehe BossRoster.
+static var boss := &"boss/colossus"
 
 var wave := 0
 
@@ -88,8 +88,8 @@ func start_next_wave() -> void:
 		return
 	wave += 1
 	_hud.wave = wave if encounter == Encounter.WAVES else 0
-	if encounter == Encounter.SINGLE:
-		_hud.title = EnemyRoster.TITLES[single]
+	if encounter != Encounter.WAVES:
+		_hud.title = EnemyRoster.title(_group()[0])
 	# Die entferntesten Punkte zuerst, damit niemand neben dem Spieler erscheint.
 	var spawns := SPAWNS.duplicate()
 	spawns.sort_custom(func(a: Vector2, b: Vector2) -> bool:
@@ -105,6 +105,8 @@ func start_next_wave() -> void:
 
 
 func _group() -> Array:
+	if encounter in [Encounter.MINIBOSS, Encounter.BOSS]:
+		return [boss]
 	if encounter == Encounter.SINGLE:
 		return [single] + COMPANIONS.get(single, [])
 	var waves := WAVES[encounter]

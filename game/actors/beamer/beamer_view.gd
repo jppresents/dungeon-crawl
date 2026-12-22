@@ -5,10 +5,6 @@ const BODY := preload("res://assets/beamer_body.png")
 const BASE := preload("res://assets/beamer_base.png")
 
 
-func _beamer() -> Beamer:
-	return actor as Beamer
-
-
 func _draw_parts() -> void:
 	draw_part(BASE, Vector2(0, 4))
 	draw_part(BODY, Vector2(0, -12))
@@ -38,19 +34,11 @@ func _draw_beam(canvas: Node2D) -> void:
 
 
 func draw_warning(canvas: Node2D) -> void:
-	var tip := actor.attack.direction * _beamer().beam_length()
-	canvas.draw_line(Vector2.ZERO, tip, Color(Glow.DANGER, 0.15 + 0.35 * actor.attack.progress()),
-		Beamer.BEAM_WIDTH * 2.0)
-	canvas.draw_line(Vector2.ZERO, tip, Color(Glow.DANGER, 0.8), 1.0)
+	draw_beam_warning(canvas, Beamer.length_from(actor), Beamer.BEAM_WIDTH)
 
 
 func draw_strike(canvas: Node2D) -> void:
-	var tip := actor.attack.direction * _beamer().beam_length()
-	var width := Beamer.BEAM_WIDTH * 2.0 + sin(_age * 40.0)
-	canvas.draw_line(Vector2.ZERO, tip, Color(Glow.DANGER, 0.4), width + 4.0)
-	canvas.draw_line(Vector2.ZERO, tip, Glow.DANGER, width)
-	canvas.draw_line(Vector2.ZERO, tip, Glow.DANGER_BRIGHT, width * 0.4)
-	PixelArt.draw_disc(canvas, tip, 6.0 + sin(_age * 30.0) * 2.0, Color(Glow.DANGER_BRIGHT, 0.8))
+	draw_beam(canvas, Beamer.length_from(actor), Beamer.BEAM_WIDTH)
 
 
 func draw_eyes(canvas: Node2D) -> void:

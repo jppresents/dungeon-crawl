@@ -441,15 +441,15 @@ func test_boss_buttons() -> void:
 	var hit := AttackData.new()
 	hit.damage = 99
 	for index: int in [CombatRoom.Encounter.MINIBOSS, CombatRoom.Encounter.BOSS]:
-		await choose_encounter(index)
+		var expected := "Boss" if index == CombatRoom.Encounter.BOSS else "Miniboss"
+		await choose_boss(index)
 		take_control()
 		check(get_nodes_in_group("enemies").size() == 1, "genau ein Gegner")
 		var boss := enemy()
-		var expected := "Boss" if index == CombatRoom.Encounter.BOSS else "Miniboss"
 		check(boss.name == expected, "%s erscheint, ist %s" % [expected, boss.name])
 		check(not player.attack.is_running(), "Knopf löst keinen Angriff aus")
 		place_enemy(Vector2(34, 0))
-		check(await until(func() -> bool: return player.health < player.max_health, 200), "Boss trifft")
+		check(await until(func() -> bool: return player.health < player.max_health, 600), "Boss trifft")
 		var old := room.get_instance_id()
 		boss.receive_hit(hit, player.global_position)
 		await until_reloaded(old)
@@ -459,10 +459,26 @@ func test_boss_buttons() -> void:
 	check(room.wave == 1 and enemy() is MeleeEnemy and enemy().max_health == 3, "zurück zu den Wellen")
 
 
-## Tippt den Knopf wie ein Finger an, also durch die normale Eingabekette.
 func choose_encounter(index: int) -> void:
-	var button: Button = room.get_node("Interface/Encounters").get_child(index)
 	var old := room.get_instance_id()
+	await tap(room.get_node("Interface/Encounters").get_child(index))
+	await until_reloaded(old)
+
+
+## Klappt die Liste auf und startet den Steinkoloss, als Endboss mit dem Kopf Ansturm.
+func choose_boss(index: int) -> void:
+	var picker := room.get_node("Interface/Encounters")
+	var old := room.get_instance_id()
+	await tap(picker.get_child(index))
+	var list: Container = picker._lists[index]
+	check(list.visible, "Liste klappt auf")
+	await tap(list.get_child(0).get_child(0) if index == CombatRoom.Encounter.MINIBOSS
+		else list.get_child(3).get_child(1))
+	await until_reloaded(old)
+
+
+## Tippt den Knopf wie ein Finger an, also durch die normale Eingabekette.
+func tap(button: Button) -> void:
 	await process_frame
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
@@ -473,7 +489,6 @@ func choose_encounter(index: int) -> void:
 		event.pressed = pressed
 		root.push_input(event)
 		await process_frame
-	await until_reloaded(old)
 
 
 func until_reloaded(old: int) -> void:

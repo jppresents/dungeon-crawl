@@ -5,8 +5,6 @@ extends Node2D
 ## das Spiel an, bis die nächste Eingabe sie wieder schließt.
 ## Regeln für Symbole und Räume: docs/map.md
 
-const GuardianView := preload("res://actors/melee/melee_enemy_view.gd")
-
 const CELL := Vector2(17, 13)
 const ROOM := Vector2(13, 9)
 const MARGIN := 12.0
@@ -29,10 +27,6 @@ const FLOOR_DARKNESS := 0.45
 ## Bekannt, aber noch nicht besucht.
 const UNVISITED := Color(0.45, 0.45, 0.5)
 const BEATEN_ALPHA := 0.4
-const BOSS_HEADS: Dictionary[RoomTemplate.Kind, Texture2D] = {
-	RoomTemplate.Kind.MINIBOSS: preload("res://assets/miniboss_head_front.png"),
-	RoomTemplate.Kind.BOSS: preload("res://assets/boss_head_front.png"),
-}
 
 var dungeon: Dungeon
 var is_open := false
@@ -85,7 +79,7 @@ func small_area() -> Rect2:
 
 
 func is_boss_marked(plan: RoomPlan) -> bool:
-	return _is_visited(plan) and plan.kind in BOSS_HEADS
+	return _is_visited(plan) and plan.kind in [RoomTemplate.Kind.MINIBOSS, RoomTemplate.Kind.BOSS]
 
 
 ## Nur Schlüssel, die noch im Raum liegen.
@@ -171,7 +165,7 @@ func _draw_icon(plan: RoomPlan, center: Vector2, zoom: float, alpha: float) -> v
 	draw_set_transform(center.round(), 0.0, Vector2.ONE * zoom)
 	if is_boss_marked(plan):
 		var beaten := dungeon.rooms[plan.id].is_cleared
-		GuardianView.draw_portrait(self, BOSS_HEADS[plan.kind],
+		BossView.draw_portrait(self, BossRoster.head_of(plan.waves[0][0]),
 			Masonry.OUTLINE if beaten else Glow.DANGER, alpha * (BEATEN_ALPHA if beaten else 1.0))
 	if is_key_marked(plan):
 		Pickup.draw_key(self, plan.key, alpha)

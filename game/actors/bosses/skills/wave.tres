@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://actors/bosses/skills/wave_skill.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2")
+windup = 0.9
+active = 0.1
+recovery = 0.7
+knockback = 200.0
+reach = 140.0
+arc_degrees = 360.0
+projectile_speed = 135.0
+
+[resource]
+script = ExtResource("1")
+id = &"wave"
+title = "Ringwelle"
+data = SubResource("attack")
+cooldown = 3.0
+distance = 105.0

@@ -1,5 +1,5 @@
 class_name EnemyRoster
-## Alle Gegner unter ihrem Namen. Räume und Raumpläne kennen nur die Namen.
+## Alle Gegner unter ihrem Namen, die Bosse stehen in BossRoster. Räume und Raumpläne kennen nur die Namen.
 
 const SCENES: Dictionary[StringName, PackedScene] = {
 	&"melee": preload("res://actors/melee/melee_enemy.tscn"),
@@ -18,8 +18,6 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	&"warden": preload("res://actors/warden/warden.tscn"),
 	&"summoner": preload("res://actors/summoner/summoner.tscn"),
 	&"bomber": preload("res://actors/bomber/bomber.tscn"),
-	&"miniboss": preload("res://actors/bosses/miniboss.tscn"),
-	&"boss": preload("res://actors/bosses/boss.tscn"),
 }
 const TITLES: Dictionary[StringName, String] = {
 	&"melee": "Steinwächter",
@@ -48,9 +46,18 @@ const SWARM_SIZE := 4
 const SWARM_SPREAD := 9.0
 
 
+## Name für die Anzeige.
+static func title(name: StringName) -> String:
+	return BossRoster.describe(name) if BossRoster.has(name) else TITLES[name]
+
+
 ## Die Gegner hinter einem Namen, um [param at] herum. Meist einer, beim Schwarm mehrere.
 static func create(name: StringName, at: Vector2) -> Array[Enemy]:
 	var result: Array[Enemy] = []
+	if BossRoster.has(name):
+		result.append(BossRoster.create(name))
+		result[0].position = at
+		return result
 	var count := SWARM_SIZE if name == &"swarm" else 1
 	for i in count:
 		var enemy: Enemy = SCENES[name].instantiate()

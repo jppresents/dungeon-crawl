@@ -40,10 +40,7 @@ func draw_warning(canvas: Node2D) -> void:
 
 ## Staub hinter den Hufen.
 func draw_strike(canvas: Node2D) -> void:
-	for i in 5:
-		var back := -actor.attack.direction * (8.0 + i * 7.0) \
-			+ actor.attack.direction.orthogonal() * sin(_age * 40.0 + i * 2.0) * 5.0
-		PixelArt.draw_disc(canvas, back + Vector2(0, 4), 5 - i, Color(Glow.DANGER_BRIGHT, 0.5 - i * 0.09))
+	draw_dust(canvas, 5.0)
 
 
 func draw_eyes(canvas: Node2D) -> void:
