@@ -31,7 +31,7 @@ func _slam() -> float:
 
 
 func _gap() -> float:
-	return actor.max_health - actor.health + roundf(2.0 * _rear())
+	return roundf(3.0 * (1.0 - float(actor.health) / actor.max_health)) + roundf(2.0 * _rear())
 
 
 func draw_eyes(canvas: Node2D) -> void:

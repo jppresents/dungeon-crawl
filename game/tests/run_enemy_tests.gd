@@ -340,3 +340,76 @@ func test_enemy_type_picker() -> void:
 	await until_reloaded(room.get_instance_id())
 	check(foes().size() == 3 and foes()[0] is Warden, "gewählter Gegner erscheint mit Begleitung")
 	check(room._hud.title == "Wächterstein", "Name steht in der Anzeige")
+
+
+## Je Stufe mehr Leben und mehr Schaden, ohne die gemeinsamen Vorlagen zu verändern.
+func test_enemy_type_tiers_raise_health_and_damage() -> void:
+	for name in EnemyRoster.TITLES:
+		var before := EnemyRoster.create(name, CENTER)
+		var health := before[0].max_health
+		var harm := before[0].attack_data.damage if before[0].attack_data else 0
+		for tier in range(1, Enemy.MAX_TIER + 1):
+			for foe in EnemyRoster.create(name, CENTER, tier, tier):
+				player.get_parent().add_child(foe)
+				check(foe.max_health >= health + tier and foe.health == foe.max_health,
+					"%s hat auf Stufe %d mehr Leben" % [name, tier])
+				if foe.attack_data:
+					check(foe.attack_data.damage == (harm + tier if harm else 0),
+						"%s macht auf Stufe %d mehr Schaden" % [name, tier])
+				foe.free()
+		for foe in before:
+			foe.free()
+
+
+func test_enemy_type_damage_tier_hurts_more() -> void:
+	for name: StringName in [&"melee", &"ranged", &"mortar", &"stomper", &"beamer"]:
+		await _open_room()
+		var foe := EnemyRoster.create(name, CENTER + Vector2(70, 0), 0, 2)[0]
+		foe.arena = Rect2(Vector2.ZERO, CombatRoom.SIZE)
+		player.get_parent().add_child(foe)
+		await until(func() -> bool: return player.health < 50, 900)
+		check(player.health == 47, "%s trifft mit 3, Leben ist %d" % [name, player.health])
+
+
+func test_enemy_type_spawned_inherit_tiers() -> void:
+	var foe := EnemyRoster.create(&"splitter", CENTER + Vector2(100, 0), 2, 3)[0]
+	foe.arena = Rect2(Vector2.ZERO, CombatRoom.SIZE)
+	player.get_parent().add_child(foe)
+	foe.shatter()
+	await physics_frame
+	var halves := children(SplitterHalf)
+	check(halves.size() == 2, "zwei Hälften")
+	for half: Enemy in halves:
+		check(half.health_tier == 2 and half.damage_tier == 3, "Hälfte erbt die Stufen")
+		check(half.max_health == 3 and half.attack_data.damage == 4, "und ihre Werte")
+
+
+## Sonst fehlt ein Aufsatz, wenn ein Sprite umbenannt wird.
+func test_enemy_type_spikes_fit_sprites() -> void:
+	for part in Spikes.PARTS:
+		check(ResourceLoader.exists("res://assets/%s.png" % part), "Sprite %s gibt es" % part)
+		check(Spikes.PARTS[part].size() == Enemy.MAX_TIER, "%s hat alle Stufen" % part)
+
+
+func test_enemy_type_tier_buttons() -> void:
+	var buttons := room.get_node("Interface/Encounters")
+	check(buttons._tier_rows.size() == 3, "Stufen in allen drei Listen")
+	for row: Container in buttons._tier_rows:
+		check(row.get_children().filter(func(node: Node) -> bool: return node is Button).size() == 8,
+			"vier Stufen für Leben, vier für Schaden")
+	var row: Container = buttons._tier_rows[0]
+	(row.get_child(3) as Button).pressed.emit()
+	(row.get_child(9) as Button).pressed.emit()
+	check(CombatRoom.health_tier == 2 and CombatRoom.damage_tier == 3, "Knöpfe stellen die Stufen ein")
+	CombatRoom.encounter = CombatRoom.Encounter.SINGLE
+	CombatRoom.single = &"melee"
+	room.start_next_wave()
+	var foe := enemy()
+	check(foe.health_tier == 2 and foe.damage_tier == 3, "Gegner im Testraum bekommt sie")
+	foe.free()
+	CombatRoom.encounter = CombatRoom.Encounter.WAVES
+	room.wave = 0
+	room.start_next_wave()
+	check(enemy().health_tier == 0 and enemy().damage_tier == 0, "Wellen bleiben ohne Stufen")
+	CombatRoom.health_tier = 0
+	CombatRoom.damage_tier = 0

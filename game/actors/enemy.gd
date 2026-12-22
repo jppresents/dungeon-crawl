@@ -14,10 +14,19 @@ const WARD_TIME := 0.12
 const FEELER := 20.0
 const STEER_ANGLES: Array[float] = [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1]
 
+## Höchste Lebens- und Schadensstufe.
+const MAX_TIER := 3
+
 @export var attack_cooldown := 0.5
 @export var stagger_time := 0.22
 @export var spawn_delay := 0.7
 @export var corpse_time := 0.4
+
+## Härteres Material: je Stufe halb so viel Leben mehr, mindestens eins.
+## Beide Stufen müssen feststehen, bevor der Gegner in den Raum kommt.
+@export_range(0, MAX_TIER) var health_tier := 0
+## Dornen und Hörner: je Stufe ein Schaden mehr.
+@export_range(0, MAX_TIER) var damage_tier := 0
 
 ## Fläche des Raums. Wer springt, landet darin. Leer heißt unbegrenzt.
 var arena := Rect2()
@@ -32,9 +41,20 @@ var _side := 1.0
 
 
 func _ready() -> void:
+	max_health = maxi(max_health + health_tier, ceili(max_health * (1.0 + 0.5 * health_tier)))
+	attack_data = sharpened(attack_data)
 	super()
 	_stagger_left = spawn_delay
 	_corpse_left = corpse_time
+
+
+## Der Angriff mit dem Schaden dieser Stufe. Was keinen macht, bleibt harmlos.
+func sharpened(data: AttackData) -> AttackData:
+	if data == null or damage_tier == 0 or data.damage == 0:
+		return data
+	var result: AttackData = data.duplicate()
+	result.damage += damage_tier
+	return result
 
 
 ## Rest der Zerfallszeit von 1 bis 0, für die Darstellung.
@@ -176,10 +196,12 @@ func spawn(scene: PackedScene, at: Vector2) -> Enemy:
 	return bring(scene.instantiate(), at)
 
 
-## Setzt einen fertigen Gegner in den Raum.
+## Setzt einen fertigen Gegner in den Raum. Er erbt die Stufen.
 func bring(enemy: Enemy, at: Vector2) -> Enemy:
 	enemy.position = inside(at)
 	enemy.arena = arena
+	enemy.health_tier = health_tier
+	enemy.damage_tier = damage_tier
 	enemy.collision_mask |= collision_mask & ~ACTOR_LAYERS
 	spawned.emit(enemy)
 	get_parent().add_child(enemy)

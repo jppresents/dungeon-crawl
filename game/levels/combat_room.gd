@@ -44,6 +44,9 @@ static var encounter := Encounter.WAVES
 static var single := &"charger"
 ## Welcher Boss bei Encounter.MINIBOSS und Encounter.BOSS kommt, siehe BossRoster.
 static var boss := &"boss/colossus"
+## Stufen aller Gegner außer in den Wellen, siehe Enemy.
+static var health_tier := 0
+static var damage_tier := 0
 
 var wave := 0
 
@@ -95,9 +98,11 @@ func start_next_wave() -> void:
 	spawns.sort_custom(func(a: Vector2, b: Vector2) -> bool:
 		return a.distance_squared_to(player.position) > b.distance_squared_to(player.position))
 	var group := _group()
+	var is_test := encounter != Encounter.WAVES
 	_alive = 0
 	for i in group.size():
-		for enemy in EnemyRoster.create(group[i], spawns[i]):
+		for enemy in EnemyRoster.create(group[i], spawns[i],
+				health_tier if is_test else 0, damage_tier if is_test else 0):
 			enemy.arena = Rect2(Vector2.ZERO, SIZE)
 			_register(enemy)
 			_actors.add_child(enemy)

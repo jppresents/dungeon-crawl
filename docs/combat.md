@@ -15,6 +15,9 @@
 - Der Spalter ist eine Fähigkeit für Endbosse: Er zerfällt in zwei Zwischenbosse, die alles
   andere können. Ein Boss, der beschwört, ruft drei auf einmal.
 - Wächterstein, Schwarm und Schläfer werden keine Bosse.
+- Stärkere Gegner und Bosse erkennt man an zwei getrennten Stufen von 0 bis 3: Das
+  Material zeigt mehr Leben (Basalt, Eisen, Obsidian), Aufsätze zeigen mehr Schaden
+  (Dornen, Hörner, große glühende Hörner). Die Größe bleibt gleich.
 
 ## Umgesetzt im Testraum
 
@@ -34,6 +37,8 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 - **Einzelne Gegner**: Der Knopf "Gegner" oben rechts klappt eine Liste auf. Wächterstein
   und Kernsprenger kommen mit Begleitung.
   Nach dem Tod beginnt der Raum neu.
+- **Stufen**: Über den Listen für Gegner, Miniboss und Boss stellt man Leben und Schaden
+  von 0 bis 3 ein. Sie gelten ab dem nächsten Kampf, für die Wellen nicht.
 - **Schütze**: hält Abstand und braucht freie Sicht. Zielt mit dünner Linie mit,
   legt sich mit breiter Linie fest und schießt dann. Zur Seite laufen genügt.
 - **Zielhilfe**: Beim Laufen zählt der nächste Gegner grob in Laufrichtung, im
@@ -132,6 +137,16 @@ Regeln für neue Gegner:
   erscheint er im Testraum und im Dungeon. Prüfung in `run_enemy_tests.gd`.
 - Höchstens zwei Gegner pro Gruppe greifen aus der Ferne an (`FROM_AFAR`).
 - Türkis heißt geschützt, Rot gefährlich. Abgeprallte Treffer sprühen Funken.
+
+### Stufen
+
+`health_tier` und `damage_tier` in `enemy.gd`, im Dungeon vorerst immer 0. Die Werte sind
+Startwerte zum Abstimmen.
+
+- Leben: je Stufe halb so viel mehr wie auf Stufe 0, aufgerundet und mindestens eins.
+- Schaden: je Stufe einer mehr. Die Explosion des Kernsprengers wächst nur gegen den Spieler.
+- Gerufene Splitterlinge und Hälften erben beide Stufen.
+- Der Wächterstein greift nicht an und trägt deshalb nie Aufsätze.
 
 ### Bosse
 

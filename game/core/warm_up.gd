@@ -24,10 +24,12 @@ func _ready() -> void:
 		for part in MachineView.PARTS:
 			_sprites.append(MachineView.sprite(part))
 		_sprites.append_array(BossView.all_sprites())
+		_sprites.append(Spikes.SHEET)
 	var player_glow := ShaderMaterial.new()
 	player_glow.shader = WARP_GLOW
 	for mask: int in [UNLIT, LIT]:
 		_add(null, mask, [_draw_sprites, _draw_line])
+		_add(EnemyView.material_for(0), mask, [_draw_sprites])
 		_add(Glow.unshaded(), mask, [_draw_sprites, _draw_line, _draw_area])
 	# Augen und Schwertspur. Der Golem steht immer im eigenen Licht.
 	_add(player_glow, LIT, [_draw_sprites, _draw_line])

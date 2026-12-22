@@ -472,8 +472,8 @@ func choose_boss(index: int) -> void:
 	await tap(picker.get_child(index))
 	var list: Container = picker._lists[index]
 	check(list.visible, "Liste klappt auf")
-	await tap(list.get_child(0).get_child(0) if index == CombatRoom.Encounter.MINIBOSS
-		else list.get_child(3).get_child(1))
+	await tap(list.get_child(1).get_child(0) if index == CombatRoom.Encounter.MINIBOSS
+		else list.get_child(1).get_child(3).get_child(1))
 	await until_reloaded(old)
 
 

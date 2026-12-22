@@ -93,7 +93,12 @@ func draw_part(texture: Texture2D, center: Vector2, tint := Color.WHITE) -> void
 	_part += 1
 	if _flash_left > 0.0 and GameFeel.FLASH:
 		tint = Color(12, 12, 12, tint.a)
-	draw_texture(texture, (center - texture.get_size() / 2.0).round(), tint)
+	_draw_sprite(texture, (center - texture.get_size() / 2.0).round(), tint)
+
+
+## Zeichnet ein Teil an seinen endgültigen Platz, [param corner] ist oben links.
+func _draw_sprite(texture: Texture2D, corner: Vector2, tint: Color) -> void:
+	draw_texture(texture, corner, tint)
 
 
 func draw_shadow(canvas: Node2D, width: float) -> void:

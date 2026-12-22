@@ -7,6 +7,12 @@ const IDLE_GLOW := 0.35
 ## Mehr Leben als das erscheinen als Balken statt einzeln.
 const MAX_PIPS := 5
 const BLOCK_TIME := 0.18
+const MATERIAL := preload("res://actors/enemy_material.gdshader")
+## So viel höher steht die Lebensanzeige je Schadensstufe, damit Hörner darunter passen.
+const SPIKE_ROOM: Array[float] = [0.0, 3.0, 6.0, 8.0]
+
+## Je Lebensstufe eines für alle Gegner.
+static var _materials: Array[ShaderMaterial] = []
 
 ## Höhe der Lebensanzeige über dem Boden.
 @export var pips_height := 27.0
@@ -29,7 +35,42 @@ func _ready() -> void:
 	_light.enabled = has_light
 	add_child(_light)
 	scatter = 1.0
+	if enemy.health_tier or enemy.damage_tier:
+		material = material_for(enemy.health_tier)
 	enemy.blocked.connect(func() -> void: _block_left = BLOCK_TIME)
+
+
+static func material_for(tier: int) -> ShaderMaterial:
+	if _materials.is_empty():
+		for i in Enemy.MAX_TIER + 1:
+			var made := ShaderMaterial.new()
+			made.shader = MATERIAL
+			made.set_shader_parameter("tier", i)
+			_materials.append(made)
+	return _materials[tier]
+
+
+## Dornen und Hörner sitzen an den Teilen und machen deshalb jede Bewegung mit.
+func _draw_sprite(texture: Texture2D, corner: Vector2, tint: Color) -> void:
+	var stages: Array = []
+	if enemy.damage_tier:
+		stages = Spikes.PARTS.get(StringName(texture.resource_path.get_file().get_basename()), [])
+	if stages:
+		_draw_spikes(stages[enemy.damage_tier - 1][0], corner, tint)
+	super(texture, corner, tint)
+	if stages:
+		_draw_spikes(stages[enemy.damage_tier - 1][1], corner, tint)
+
+
+func _draw_spikes(layer: Array, corner: Vector2, tint: Color) -> void:
+	var region: Rect2 = layer[0]
+	if region.has_area():
+		draw_texture_rect_region(Spikes.SHEET, Rect2(corner + layer[1], region.size), region, tint)
+
+
+## Platz für Hörner zwischen Kopf und Lebensanzeige.
+func spike_room() -> float:
+	return SPIKE_ROOM[enemy.damage_tier]
 
 
 ## Wie stark die Maschine glüht, von 0 bis 1. Steigt beim Ausholen bis zum Schlag.
@@ -74,7 +115,7 @@ func _draw_over(canvas: Node2D) -> void:
 	_draw_protection(canvas)
 	if enemy.is_stunned():
 		draw_stars(canvas, (GROUND - pips_height + 5.0) * size, _age)
-	var top := roundf((GROUND - pips_height) * size)
+	var top := roundf((GROUND - pips_height - spike_room()) * size)
 	if actor.max_health > MAX_PIPS:
 		var bar := Rect2(-12 * size, top, 24 * size, 3)
 		canvas.draw_rect(bar.grow(1), Color(0, 0, 0, 0.6))
