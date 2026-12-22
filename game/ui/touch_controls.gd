@@ -1,0 +1,110 @@
+class_name TouchControls
+extends Node2D
+## Links ein schwebender Joystick, rechts Angriff und Ausweichen.
+## Tastatur und Gamepad laufen über die Aktionen in den Projekteinstellungen.
+
+signal attack_pressed
+signal dodge_pressed
+
+const STICK_RADIUS := 30.0
+const DEAD_ZONE := 0.2
+## Ab diesem Ausschlag läuft die Figur mit vollem Tempo.
+const FULL_SPEED_AT := 0.7
+const ATTACK_RADIUS := 27.0
+const DODGE_RADIUS := 20.0
+const DODGE_TOUCH_RADIUS := 30.0
+const NO_FINGER := -1
+
+var _stick_finger := NO_FINGER
+var _attack_finger := NO_FINGER
+var _origin := Vector2.ZERO
+var _stick := Vector2.ZERO
+
+
+func get_move() -> Vector2:
+	if _stick_finger == NO_FINGER:
+		return Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var strength := clampf(inverse_lerp(DEAD_ZONE, FULL_SPEED_AT, _stick.length()), 0.0, 1.0)
+	return _stick.normalized() * strength
+
+
+func is_attack_held() -> bool:
+	return _attack_finger != NO_FINGER or Input.is_action_pressed("attack")
+
+
+func attack_center() -> Vector2:
+	return get_viewport_rect().size - Vector2(52, 50)
+
+
+func dodge_center() -> Vector2:
+	return get_viewport_rect().size - Vector2(112, 34)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_press(event.index, event.position)
+		else:
+			_release(event.index)
+	elif event is InputEventScreenDrag:
+		if event.index == _stick_finger:
+			_drag_stick(event.position)
+	elif event.is_action_pressed("attack"):
+		attack_pressed.emit()
+	elif event.is_action_pressed("dodge"):
+		dodge_pressed.emit()
+
+
+func _notification(what: int) -> void:
+	# Bei Pause und App-Wechsel kommt oft kein Loslassen an.
+	match what:
+		NOTIFICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+			_release(_stick_finger)
+			_release(_attack_finger)
+
+
+func _press(finger: int, at: Vector2) -> void:
+	if at.x < get_viewport_rect().size.x / 2.0:
+		if _stick_finger == NO_FINGER:
+			_stick_finger = finger
+			_origin = at
+	elif at.distance_to(dodge_center()) <= DODGE_TOUCH_RADIUS:
+		dodge_pressed.emit()
+	else:
+		# Der Rest der rechten Hälfte ist Angriff, damit man blind trifft.
+		_attack_finger = finger
+		attack_pressed.emit()
+	queue_redraw()
+
+
+func _release(finger: int) -> void:
+	if finger == _stick_finger:
+		_stick_finger = NO_FINGER
+		_stick = Vector2.ZERO
+	if finger == _attack_finger:
+		_attack_finger = NO_FINGER
+	queue_redraw()
+
+
+## Zieht der Daumen über den Rand hinaus, wandert der Joystick mit.
+func _drag_stick(at: Vector2) -> void:
+	var pull := (at - _origin).limit_length(STICK_RADIUS)
+	_origin = at - pull
+	_stick = pull / STICK_RADIUS
+	queue_redraw()
+
+
+func _draw() -> void:
+	var held := _attack_finger != NO_FINGER
+	draw_circle(attack_center(), ATTACK_RADIUS, Color(1, 0.4, 0.4, 0.65 if held else 0.4))
+	draw_circle(dodge_center(), DODGE_RADIUS, Color(0.55, 0.8, 0.9, 0.4))
+	_draw_label(attack_center(), "Angriff")
+	_draw_label(dodge_center(), "Rolle")
+	if _stick_finger != NO_FINGER:
+		draw_circle(_origin, STICK_RADIUS, Color(1, 1, 1, 0.15))
+		draw_circle(_origin + _stick * STICK_RADIUS, 12, Color(1, 1, 1, 0.5))
+
+
+func _draw_label(center: Vector2, text: String) -> void:
+	draw_string(ThemeDB.fallback_font, center + Vector2(-30, 4), text,
+		HORIZONTAL_ALIGNMENT_CENTER, 60, 10, Color(1, 1, 1, 0.8))

@@ -47,11 +47,17 @@ jobs:
           mv "$editor" ~/godot/godot
           unzip -ojq "$templates" templates/web_nothreads_release.zip templates/version.txt -d "$target"
 
+      - name: Testen
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          ~/godot/godot --headless --path game --import
+          ~/godot/godot --headless --path game --fixed-fps 60 --script res://tests/run_tests.gd
+
       - name: Exportieren
         run: |
           set -euo pipefail
           mkdir -p build/web
-          ~/godot/godot --headless --path game --import
           ~/godot/godot --headless --path game --export-release Web ../build/web/index.html
           test -s build/web/index.wasm
           test -s build/web/index.pck

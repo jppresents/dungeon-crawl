@@ -3,6 +3,24 @@
 ## Entschieden
 
 - Echtzeit, direkte Steuerung
+- Die Kamera folgt dem Spieler, damit nie unter den Bedienelementen gekämpft wird
+
+## Umgesetzt im Testraum
+
+Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
+
+- Grundangriff, Ausweichrolle, Nahkämpfer, Trefferfeedback, Platzhalter-Sounds
+- Wellen mit einem, zwei und dann immer drei Gegnern. Nach dem Tod beginnt der
+  Raum neu.
+- **Zielhilfe**: Beim Laufen zählt der nächste Gegner grob in Laufrichtung, im
+  Stehen der nächste in jeder Richtung. Ohne Gegner geht der Schlag nach vorn.
+- Angriff gedrückt halten schlägt weiter
+- Die Rolle geht durch Gegner hindurch und bricht Ausholen und Erholung ab
+- Treffer bringen Gegner ins Stocken, unterbrechen aber keinen begonnenen Schlag
+- Gegner haben keine Wegfindung. Hindernisse sind deshalb vorerst rund.
+
+Werte zum Abstimmen: `slash.tres` und `swing.tres` für die Angriffe, die
+Szenen `player.tscn` und `melee_enemy.tscn` für Leben, Tempo und Rolle.
 
 ## Vorschlag: Grundregeln
 
@@ -30,7 +48,7 @@ Spieler, Gegner und zerstörbare Objekte nutzen dieselben Komponenten.
 
 Kurzes Einfrieren, Aufblitzen, Rückstoß, Kamerawackeln und Sound.
 Gehört in Meilenstein 1, weil sich der Kampf ohne nicht beurteilen lässt.
-Kamerawackeln und Blitzen sind abschaltbar.
+Kamerawackeln und Blitzen sind abschaltbar (`game_feel.gd`, noch ohne Menü).
 
 ### Erste Gegner
 
@@ -42,7 +60,7 @@ Kamerawackeln und Blitzen sind abschaltbar.
 
 ## Offen
 
-- Zielhilfe wie in [platform.md](platform.md) vorgeschlagen, oder reine Blickrichtung?
+- Bleibt die Zielhilfe so, oder reine Blickrichtung?
 - Tempo: eher bedächtig oder eher schnell?
 - Ausweichrolle, Schild oder beides?
 - Ein Kampfstil oder mehrere Waffen mit eigenem Gefühl?

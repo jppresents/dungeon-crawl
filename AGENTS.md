@@ -3,7 +3,8 @@
 Action-Dungeon-Crawler in Echtzeit, von oben gesehen, mit generierten Leveln.
 Vorbilder: Hades, Diablo und die alten Zeldas (Game Boy, SNES).
 
-**Stand:** Planung. Unter `game/` liegt eine Testszene für Touch und Bildrate.
+**Stand:** Meilenstein 1. Der erste Kampfraum ist spielbar unter
+<https://jppresents.github.io/dungeon-crawl/>, das Spielgefühl wird abgestimmt.
 
 ## So lesen wir die Dokumente
 
@@ -45,7 +46,7 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 - **Zufall nur mit Seed.** Generierung und Beute nutzen eigene
   `RandomNumberGenerator`-Instanzen, damit sich jeder Level reproduzieren lässt.
 
-Geplante Struktur:
+Struktur (`abilities/` und `assets/` gibt es noch nicht):
 
 ```
 game/
@@ -56,7 +57,7 @@ game/
   ui/
   web/        Browser-Anbindung
   assets/     Sprites, Tilesets, Sound
-tests/
+  tests/      Automatische Tests, nicht im Export
 ```
 
 ## Vorschlag: Meilensteine
@@ -71,7 +72,9 @@ tests/
 
 ## Testen
 
-- Logik und Generator: automatisch mit `godot --headless`
+- Logik: `godot --headless --path game --fixed-fps 60 --script res://tests/run_tests.gd`
+  (nach neuen Dateien vorher einmal `godot --headless --path game --import`).
+  Läuft auch vor jeder Veröffentlichung.
 - Optik: Screenshots über `xvfb-run` mit `--rendering-driver opengl3`
   (in der Cloud-Umgebung mit Godot 4.8 ausprobiert, rendert in Software)
 - Web-Version: Export in Chromium mit Handy-Emulation und Touch-Eingaben

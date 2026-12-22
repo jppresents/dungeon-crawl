@@ -1,0 +1,223 @@
+extends SceneTree
+## Aufruf: godot --headless --path game --fixed-fps 60 --script res://tests/run_tests.gd
+## Spielt Szenen im echten Raum durch und endet mit Code 1, wenn etwas fehlschlägt.
+
+const ROOM := "res://levels/combat_room.tscn"
+
+var _failures := 0
+var _checks := 0
+var room: CombatRoom
+var player: Player
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	for method in get_method_list():
+		if not method.name.begins_with("test_"):
+			continue
+		change_scene_to_file(ROOM)
+		while current_scene == null or not current_scene.is_node_ready() or current_scene == room:
+			await process_frame
+		room = current_scene
+		player = room.player
+		print(method.name)
+		await call(method.name)
+	print("%d Prüfungen, %d fehlgeschlagen" % [_checks, _failures])
+	quit(1 if _failures else 0)
+
+
+func check(ok: bool, what: String) -> void:
+	_checks += 1
+	if not ok:
+		_failures += 1
+		printerr("  FEHLER: ", what)
+
+
+func ticks(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+
+## Wartet, bis [param condition] stimmt, höchstens [param limit] Ticks.
+func until(condition: Callable, limit := 600) -> bool:
+	for i in limit:
+		if condition.call():
+			return true
+		await physics_frame
+	return false
+
+
+## Nimmt dem Raum die Steuerung ab, damit der Test sie übernimmt.
+func take_control() -> void:
+	room.set_physics_process(false)
+
+
+func enemy() -> MeleeEnemy:
+	return get_first_node_in_group("enemies")
+
+
+## Stellt den Gegner neben den Spieler, der sich dabei nicht wehrt.
+func place_enemy(offset: Vector2) -> MeleeEnemy:
+	var foe := enemy()
+	foe.global_position = player.global_position + offset
+	return foe
+
+
+func test_attack_shape() -> void:
+	var data := AttackData.new()
+	data.reach = 30
+	data.arc_degrees = 90
+	check(data.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(30, 0), 7), "Treffer voraus")
+	check(data.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(36, 0), 7), "Treffer am Rand")
+	check(not data.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(38, 0), 7), "zu weit weg")
+	check(not data.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(-20, 0), 7), "hinter dem Rücken")
+	check(not data.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(0, 25), 7), "seitlich daneben")
+
+
+func test_aim_assist() -> void:
+	var foe := place_enemy(Vector2(40, 15))
+	var at := player.global_position
+	var foes: Array[Actor] = [foe]
+	var to_foe := at.direction_to(foe.global_position)
+	check(AimAssist.pick_direction(at, Vector2.RIGHT, Vector2.UP, foes).is_equal_approx(to_foe),
+		"zieht zum Gegner in Laufrichtung")
+	check(AimAssist.pick_direction(at, Vector2.LEFT, Vector2.UP, foes) == Vector2.LEFT,
+		"ignoriert Gegner im Rücken beim Laufen")
+	check(AimAssist.pick_direction(at, Vector2.ZERO, Vector2.LEFT, foes).is_equal_approx(to_foe),
+		"findet im Stehen Gegner in jeder Richtung")
+	foe.global_position = at + Vector2(200, 0)
+	check(AimAssist.pick_direction(at, Vector2.ZERO, Vector2.UP, foes) == Vector2.UP,
+		"ohne Gegner in Blickrichtung")
+
+
+func test_player_attack_hits_once() -> void:
+	take_control()
+	var foe := place_enemy(Vector2(28, 0))
+	player.press_attack()
+	await ticks(2)
+	check(player.attack.phase == AttackRunner.Phase.WINDUP, "beginnt mit Ausholen")
+	check(foe.health == foe.max_health, "Ausholen macht keinen Schaden")
+	await until(func() -> bool: return not player.attack.is_running())
+	check(foe.health == foe.max_health - 1, "genau ein Treffer pro Angriff")
+
+
+func test_early_input_is_buffered() -> void:
+	take_control()
+	player.press_attack()
+	await until(func() -> bool: return player.attack.phase == AttackRunner.Phase.RECOVERY)
+	player.press_attack()
+	await until(func() -> bool: return player.attack.phase != AttackRunner.Phase.RECOVERY)
+	await ticks(3)
+	check(player.attack.phase == AttackRunner.Phase.WINDUP, "zweiter Angriff folgt")
+
+
+func test_enemy_warns_then_hits() -> void:
+	take_control()
+	var foe := place_enemy(Vector2(26, 0))
+	check(await until(func() -> bool: return foe.attack.is_running()), "Gegner greift an")
+	var warned := 0
+	while foe.attack.phase == AttackRunner.Phase.WINDUP:
+		check(player.health == player.max_health, "kein Schaden während der Ankündigung")
+		warned += 1
+		await physics_frame
+	check(warned >= 24, "mindestens 0,4 s Vorwarnung, waren %d Ticks" % warned)
+	await until(func() -> bool: return player.health < player.max_health, 30)
+	check(player.health == player.max_health - 1, "Stehenbleiben kostet ein Leben")
+
+
+func test_dodge_avoids_hit() -> void:
+	take_control()
+	var foe := place_enemy(Vector2(26, 0))
+	await until(func() -> bool:
+		return foe.attack.phase == AttackRunner.Phase.WINDUP and foe.attack.progress() > 0.85)
+	player.move_input = Vector2.RIGHT
+	player.press_dodge()
+	await ticks(2)
+	check(player.is_invulnerable(), "unverwundbar beim Ausweichen")
+	await until(func() -> bool: return foe.attack.phase == AttackRunner.Phase.RECOVERY)
+	check(player.health == player.max_health, "Rolle durch den Gegner vermeidet den Treffer")
+	check(player.global_position.x > foe.global_position.x, "Spieler rollt durch den Gegner")
+
+
+func test_waves_grow() -> void:
+	take_control()
+	var hit := AttackData.new()
+	hit.damage = 99
+	for expected in [1, 2, 3, 3]:
+		check(room._alive == expected, "Welle %d hat %d Gegner" % [room.wave, expected])
+		var wave := room.wave
+		for foe in get_nodes_in_group("enemies"):
+			foe.receive_hit(hit, player.global_position)
+		check(await until(func() -> bool: return room.wave > wave), "nächste Welle kommt")
+		await ticks(30)
+
+
+func test_player_stays_inside_and_centered() -> void:
+	take_control()
+	enemy().set_physics_process(false)
+	var screen := room.get_viewport_rect().size
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		player.move_input = corner.normalized()
+		await ticks(330)
+		check(Rect2(Vector2.ZERO, CombatRoom.SIZE).has_point(player.global_position), "bleibt im Raum")
+		var target := CombatRoom.SIZE / 2 + corner * (CombatRoom.SIZE / 2 - Vector2(8, 8))
+		check(player.global_position.distance_to(target) < 6, "erreicht Ecke %s" % corner)
+		var from_center := (player.get_global_transform_with_canvas().origin - screen / 2).abs()
+		check(from_center.x < 30 and from_center.y < 35, "bleibt mittig, Abstand %s" % from_center)
+
+
+func test_enemy_gets_around_pillars() -> void:
+	take_control()
+	var foe := enemy()
+	foe.global_position = CombatRoom.PILLARS[0] + Vector2(-40, 1)
+	player.global_position = CombatRoom.PILLARS[0] + Vector2(50, 0)
+	check(await until(func() -> bool: return foe.attack.is_running(), 300), "erreicht den Spieler")
+
+
+func test_death_restarts_room() -> void:
+	take_control()
+	var hit := AttackData.new()
+	hit.damage = 99
+	var old := room.get_instance_id()
+	player.receive_hit(hit, Vector2.ZERO)
+	check(player.is_dead(), "Spieler ist besiegt")
+	check(await until(func() -> bool:
+		return current_scene != null and current_scene.get_instance_id() != old, 240), "Raum startet neu")
+	await ticks(2)
+	check(Engine.time_scale == 1.0, "Zeit läuft wieder normal")
+	check((current_scene as CombatRoom).player.health == 5, "volle Leben")
+
+
+func test_touch_controls() -> void:
+	enemy().set_physics_process(false)
+	var controls := room._controls
+	touch(0, Vector2(100, 200), true)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 0
+	drag.position = Vector2(140, 200)
+	controls._unhandled_input(drag)
+	check(controls.get_move().is_equal_approx(Vector2.RIGHT), "Joystick nach rechts")
+	touch(1, controls.attack_center(), true)
+	await ticks(3)
+	check(player.attack.is_running(), "zweiter Finger greift an")
+	check(player.global_position.x > 230, "läuft gleichzeitig")
+	touch(1, Vector2.ZERO, false)
+	check(not controls.is_attack_held(), "losgelassen")
+	await ticks(40)
+	touch(2, controls.dodge_center(), true)
+	await ticks(3)
+	check(player.is_dodging(), "Rolle")
+	paused = true
+	paused = false
+	check(controls.get_move() == Vector2.ZERO, "Pause lässt den Joystick los")
+
+
+func touch(finger: int, at: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = finger
+	event.position = at
+	event.pressed = pressed
+	room._controls._unhandled_input(event)
