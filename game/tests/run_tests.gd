@@ -259,6 +259,17 @@ func test_enemy_gets_around_pillars() -> void:
 	check(await until(func() -> bool: return foe.attack.is_running(), 300), "erreicht den Spieler")
 
 
+func test_hit_feedback() -> void:
+	take_control()
+	player.receive_hit(AttackData.new(), Vector2.ZERO)
+	check(Engine.time_scale < 1.0, "Trefferpause beginnt")
+	check(room.camera._shake == HitFeedback.HURT_SHAKE, "Kamera wackelt")
+	check(await until(func() -> bool: return Engine.time_scale == 1.0, 60), "Zeit läuft weiter")
+	player.landed_hit.emit(player)
+	check(Engine.time_scale < 1.0, "auch bei eigenen Treffern")
+	await until(func() -> bool: return Engine.time_scale == 1.0, 60)
+
+
 func test_death_restarts_room() -> void:
 	take_control()
 	var hit := AttackData.new()

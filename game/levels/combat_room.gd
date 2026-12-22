@@ -42,14 +42,9 @@ func _ready() -> void:
 	_build_walls()
 	_controls.attack_pressed.connect(player.press_attack)
 	_controls.dodge_pressed.connect(player.press_dodge)
-	player.landed_hit.connect(_on_player_landed_hit)
-	player.hurt.connect(_on_player_hurt)
+	add_child(HitFeedback.new(player, camera))
 	player.died.connect(_on_player_died)
 	start_next_wave()
-
-
-func _exit_tree() -> void:
-	Engine.time_scale = 1.0
 
 
 func _physics_process(_delta: float) -> void:
@@ -82,16 +77,6 @@ func _on_enemy_died() -> void:
 		_after(WAVE_PAUSE, start_next_wave)
 
 
-func _on_player_landed_hit(target: Actor) -> void:
-	camera.shake(5.0 if target.is_dead() else 3.0)
-	_freeze(0.1 if target.is_dead() else 0.06)
-
-
-func _on_player_hurt() -> void:
-	camera.shake(7.0)
-	_freeze(0.1)
-
-
 func _on_player_died() -> void:
 	_hud.message = "Besiegt"
 	_after(RESTART_PAUSE, _restart)
@@ -99,16 +84,6 @@ func _on_player_died() -> void:
 
 func _restart() -> void:
 	get_tree().reload_current_scene()
-
-
-## Hält das Spiel für einen Moment fast an, damit Treffer Gewicht bekommen.
-func _freeze(seconds: float) -> void:
-	Engine.time_scale = 0.05
-	get_tree().create_timer(seconds, false, false, true).timeout.connect(_unfreeze)
-
-
-func _unfreeze() -> void:
-	Engine.time_scale = 1.0
 
 
 func _after(seconds: float, action: Callable) -> void:

@@ -302,6 +302,17 @@ func test_play_through() -> void:
 	check(dungeon.current.plan.kind == Kind.START, "neuer Level beginnt am Start")
 
 
+func test_hit_feedback() -> void:
+	await open_level(1)
+	dungeon.player.receive_hit(AttackData.new(), Vector2.ZERO)
+	check(Engine.time_scale < 1.0, "Trefferpause beginnt")
+	check(dungeon.camera._shake == HitFeedback.HURT_SHAKE, "Kamera wackelt")
+	check(await until(func() -> bool: return Engine.time_scale == 1.0, 60), "Zeit läuft weiter")
+	dungeon.player.landed_hit.emit(dungeon.player)
+	check(Engine.time_scale < 1.0, "auch bei eigenen Treffern")
+	await until(func() -> bool: return Engine.time_scale == 1.0, 60)
+
+
 func test_death_keeps_progress() -> void:
 	await open_level(3)
 	var layout := Dungeon.run.layout

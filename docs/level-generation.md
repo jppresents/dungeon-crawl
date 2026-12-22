@@ -96,8 +96,6 @@ Dazu läuft ein Testspieler zehn Level mit echter Kollision vom Start bis zum Bo
 - Miniboss und Boss sind nur größere Nahkämpfer.
 - Ein Neuladen der Seite verliert den Fortschritt.
 - Schwierigkeit, Wellen und Herzen sind erste Werte, noch nicht abgestimmt.
-- Trefferpause und Kamerawackeln stehen doppelt in `dungeon.gd` und
-  `combat_room.gd`. Zusammenlegen, sobald das Kampfgefühl steht.
 
 ## Vorschlag: nächste Schritte
 

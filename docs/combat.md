@@ -52,6 +52,7 @@ Spieler, Gegner und zerstörbare Objekte nutzen dieselben Komponenten.
 
 Kurzes Einfrieren, Aufblitzen, Rückstoß, Kamerawackeln und Sound.
 Gehört in Meilenstein 1, weil sich der Kampf ohne nicht beurteilen lässt.
+Trefferpause und Kamerawackeln stehen für alle Level in `hit_feedback.gd`.
 Kamerawackeln und Blitzen sind abschaltbar (`game_feel.gd`, noch ohne Menü).
 
 ### Erste Gegner
