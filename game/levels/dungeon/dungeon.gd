@@ -21,8 +21,10 @@ var rooms: Array[DungeonRoom] = []
 var locks: Array[Door] = []
 var current: DungeonRoom
 
-@onready var player: Player = $Actors/Player
-@onready var camera: FollowCamera = $Camera
+var _ground := DungeonGround.new()
+
+@onready var player: Player = $Screen/World/Actors/Player
+@onready var camera: FollowCamera = $Screen/World/Camera
 @onready var _controls: TouchControls = $Interface/TouchControls
 @onready var _hud: DungeonHud = $Interface/Hud
 
@@ -35,9 +37,9 @@ func _enter_tree() -> void:
 	if run == null:
 		start_new(_first_seed())
 	# Vor dem _ready der Kinder, damit Kamera und HUD den Spieler schon kennen.
-	$Actors/Player.position = run.layout.rooms[0].center
-	$Camera.target = $Actors/Player
-	$Interface/Hud.player = $Actors/Player
+	$Screen/World/Actors/Player.position = run.layout.rooms[0].center
+	$Screen/World/Camera.target = $Screen/World/Actors/Player
+	$Interface/Hud.player = $Screen/World/Actors/Player
 	$Interface/Hud.dungeon = self
 
 
@@ -74,11 +76,11 @@ func _build() -> void:
 		var room := DungeonRoom.new()
 		room.plan = plan
 		room.player = player
-		room.actors = $Actors
+		room.actors = $Screen/World/Actors
 		for other in run.layout.neighbours(plan):
 			room.door_directions.append(DungeonLayout.direction(plan, other))
 		room.cleared.connect(_on_room_cleared.bind(room))
-		$Rooms.add_child(room)
+		$Screen/World/Rooms.add_child(room)
 		rooms.append(room)
 		if plan.parent != RoomPlan.NONE:
 			for wall in _corridor_walls(plan):
@@ -87,7 +89,11 @@ func _build() -> void:
 			_add_lock(plan)
 		if plan.kind == RoomTemplate.Kind.ITEM:
 			_place_reward(room)
-	add_child(walls)
+	# In derselben Welt wie die Figuren, sonst stoßen sie nicht dagegen.
+	$Screen/World.add_child(walls)
+	_ground.layout = run.layout
+	_ground.rooms = rooms
+	$Screen/World/Ground.add_child(_ground)
 	if run.miniboss_beaten:
 		_miniboss_room().skip_fight()
 		_link_miniboss()
@@ -138,7 +144,7 @@ func _reveal() -> void:
 				and (lock == RoomPlan.NONE or lock in run.opened_locks)
 		if plan.id in run.visited or run.layout.neighbours(plan).any(is_open):
 			room.reveal()
-	queue_redraw()
+	_ground.queue_redraw()
 
 
 func _try_locks() -> void:
@@ -165,8 +171,8 @@ func _on_room_cleared(room: DungeonRoom) -> void:
 			exit.entered.connect(_on_exit_entered)
 
 
-## Schlüsselräume geben den Schlüssel, Kampfräume dazu ein kleines Herz,
-## Schatzräume ein großes.
+## Schlüsselräume geben den Schlüssel, Kampfräume dazu einen kleinen Kern,
+## Schatzräume einen großen.
 func _place_reward(room: DungeonRoom) -> void:
 	var plan := room.plan
 	if plan.key != RoomPlan.NONE and plan.key not in run.keys:
@@ -237,14 +243,3 @@ func _on_player_died() -> void:
 
 func _after(seconds: float, action: Callable) -> void:
 	get_tree().create_timer(seconds, false).timeout.connect(action)
-
-
-## Gänge, sobald ein Ende bekannt ist. Die Räume zeichnen sich selbst darüber.
-func _draw() -> void:
-	for plan in run.layout.rooms:
-		if plan.parent == RoomPlan.NONE \
-				or not (rooms[plan.id].visible or rooms[plan.parent].visible):
-			continue
-		draw_rect(run.layout.corridor(plan), Color("26283a"))
-		for wall in _corridor_walls(plan):
-			draw_rect(wall, Color("4a4e69"))

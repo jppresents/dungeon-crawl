@@ -1,0 +1,91 @@
+class_name Masonry
+## Mauerwerk der Ruine, gemeinsam für Testraum und Dungeon: Boden, Mauern, Säulen.
+## Mauern sind von schräg oben zu sehen: Nach Süden zeigen sie ihre Front, sonst
+## nur die dunkle Krone.
+
+const FLOOR := preload("res://assets/floor.png")
+const DECOR := preload("res://assets/floor_decor.png")
+const CROWN := preload("res://assets/wall_crown.png")
+const FRONT := preload("res://assets/wall_front.png")
+
+const FLOOR_TILE := Vector2(32, 32)
+const FLOOR_VARIANTS := 3
+const WALL_TILE := Vector2(32, 24)
+const DECOR_SIZE := 24
+const DECOR_VARIANTS := 6
+## Eine Verzierung je so viel Bodenfläche.
+const DECOR_AREA := 6000.0
+const OUTLINE := Color("0f101a")
+const SHADOW := Color(0, 0, 0.05, 0.35)
+const SHADOW_HEIGHT := 5.0
+
+
+static func draw_floor(canvas: Node2D, area: Rect2, rng: RandomNumberGenerator,
+		tint := Color.WHITE) -> void:
+	_tile(area, FLOOR_TILE, func(part: Rect2, cut: Rect2) -> void:
+		cut.position.x += rng.randi_range(0, FLOOR_VARIANTS - 1) * FLOOR_TILE.x
+		canvas.draw_texture_rect_region(FLOOR, part, cut, tint))
+
+
+## Risse und Moos, frei verteilt.
+static func draw_decor(canvas: Node2D, area: Rect2, rng: RandomNumberGenerator) -> void:
+	for i in int(area.get_area() / DECOR_AREA):
+		var at := area.position + Vector2(
+			rng.randi_range(0, int(area.size.x) - DECOR_SIZE),
+			rng.randi_range(4, int(area.size.y) - DECOR_SIZE))
+		var flip := -1 if rng.randf() < 0.5 else 1
+		canvas.draw_texture_rect_region(DECOR, Rect2(at, Vector2.ONE * DECOR_SIZE),
+			Rect2(rng.randi_range(0, DECOR_VARIANTS - 1) * DECOR_SIZE, 0, DECOR_SIZE * flip, DECOR_SIZE))
+
+
+## Mauerkrone. Füllt alles, was nicht begehbar ist, auch weit außerhalb.
+static func draw_crown(canvas: Node2D, area: Rect2) -> void:
+	canvas.draw_texture_rect(CROWN, area, true)
+
+
+## Mauerfront samt Schlagschatten auf dem Boden davor.
+static func draw_front(canvas: Node2D, area: Rect2) -> void:
+	_tile(area, WALL_TILE, func(part: Rect2, cut: Rect2) -> void:
+		canvas.draw_texture_rect_region(FRONT, part, cut))
+	canvas.draw_rect(Rect2(area.position.x, area.end.y, area.size.x, SHADOW_HEIGHT), SHADOW)
+
+
+## Ruft [param draw] für jede Kachel auf, am Rand zugeschnitten.
+static func _tile(area: Rect2, tile: Vector2, draw: Callable) -> void:
+	var y := area.position.y
+	while y < area.end.y:
+		var x := area.position.x
+		while x < area.end.x:
+			var part := Rect2(Vector2(x, y), tile).intersection(area)
+			if part.has_area():
+				draw.call(part, Rect2(part.position - Vector2(x, y), part.size))
+			x += tile.x
+		y += tile.y
+
+
+## Säule für die Ebene der Figuren, damit man davor und dahinter laufen kann.
+static func pillar(at: Vector2, radius: float) -> Sprite2D:
+	var result := Sprite2D.new()
+	result.texture = load("res://assets/pillar_%d.png" % int(radius))
+	result.centered = false
+	# Die Standfläche ist der untere Kreis des Bildes.
+	result.offset = -Vector2(radius + 2, 2 * radius + 3)
+	result.position = at
+	result.light_mask = Glow.OBJECT_LAYER
+	return result
+
+
+static func pillar_shadow(at: Vector2, radius: float) -> LightOccluder2D:
+	var circle := PackedVector2Array()
+	for i in 16:
+		circle.append(at + Vector2.from_angle(TAU * i / 16) * (radius - 2))
+	return light_blocker(circle, true)
+
+
+## Lässt kein Licht durch: eine Linie oder eine geschlossene Form.
+static func light_blocker(points: PackedVector2Array, closed := false) -> LightOccluder2D:
+	var result := LightOccluder2D.new()
+	result.occluder = OccluderPolygon2D.new()
+	result.occluder.closed = closed
+	result.occluder.polygon = points
+	return result

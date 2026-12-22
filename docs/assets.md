@@ -9,8 +9,7 @@
 
 ## Lebendige Ruine
 
-Umgesetzt im Testraum und bei allen Figuren. Die Räume im Dungeon haben vorläufig nur
-das Licht, Boden und Mauern folgen.
+Umgesetzt in Testraum und Dungeon.
 
 - **Thema**: Ein kleiner Golem mit glühendem Kern erkundet eine uralte
   Maschinenfestung, die sich selbst umbaut. Nach dem Tod wird er neu zusammengesetzt.
@@ -22,6 +21,12 @@ das Licht, Boden und Mauern folgen.
   Es ist in 32 Richtungen vorgezeichnet, statt im Spiel gedreht zu werden.
 - **Boden**: Fugen liegen immer rechts und unten an der Platte, deshalb Platten nie
   spiegeln. Risse und Moos liegen als eigene Ebene darüber.
+- **Mauerwerk**: `masonry.gd` zeichnet Boden, Mauern und Säulen, `runes.gd` Siegel und
+  Lampen, beide für Testraum und Dungeon. Neue Säulengrößen in Raumvorlagen brauchen
+  einen Eintrag in `PILLAR_RADII` in `tools/make_sprites.py`.
+- **Dungeon**: Raumarten haben einen eigenen Bodenton und ein eigenes Siegel. Licht fällt
+  nur durch Türen in Nachbarräume. Gitter sind türkise Energiestäbe, Schlösser tragen
+  die Farbe ihres Schlüssels, Heilung ist ein goldener Kern statt eines Herzens.
 - **Licht**: Der Kern des Golems beleuchtet den Raum, Säulen werfen Schatten.
   Gegner glühen vor dem Angriff auf und bleiben auch im Schatten sichtbar.
 - **Echte Pixel**: Die Welt wird in 480x270 gezeichnet und dann vergrößert

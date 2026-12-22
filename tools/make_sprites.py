@@ -14,6 +14,8 @@ from PIL import Image, ImageDraw
 OUT = Path(__file__).resolve().parent.parent / "game" / "assets"
 
 INK = "#14131f"
+# Alle Säulengrößen aus Testraum und Raumvorlagen
+PILLAR_RADII = (12, 13, 15, 16, 18, 20)
 # Je Material: Schatten, Grundton, Licht, Kante
 CLAY = ("#7d6a62", "#b39a82", "#d9c3a0", "#f3e4c0")  # Spieler: warmer Stein
 RUIN = ("#343a55", "#4d5674", "#6b7794", "#93a2b8")  # Wächter: kalter Stein
@@ -216,53 +218,64 @@ def sword():
 
 
 def wall():
-    """Zwei Teile untereinander: Mauerkrone 32x24, Mauerfront 32x24."""
-    rng = random.Random(3)
-    image, draw = canvas(32, 48)
+    """Mauerkrone, die sich endlos wiederholen lässt, und Mauerfront, je 32x24."""
+    image, draw = canvas(32, 24)
     draw.rectangle((0, 0, 31, 23), fill="#232538")
     for x, y in ((0, 0), (16, 0), (8, 12), (24, 12), (-8, 12)):
         draw.rectangle((x, y, x + 14, y + 10), fill="#2d3047")
         draw.line((x, y, x + 14, y), fill="#383c56")
-    draw.rectangle((0, 24, 31, 47), fill=INK)
-    draw.line((0, 24, 31, 24), fill=RUIN[3])
-    draw.line((0, 25, 31, 25), fill=RUIN[2])
-    for row, y in enumerate((27, 34, 41)):
+    save("wall_crown", image)
+    rng = random.Random(3)
+    image, draw = canvas(32, 24)
+    draw.rectangle((0, 0, 31, 23), fill=INK)
+    draw.line((0, 0, 31, 0), fill=RUIN[3])
+    draw.line((0, 1, 31, 1), fill=RUIN[2])
+    for row, y in enumerate((3, 10, 17)):
         for x in range(-8 * (row % 2), 32, 16):
             draw.rectangle((x, y, x + 14, y + 5), fill=rng.choice((RUIN[1], "#454d6a")))
             draw.line((x, y, x + 14, y), fill=RUIN[2])
             draw.line((x, y + 5, x + 14, y + 5), fill=RUIN[0])
-    save("wall", image)
+    save("wall_front", image)
 
 
-def pillar():
-    """Säulenstumpf. Die Standfläche ist der untere Kreis mit Radius 15."""
-    image, draw = canvas(34, 50)
+def pillar(radius):
+    """Säulenstumpf. Die Standfläche ist der untere Kreis mit dem Radius der
+    Trefferfläche, die Oberseite liegt um radius + 2 Pixel höher."""
+    rise, width = radius + 2, 2 * radius + 4
+    height = width + rise - 1
+    image, draw = canvas(width, height)
     shadow, base, light, edge = RUIN
-    draw.ellipse((1, 17, 32, 48), fill=INK)
-    draw.rectangle((1, 16, 32, 33), fill=INK)
-    draw.ellipse((2, 18, 31, 47), fill=shadow)
-    draw.rectangle((2, 16, 31, 32), fill=shadow)
+    right, half = width - 2, radius + 1
+    draw.ellipse((1, rise, right, height - 2), fill=INK)
+    draw.rectangle((1, half, right, half + rise), fill=INK)
+    draw.ellipse((2, rise + 1, right - 1, height - 3), fill=shadow)
+    draw.rectangle((2, half, right - 1, half + rise - 1), fill=shadow)
     # Licht von links oben als senkrechte Streifen
     pixels = image.load()
-    for x in range(2, 32):
-        tone = light if x in (5, 6, 7) else base if x < 20 else shadow
-        for y in range(16, 46):
+    for x in range(2, right):
+        tone = light if 5 <= x <= 7 else base if x < width * 0.6 else shadow
+        for y in range(half, height - 2):
             if pixels[x, y][:3] == rgb(shadow):
                 pixels[x, y] = rgb(tone) + (255,)
-    for x in (10, 11, 19, 20, 26):
-        draw.line((x, 30, x, 44 - abs(x - 16) // 3), fill=INK if x in (11, 20) else shadow)
-    draw.ellipse((1, 0, 32, 31), fill=INK)
-    draw.ellipse((2, 1, 31, 30), fill=light)
-    draw.ellipse((4, 4, 31, 30), fill=base)
-    draw.ellipse((8, 7, 25, 24), fill=shadow)
-    draw.ellipse((9, 9, 25, 24), fill=base)
-    draw.arc((2, 1, 31, 30), 180, 290, fill=edge)
+    for share in (0.32, 0.58, 0.78):
+        x = round(width * share)
+        bottom = height - 5 - abs(x - half) // 3
+        draw.line((x, half + rise - 3, x, bottom), fill=INK)
+        draw.line((x - 1, half + rise - 3, x - 1, bottom), fill=shadow)
+    draw.ellipse((1, 0, right, 2 * radius + 1), fill=INK)
+    draw.ellipse((2, 1, right - 1, 2 * radius), fill=light)
+    draw.ellipse((4, 4, right - 1, 2 * radius), fill=base)
+    inner = round(radius * 0.55)
+    draw.ellipse((half - inner, half - inner, half + inner, half + inner), fill=shadow)
+    draw.ellipse((half - inner + 1, half - inner + 2, half + inner, half + inner), fill=base)
+    draw.arc((2, 1, right - 1, 2 * radius), 180, 290, fill=edge)
     rng = random.Random(5)
     for _ in range(160):
-        x, y = round(rng.gauss(26, 2.5)), round(rng.gauss(23, 4))
-        if 0 <= x < 34 and pixels[x, y][3] and pixels[x, y][:3] != rgb(INK):
+        x = round(rng.gauss(width * 0.76, radius * 0.17))
+        y = round(rng.gauss(width * 0.68, radius * 0.27))
+        if 0 <= x < width and 0 <= y < height and pixels[x, y][3] and pixels[x, y][:3] != rgb(INK):
             draw.point((x, y), rng.choice(MOSS))
-    save("pillar", image)
+    save(f"pillar_{radius}", image)
 
 
 def light(name, size):
@@ -289,6 +302,7 @@ if __name__ == "__main__":
     floor()
     floor_decor()
     wall()
-    pillar()
+    for radius in PILLAR_RADII:
+        pillar(radius)
     light("light_large", 340)
     light("light_small", 112)

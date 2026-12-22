@@ -173,6 +173,12 @@ func _reachable(layout: DungeonLayout, missing_key: int) -> Array[int]:
 	return reached
 
 
+func test_pillar_sprites_exist() -> void:
+	for template in Dungeon.CONFIG.templates:
+		check(ResourceLoader.exists("res://assets/pillar_%d.png" % int(template.pillar_radius)),
+			"Säulengrafik für %s" % template.resource_path)
+
+
 # --- Spiel ---
 
 func test_unknown_rooms_are_hidden() -> void:

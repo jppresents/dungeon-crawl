@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwaph41grnjrs"
-path="res://.godot/imported/wall.png-6b1d64fa3ea5498e75707962a9c3b56c.ctex"
+uid="uid://bei3o451vptxx"
+path="res://.godot/imported/pillar_13.png-c93eb22ea03aaf9a6f3aeea81b58400b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/wall.png"
-dest_files=["res://.godot/imported/wall.png-6b1d64fa3ea5498e75707962a9c3b56c.ctex"]
+source_file="res://assets/pillar_13.png"
+dest_files=["res://.godot/imported/pillar_13.png-c93eb22ea03aaf9a6f3aeea81b58400b.ctex"]
 
 [params]
 

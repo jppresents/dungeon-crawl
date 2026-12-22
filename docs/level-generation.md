@@ -42,7 +42,7 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
 3. **Platzieren**: jeder Raum auf ein freies Rasterfeld neben seinem Vorgänger.
    Geht das nicht auf, wird mit demselben Zufall neu geplant.
 4. **Vorlagen wählen** nach Raumart
-5. **Befüllen**: Wellen, Wachen, Schlüssel, Herzen. Nach dem Miniboss ist es schwerer.
+5. **Befüllen**: Wellen, Wachen, Schlüssel, Kerne. Nach dem Miniboss ist es schwerer.
 
 | Datei | Aufgabe |
 |---|---|
@@ -51,16 +51,17 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
 | `dungeon.gd` | baut die Szene, verbindet Räume, Schlösser, Portale, Tod und nächsten Level |
 | `dungeon_room.gd` | ein Raum: Wände, Gitter, Wellen |
 | `dungeon_run.gd` | was den Tod übersteht: Schlüssel, offene Schlösser, Karte, Miniboss |
-| `door.gd`, `pickup.gd`, `portal.gd` | Gitter und Schloss, Schlüssel und Herz, Portal |
+| `door.gd`, `pickup.gd`, `portal.gd` | Gitter und Schloss, Schlüssel und Kern, Portal |
+| `dungeon_ground.gd`, `dungeon_room_view.gd` | Aussehen: Mauerwerk und Gänge, einzelner Raum |
 | `game/ui/dungeon_hud.gd` | Karte und Schlüssel in der Anzeige |
 
 | Raumart | Türen | Inhalt |
 |---|---|---|
 | Start | offen | leer, später Portal zum Miniboss |
 | Durchgang | offen | 1 bis 2 wartende Gegner |
-| Kampf | zu bis zum Sieg | 2 Wellen, nach dem Miniboss 3, dann kleines Herz |
-| Item | offen | bewachter Schlüssel oder großes Herz |
-| Miniboss | zu bis zum Sieg | großes Herz, Portal zum Start |
+| Kampf | zu bis zum Sieg | 2 Wellen, nach dem Miniboss 3, dann kleiner Kern |
+| Item | offen | bewachter Schlüssel oder großer Kern |
+| Miniboss | zu bis zum Sieg | großer Kern, Portal zum Start |
 | Boss | zu bis zum Sieg | Ausgang in einen neuen Dungeon |
 
 Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem Sieg.
@@ -76,7 +77,7 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
 - Gegner verlassen ihren Raum nicht. Eine Sperre in den Türen hält nur sie auf,
   deshalb brauchen sie weiter keine Wegfindung.
 - Unbekannte Räume bleiben dunkel. Eine kleine Karte zeigt, was bekannt ist.
-- Herzen heilen: klein nach Kampfräumen, groß im Schatzraum und nach dem Miniboss.
+- Kerne heilen: klein nach Kampfräumen, groß im Schatzraum und nach dem Miniboss.
 - Der Seed steht als "Level" oben links. `?seed=123` an der Adresse öffnet genau
   diesen Level.
 
@@ -95,12 +96,12 @@ Dazu läuft ein Testspieler zehn Level mit echter Kollision vom Start bis zum Bo
 
 - Miniboss und Boss sind nur größere Nahkämpfer.
 - Ein Neuladen der Seite verliert den Fortschritt.
-- Schwierigkeit, Wellen und Herzen sind erste Werte, noch nicht abgestimmt.
+- Schwierigkeit, Wellen und Kerne sind erste Werte, noch nicht abgestimmt.
 
 ## Vorschlag: nächste Schritte
 
 - Rätselräume (die Raumart fehlt noch im Generator)
-- Räume mit echten Items statt nur Herzen
+- Räume mit echten Items statt nur Kerne
 - Vorlagen als Szenen mit TileMapLayer, sobald es echte Grafik gibt
 - Händler und Ruheräume
 

@@ -1,8 +1,10 @@
 class_name DungeonRoom
 extends Node2D
 ## Ein Raum im Level: Wände, Gitter und Gegner. Wird vom Dungeon betreten.
+## Wie er aussieht, steht in DungeonRoomView.
 
 signal cleared
+signal wave_started
 
 const ENEMIES: Dictionary[StringName, PackedScene] = {
 	&"melee": preload("res://actors/melee/melee_enemy.tscn"),
@@ -14,15 +16,6 @@ const ENEMIES: Dictionary[StringName, PackedScene] = {
 ## durch Türen, während Spieler und Schüsse durchkommen.
 const ENEMY_BARRIER := 1 << 3
 const WAVE_PAUSE := 0.8
-const TILE := 32
-const FLOORS: Dictionary[RoomTemplate.Kind, Color] = {
-	RoomTemplate.Kind.START: Color("2a3f3f"),
-	RoomTemplate.Kind.TRAVEL: Color("2b2d42"),
-	RoomTemplate.Kind.COMBAT: Color("3d2b3a"),
-	RoomTemplate.Kind.ITEM: Color("3d3a28"),
-	RoomTemplate.Kind.MINIBOSS: Color("472a30"),
-	RoomTemplate.Kind.BOSS: Color("4d2323"),
-}
 
 var plan: RoomPlan
 var door_directions: Array[Vector2] = []
@@ -37,7 +30,6 @@ var wave := 0
 var _gates: Array[Door] = []
 var _enemies: Array[Enemy] = []
 var _alive := 0
-var _walls: Array[Rect2] = []
 
 
 func _ready() -> void:
@@ -45,6 +37,7 @@ func _ready() -> void:
 	visible = false
 	_build_walls()
 	_build_doorways()
+	add_child(DungeonRoomView.new())
 	if plan.waves.is_empty():
 		is_cleared = true
 	elif not plan.locks_in():
@@ -86,6 +79,7 @@ func _next_wave() -> void:
 		return
 	wave += 1
 	_spawn(plan.waves[wave - 1], true)
+	wave_started.emit()
 
 
 func _spawn(group: Array, awake: bool) -> void:
@@ -123,6 +117,7 @@ func _on_enemy_died() -> void:
 
 func _build_walls() -> void:
 	var half := plan.template.size / 2.0
+	var body := StaticBody2D.new()
 	for dir: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 		var along := dir.orthogonal().abs()
 		var middle := dir * (half + Vector2.ONE * DungeonLayout.WALL / 2.0)
@@ -131,10 +126,7 @@ func _build_walls() -> void:
 		var size := along * (reach - gap) + dir.abs() * DungeonLayout.WALL
 		for side: float in [-1.0, 1.0]:
 			var center := middle + along * side * (reach + gap) / 2.0
-			_walls.append(Rect2(center - size / 2.0, size))
-	var body := StaticBody2D.new()
-	for wall in _walls:
-		add_box(body, wall)
+			add_box(body, Rect2(center - size / 2.0, size))
 	for pillar in plan.template.pillars:
 		var circle := CircleShape2D.new()
 		circle.radius = plan.template.pillar_radius
@@ -169,20 +161,3 @@ static func add_box(body: StaticBody2D, box: Rect2) -> void:
 	node.shape = rectangle
 	node.position = box.get_center()
 	body.add_child(node)
-
-
-func _draw() -> void:
-	var size := plan.template.size
-	var area := Rect2(-size / 2.0, size)
-	var tint := FLOORS[plan.kind]
-	draw_rect(area, tint)
-	for x in range(0, int(size.x), TILE):
-		for y in range(0, int(size.y), TILE):
-			if (x + y) / TILE % 2 == 0:
-				var tile := Rect2(area.position + Vector2(x, y), Vector2(TILE, TILE))
-				draw_rect(tile.intersection(area), tint.lightened(0.05))
-	for wall in _walls:
-		draw_rect(wall, Color("4a4e69"))
-	for pillar in plan.template.pillars:
-		draw_circle(pillar, plan.template.pillar_radius, Color("6c7090"))
-		draw_circle(pillar - Vector2(0, 4), plan.template.pillar_radius - 4, Color("8488a8"))

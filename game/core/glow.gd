@@ -22,6 +22,13 @@ const SMALL := preload("res://assets/light_small.png")
 static var _unshaded: CanvasItemMaterial
 
 
+## Grundhelligkeit eines Levels.
+static func darkness() -> CanvasModulate:
+	var result := CanvasModulate.new()
+	result.color = AMBIENT
+	return result
+
+
 static func light(texture: Texture2D, color: Color, energy: float,
 		layers := GROUND_LAYER | OBJECT_LAYER) -> PointLight2D:
 	var result := PointLight2D.new()
