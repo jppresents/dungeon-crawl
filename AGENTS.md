@@ -21,11 +21,13 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 | Fähigkeiten | [docs/abilities.md](docs/abilities.md) |
 | Fortschritt, Tod, Beute | [docs/progression.md](docs/progression.md) |
 | Grafik und Sound | [docs/assets.md](docs/assets.md) |
+| Handy, Web, Veröffentlichung | [docs/platform.md](docs/platform.md) |
 
 ## Entschieden
 
 - Echtzeit-Action
 - Engine: Godot
+- Mobile first im Browser, zunächst als Versuch
 - Grafik: Pixel-Art zum Start. Ein späterer Stilwechsel muss möglich bleiben.
 - Level werden generiert
 - Tod setzt den Fortschritt nicht zwingend zurück
@@ -34,7 +36,7 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 
 - Godot 4.8, GDScript mit statischen Typen
 - Compatibility-Renderer: genügt für 2D und läuft auch in der Cloud-Umgebung
-- Interne Auflösung 480x270, ganzzahlig skaliert (x4 = 1920x1080)
+- Interne Auflösung 480x270 im Querformat. Breitere Handys sehen seitlich mehr.
 - **Logik und Darstellung trennen.** Schaden, Zustände und Trefferflächen hängen
   nie von Sprites oder Animationsbildern ab. So bleibt der Grafikstil austauschbar.
 - **Inhalte als Daten.** Gegner, Fähigkeiten, Items und Räume sind Godot-Resources
@@ -58,7 +60,8 @@ tests/
 ## Vorschlag: Meilensteine
 
 1. **Spielgefühl**: ein Testraum, Bewegung, Angriff, Ausweichen, ein Gegner.
-   Nur Platzhaltergrafik. Weiter geht es erst, wenn sich das gut anfühlt.
+   Nur Platzhaltergrafik, spielbar auf dem Handy über einen Link.
+   Weiter geht es erst, wenn sich das gut anfühlt.
 2. **Ein Dungeon**: generierter Level mit Start, Räumen, Türen und Ausgang
 3. **Spielschleife**: Beute, Tod, Rückkehr, Speichern
 4. **Vielfalt**: mehr Fähigkeiten, Gegner, Raumtypen und ein Boss
@@ -69,11 +72,11 @@ tests/
 - Logik und Generator: automatisch mit `godot --headless`
 - Optik: Screenshots über `xvfb-run` mit `--rendering-driver opengl3`
   (in der Cloud-Umgebung mit Godot 4.8 ausprobiert, rendert in Software)
-- Spielgefühl: nur durch den Projektinhaber am eigenen Rechner
+- Web-Version: Export in Chromium mit Handy-Emulation und Touch-Eingaben
+- Spielgefühl und Bildrate: nur durch den Projektinhaber am eigenen Handy
 
 ## Offen
 
-- Zielplattformen: Desktop, Web, Mobil?
-- Eingabe: Gamepad, Tastatur, Maus? Hängt am Zielen, siehe Kampf.
+- Wo wird veröffentlicht? Siehe Plattform.
 - Setting, Stimmung und Name
 - Nur Einzelspieler? Koop müsste von Anfang an eingeplant werden.

@@ -42,7 +42,7 @@ Kamerawackeln und Blitzen sind abschaltbar.
 
 ## Offen
 
-- Wohin geht der Angriff: Blickrichtung (Zelda) oder frei gezielt (Hades)?
+- Zielhilfe wie in [platform.md](platform.md) vorgeschlagen, oder reine Blickrichtung?
 - Tempo: eher bedächtig oder eher schnell?
 - Ausweichrolle, Schild oder beides?
 - Ein Kampfstil oder mehrere Waffen mit eigenem Gefühl?
