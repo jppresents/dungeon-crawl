@@ -12,3 +12,6 @@
 - **Endbosse mit 4 Fähigkeiten im Dungeon**: Bisher haben sie dort immer 3.
   - Schon da: Der Testraum kann es ("4 Skills"), im Code `BossRoster.final(..., true)`.
   - Zu klären: Ab welchem Level? Dafür fehlt noch ein Schwierigkeitsgrad.
+- **Gegner-Tiers in den Dungeon-Generator einbauen**: Lebens- und Schadensstufen gibt es
+  bisher nur im Testmodus, im Dungeon sind `health_tier` und `damage_tier` immer 0.
+- **Ladebalken** beim ersten Start des Spiels und beim Laden eines Levels
