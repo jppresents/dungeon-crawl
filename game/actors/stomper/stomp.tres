@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/attack_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+windup = 0.9
+active = 0.1
+recovery = 0.7
+damage = 1
+knockback = 200.0
+reach = 125.0
+arc_degrees = 360.0
+projectile_speed = 135.0

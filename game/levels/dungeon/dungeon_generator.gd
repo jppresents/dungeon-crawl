@@ -9,6 +9,8 @@ const MIN_MAIN_PATH := 5
 const MAX_ATTEMPTS := 200
 const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 
+## Noch nicht gezogene Gegner.
+var _bag: Array[StringName] = []
 var _config: DungeonConfig
 var _rng := RandomNumberGenerator.new()
 var _rooms: Array[RoomPlan] = []
@@ -167,10 +169,23 @@ func _fill() -> void:
 func _group(size: int) -> Array[StringName]:
 	var group: Array[StringName] = []
 	for i in size:
-		# Höchstens zwei Schützen, sonst gibt es keinen sicheren Platz mehr.
-		var ranged := _rng.randf() < _config.ranged_chance and group.count(&"ranged") < 2
-		group.append(&"ranged" if ranged else &"melee")
+		group.append(_draw_enemy(group, size))
 	return group
+
+
+## Zieht den nächsten passenden Gegner aus dem Beutel. Steinwächter passen immer.
+func _draw_enemy(group: Array[StringName], size: int) -> StringName:
+	while true:
+		for i in _bag.size():
+			if EnemyRoster.fits(_bag[i], group, size):
+				return _bag.pop_at(i)
+		var refill: Array[StringName] = []
+		for enemy in _config.enemy_counts:
+			for i in _config.enemy_counts[enemy]:
+				refill.append(enemy)
+		_shuffle(refill)
+		_bag.append_array(refill)
+	return &""
 
 
 ## Array.shuffle() nutzt den globalen Zufall und wäre nicht reproduzierbar.

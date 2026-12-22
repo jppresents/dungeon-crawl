@@ -33,9 +33,8 @@ func _lens() -> Vector2:
 
 ## Dünne Linie: zielt noch mit. Breite Linie: Richtung steht fest, jetzt ausweichen.
 func draw_warning(canvas: Node2D) -> void:
-	var enemy := actor as RangedEnemy
-	var end := enemy.attack.direction * LINE_LENGTH
-	if enemy.has_locked_aim():
+	var end := actor.attack.direction * LINE_LENGTH
+	if (actor as RangedEnemy).has_locked_aim():
 		canvas.draw_line(Vector2.ZERO, end, Color(Glow.DANGER, 0.6), 5.0)
 		canvas.draw_line(Vector2.ZERO, end, Color(Glow.DANGER_BRIGHT, 0.7), 1.0)
 	else:

@@ -277,8 +277,6 @@ func go_to(target: RoomPlan) -> bool:
 ## Besiegt alles im aktuellen Raum und prüft dabei die Gitter.
 func fight() -> bool:
 	var room := dungeon.current
-	var hit := AttackData.new()
-	hit.damage = 99
 	for i in 900:
 		if room.is_cleared:
 			break
@@ -286,7 +284,8 @@ func fight() -> bool:
 			check(room._gates.all(func(gate: Door) -> bool: return gate.is_closed()), "Gitter zu")
 		for enemy in room._enemies:
 			if is_instance_valid(enemy) and not enemy.is_dead():
-				enemy.receive_hit(hit, dungeon.player.global_position)
+				# Manche sind zeitweise geschützt, hier geht es nur um den Ablauf.
+				enemy.shatter()
 		await physics_frame
 	check(room._gates.all(func(gate: Door) -> bool: return not gate.is_closed()), "Gitter offen")
 	# Belohnungen erscheinen in der Mitte und müssen erst eingesammelt werden.
