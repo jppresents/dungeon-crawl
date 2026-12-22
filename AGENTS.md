@@ -31,6 +31,7 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 - Mobile first im Browser, zunächst als Versuch
 - Öffentliches Repo, Veröffentlichung über GitHub Pages
 - Grafik: Pixel-Art zum Start. Ein späterer Stilwechsel muss möglich bleiben.
+- Thema und Stil: "Lebendige Ruine", siehe [docs/assets.md](docs/assets.md)
 - Level werden generiert
 - Tod setzt den Fortschritt nicht zwingend zurück
 
@@ -83,6 +84,5 @@ tools/        Skripte für Veröffentlichung und Sprites
 
 ## Offen
 
-- Setting und Stimmung: Versuch "Lebendige Ruine", siehe [docs/assets.md](docs/assets.md)
 - Name
 - Nur Einzelspieler? Koop müsste von Anfang an eingeplant werden.

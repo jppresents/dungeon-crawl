@@ -3,10 +3,13 @@
 ## Entschieden
 
 - Pixel-Art zum Start, späterer Wechsel möglich
+- Thema und Stil "Lebendige Ruine", wie unten beschrieben
+- Der Spieler trägt sichtbar ein Schwert und schlägt damit zu
+- Weiches Licht ohne sichtbare Ringe
 
-## Vorschlag: Lebendige Ruine
+## Lebendige Ruine
 
-Als Versuch im Testraum umgesetzt, noch nicht entschieden.
+Bisher nur im Testraum umgesetzt, der Dungeon folgt.
 
 - **Thema**: Ein kleiner Golem mit glühendem Kern erkundet eine uralte
   Maschinenfestung, die sich selbst umbaut. Nach dem Tod wird er neu zusammengesetzt.
@@ -14,6 +17,10 @@ Als Versuch im Testraum umgesetzt, noch nicht entschieden.
   und haben feste Bedeutung: Gold ist der Spieler, Rot ist Gefahr, Türkis die Ruine.
 - **Figuren aus starren Teilen**: Das Spiel verschiebt Kopf, Rumpf, Fäuste und Füße
   selbst. Das erspart Einzelbild-Animationen, und Figuren können zerfallen.
+- **Schwert**: beim Laufen geschultert, Schläge abwechselnd von links und rechts.
+  Es ist in 32 Richtungen vorgezeichnet, statt im Spiel gedreht zu werden.
+- **Boden**: Fugen liegen immer rechts und unten an der Platte, deshalb Platten nie
+  spiegeln. Risse und Moos liegen als eigene Ebene darüber.
 - **Licht**: Der Kern des Golems beleuchtet den Raum, Säulen werfen Schatten.
   Gegner glühen vor dem Angriff auf und bleiben auch im Schatten sichtbar.
 - **Echte Pixel**: Die Welt wird in 480x270 gezeichnet und dann vergrößert
@@ -52,7 +59,6 @@ Jedes fremde oder KI-erzeugte Asset kommt mit Quelle und Lizenz in
 
 ## Offen
 
-- Bleiben Thema und Stil der lebendigen Ruine?
 - Läuft das Licht auf dem Handy flüssig?
 - Eigene Grafik oder fertiges Paket als Ziel?
 - Ist KI-erzeugte Grafik in Ordnung?

@@ -4,11 +4,15 @@ extends Node2D
 ## die bei jeder neuen Welle aufflammen.
 
 const FLOOR := preload("res://assets/floor.png")
+const DECOR := preload("res://assets/floor_decor.png")
 const WALL := preload("res://assets/wall.png")
 const PILLAR := preload("res://assets/pillar.png")
 
 const TILE := 32
-const FLOOR_VARIANTS := 8
+const FLOOR_VARIANTS := 3
+const DECOR_SIZE := 24
+const DECOR_VARIANTS := 6
+const DECOR_COUNT := 34
 const WALL_HEIGHT := 24
 ## So weit reicht das dunkle Mauerwerk, mehr als ein halber Bildschirm.
 const OUTSIDE := 420.0
@@ -91,14 +95,14 @@ func _draw() -> void:
 		draw_texture_rect_region(WALL, Rect2(x, -WALL_HEIGHT, TILE, WALL_HEIGHT),
 			Rect2(0, WALL_HEIGHT, TILE, WALL_HEIGHT))
 		for y in range(0, size.y, TILE):
-			# Schlichte Platten überwiegen, Risse und Moos bleiben Akzente.
 			var variant := rng.randi_range(0, FLOOR_VARIANTS - 1)
-			if variant >= 3 and rng.randf() < 0.55:
-				variant = rng.randi_range(0, 2)
-			# Verzierte Platten spiegeln, damit sich das Muster nicht wiederholt.
-			var flip := -1 if variant >= 3 and rng.randf() < 0.5 else 1
 			draw_texture_rect_region(FLOOR, Rect2(x, y, TILE, TILE),
-				Rect2(variant * TILE, 0, TILE * flip, TILE))
+				Rect2(variant * TILE, 0, TILE, TILE))
+	for i in DECOR_COUNT:
+		var at := Vector2(rng.randi_range(0, size.x - DECOR_SIZE), rng.randi_range(4, size.y - DECOR_SIZE))
+		var flip := -1 if rng.randf() < 0.5 else 1
+		draw_texture_rect_region(DECOR, Rect2(at, Vector2.ONE * DECOR_SIZE),
+			Rect2(rng.randi_range(0, DECOR_VARIANTS - 1) * DECOR_SIZE, 0, DECOR_SIZE * flip, DECOR_SIZE))
 	# Schlagschatten der Nordmauer
 	draw_rect(Rect2(0, 0, size.x, 5), Color(0, 0, 0.05, 0.35))
 

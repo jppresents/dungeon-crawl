@@ -1,5 +1,5 @@
 extends ActorView
-## Kleiner Golem, dessen glühender Kern den Raum beleuchtet.
+## Kleiner Golem mit großem Schwert, dessen glühender Kern den Raum beleuchtet.
 
 const HEAD_FRONT := preload("res://assets/golem_head_front.png")
 const HEAD_BACK := preload("res://assets/golem_head_back.png")
@@ -8,6 +8,19 @@ const BODY_BACK := preload("res://assets/golem_body_back.png")
 const FIST := preload("res://assets/golem_fist.png")
 const FOOT := preload("res://assets/golem_foot.png")
 
+const SWORD := preload("res://assets/sword.png")
+
+const SWORD_STEPS := 32
+const SWORD_CELL := 56
+## Abstand der Schwerthand vom Körper beim Schlag. Mit der Klinge endet er an
+## der Reichweite des Angriffs.
+const SWING_DISTANCE := 11.0
+## So weit holt das Schwert über den Trefferbogen hinaus aus.
+const SWING_BACK := 0.5
+## Neigung des geschulterten Schwerts nach hinten.
+const CARRY_LEAN := 0.75
+const CARRY_SPEED := 14.0
+
 const LAMP_ENERGY := 1.4
 const COLLAPSE_TIME := 0.5
 const BLINK_EVERY := 3.2
@@ -15,12 +28,22 @@ const BLINK_EVERY := 3.2
 var _time := 0.0
 var _head := Vector2.ZERO
 var _body := Vector2.ZERO
+var _sword_angle := -PI / 2.0
+## Jeder zweite Schlag kommt von der anderen Seite.
+var _swing := 1.0
+var _sword_frames: Array[AtlasTexture] = []
 var _lamp: PointLight2D
 var _lamp_on_objects: PointLight2D
 
 
 func _ready() -> void:
 	super()
+	for i in SWORD_STEPS:
+		var frame := AtlasTexture.new()
+		frame.atlas = SWORD
+		frame.region = Rect2(i * SWORD_CELL, 0, SWORD_CELL, SWORD_CELL)
+		_sword_frames.append(frame)
+	actor.attack_started.connect(func() -> void: _swing = -_swing)
 	_lamp = Glow.light(Glow.LARGE, Color("ffb765"), LAMP_ENERGY, Glow.GROUND_LAYER)
 	_lamp.shadow_enabled = true
 	_lamp.shadow_color = Color(0, 0, 0, 0.75)
@@ -43,6 +66,37 @@ func _animate(delta: float) -> void:
 		# Zusammengekugelt.
 		_body = Vector2(0, 0)
 		_head = Vector2(0, -3)
+	_aim_sword(delta)
+
+
+func _aim_sword(delta: float) -> void:
+	var attack := actor.attack
+	var middle := attack.direction.angle()
+	var half := _swing_half()
+	match attack.phase:
+		AttackRunner.Phase.WINDUP:
+			_sword_angle = middle - (half + SWING_BACK * attack.progress()) * _swing
+		AttackRunner.Phase.ACTIVE:
+			_sword_angle = middle + lerpf(-half, half, attack.progress()) * _swing
+		AttackRunner.Phase.RECOVERY when attack.progress() < 0.5:
+			_sword_angle = middle + (half + SWING_BACK * attack.progress()) * _swing
+		_:
+			_sword_angle = lerp_angle(_sword_angle, _carry_angle(), 1.0 - exp(-CARRY_SPEED * delta))
+
+
+func _swing_half() -> float:
+	return deg_to_rad(actor.attack_data.arc_degrees) / 2.0
+
+
+## Geschultert: Die Klinge zeigt nach oben und lehnt sich gegen die Laufrichtung.
+func _carry_angle() -> float:
+	if (actor as Player).is_dodging():
+		return (-actor.facing).angle()
+	var lean := -actor.facing.x
+	if absf(actor.facing.y) > 0.4:
+		# Zur Seite der Schwerthand, sonst verschwindet die Klinge hinter dem Kopf.
+		lean = 0.6 * signf(beside(1, 1).x)
+	return -PI / 2.0 + clampf(lean * 1.4, -1.0, 1.0) * CARRY_LEAN + sin(_walk) * 0.12
 
 
 func _draw_parts() -> void:
@@ -52,37 +106,41 @@ func _draw_parts() -> void:
 	if not player.is_dodging():
 		draw_part(FOOT, Vector2(-3, 4) + step(-1), tint)
 		draw_part(FOOT, Vector2(3, 4) + step(1), tint)
-	var left := _fist(-1)
-	var right := _fist(1)
-	for fist: Vector2 in [left, right]:
-		if fist.y < 0:
-			draw_part(FIST, fist, tint)
+	var left := _hand(-1)
+	var right := _hand(1)
+	var sword_in_front := sin(_sword_angle) > 0.0 if actor.attack.is_running() else not shows_face()
+	if not sword_in_front:
+		_draw_sword(right, tint)
+	for hand: Vector2 in [left, right]:
+		if hand.y < 0:
+			draw_part(FIST, hand, tint)
 	draw_part(BODY_FRONT if shows_face() else BODY_BACK, _body, tint)
 	draw_part(HEAD_FRONT if shows_face() else HEAD_BACK, _head, tint)
-	for fist: Vector2 in [left, right]:
-		if fist.y >= 0:
-			draw_part(FIST, fist, tint)
+	if sword_in_front:
+		_draw_sword(right, tint)
+	for hand: Vector2 in [left, right]:
+		if hand.y >= 0:
+			draw_part(FIST, hand, tint)
 
 
-## Die rechte Faust löst sich beim Angriff und schwingt durch den Trefferbogen.
-func _fist(side: float) -> Vector2:
+func _draw_sword(hand: Vector2, tint: Color) -> void:
+	var step_index := posmod(roundi(_sword_angle / TAU * SWORD_STEPS), SWORD_STEPS)
+	draw_part(_sword_frames[step_index], hand, tint)
+
+
+## Die rechte Hand (1) führt das Schwert.
+func _hand(side: float) -> Vector2:
 	var attack := actor.attack
 	var rest := beside(side, 8.0) + Vector2(0, bob() - step(side).y * 0.5)
 	if (actor as Player).is_dodging():
 		return rest * 0.5
 	if side < 0 or not attack.is_running():
 		return rest
-	var half := deg_to_rad(attack.data.arc_degrees) / 2.0
-	var middle := attack.direction.angle()
-	var from := Vector2.from_angle(middle + half)
-	var to := Vector2.from_angle(middle - half) * (attack.data.reach - 9.0)
+	var swinging := Vector2.from_angle(_sword_angle) * SWING_DISTANCE
 	match attack.phase:
-		AttackRunner.Phase.WINDUP:
-			return rest.lerp(from * 14.0, attack.progress())
-		AttackRunner.Phase.ACTIVE:
-			var angle := lerpf(middle + half, middle - half, attack.progress())
-			return Vector2.from_angle(angle) * (attack.data.reach - 9.0)
-	return to.lerp(rest, ease(attack.progress(), 0.4))
+		AttackRunner.Phase.WINDUP: return rest.lerp(swinging, attack.progress())
+		AttackRunner.Phase.ACTIVE: return swinging
+	return swinging.lerp(rest, smoothstep(0.4, 1.0, attack.progress()))
 
 
 func _draw_under(canvas: Node2D) -> void:
@@ -120,10 +178,23 @@ func _draw_slash(canvas: Node2D) -> void:
 		swept = 1.0
 	if fade <= 0.0:
 		return
-	var half := deg_to_rad(attack.data.arc_degrees) / 2.0
-	var start := attack.direction.angle() + half
-	var end := start - 2.0 * half * maxf(swept, 0.35)
-	canvas.draw_arc(Vector2.ZERO, attack.data.reach - 5, end, start, 20,
-		Color(Glow.GOLD, fade * 0.7), 8.0 * fade + 1.0)
-	canvas.draw_arc(Vector2.ZERO, attack.data.reach - 3, end, start, 20,
-		Color(Glow.GOLD_BRIGHT, fade), 3.0 * fade + 1.0)
+	var start := attack.direction.angle() - _swing_half() * _swing
+	var turn := 2.0 * _swing_half() * _swing * maxf(swept, 0.2)
+	_draw_crescent(canvas, start, turn, attack.data.reach, 13.0 * fade, Color(Glow.GOLD, 0.6 * fade))
+	_draw_crescent(canvas, start, turn, attack.data.reach, 5.0 * fade, Color(Glow.GOLD_BRIGHT, fade))
+
+
+## Sichel, die zur Klinge hin breiter und kräftiger wird.
+func _draw_crescent(canvas: Node2D, start: float, turn: float, radius: float,
+		width: float, tint: Color) -> void:
+	const PARTS := 14
+	for i in PARTS:
+		var from := float(i) / PARTS
+		var to := float(i + 1) / PARTS
+		var a := Vector2.from_angle(start + turn * from)
+		var b := Vector2.from_angle(start + turn * to)
+		canvas.draw_primitive(
+			PackedVector2Array([a * radius, b * radius, b * (radius - width * to), a * (radius - width * from)]),
+			PackedColorArray([Color(tint, tint.a * from), Color(tint, tint.a * to),
+				Color(tint, tint.a * to), Color(tint, tint.a * from)]),
+			PackedVector2Array())

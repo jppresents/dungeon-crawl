@@ -5,6 +5,7 @@ Aufruf im Repo: python3 tools/make_sprites.py
 Figuren bestehen aus starren Teilen, die das Spiel nur verschiebt. Was leuchtet
 (Augen, Kerne, Runen), zeichnet das Spiel selbst, damit es Zustände zeigen kann.
 """
+import math
 import random
 from pathlib import Path
 
@@ -18,6 +19,9 @@ CLAY = ("#7d6a62", "#b39a82", "#d9c3a0", "#f3e4c0")  # Spieler: warmer Stein
 RUIN = ("#343a55", "#4d5674", "#6b7794", "#93a2b8")  # Wächter: kalter Stein
 IRON = ("#3a3350", "#574c72", "#7a6b94", "#a596b8")  # Geschütz: dunkles Metall
 FLOOR = ("#4a4750", "#5a5660", "#66626b", "#75707a")
+GAP = "#38353f"
+STEEL = ("#8c9db3", "#eaf2f5")
+BRASS = ("#a8702f", "#ffcf6b")
 MOSS = ("#33543f", "#4d7a4c", "#7ba35a")
 
 
@@ -119,41 +123,84 @@ def turret():
 
 
 def floor():
-    """Acht Bodenplatten 32x32 nebeneinander, die hinteren mit Rissen und Moos."""
+    """Drei Bodenplatten 32x32. Die Fuge liegt immer rechts und unten, deshalb
+    passt jede an jede. Nie spiegeln, sonst fehlt sie auf einer Seite."""
     rng = random.Random(7)
-    sheet, _ = canvas(32 * 8, 32)
-    shadow, base, light, edge = FLOOR
-    for index in range(8):
-        tile, draw = canvas(32, 32)
-        draw.rectangle((0, 0, 31, 31), fill="#38353f")
-        slabs = [(0, 0, 30, 30)] if index % 3 == 0 else (
-            [(0, 0, 14, 30), (16, 0, 30, 14), (16, 16, 30, 30)] if index % 3 == 1 else
-            [(0, 0, 30, 14), (0, 16, 14, 30), (16, 16, 30, 30)])
+    layouts = (
+        [(0, 0, 30, 30)],
+        [(0, 0, 14, 30), (16, 0, 30, 14), (16, 16, 30, 30)],
+        [(0, 0, 30, 14), (0, 16, 14, 30), (16, 16, 30, 30)])
+    sheet, draw = canvas(32 * len(layouts), 32)
+    shadow, base, light, _ = FLOOR
+    draw.rectangle((0, 0, sheet.width, 31), fill=GAP)
+    for index, slabs in enumerate(layouts):
         for x0, y0, x1, y1 in slabs:
-            draw.rectangle((x0, y0, x1, y1), fill=rng.choice([base, base, "#56525c"]))
-            draw.line((x0, y0, x1, y0), fill=light)
-            draw.line((x0, y0, x0, y1), fill=light)
+            x0, x1 = x0 + 32 * index, x1 + 32 * index
+            draw.rectangle((x0, y0, x1, y1), fill=base)
             draw.line((x0, y1, x1, y1), fill=shadow)
             draw.line((x1, y0, x1, y1), fill=shadow)
-            for corner in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
-                draw.point(corner, "#38353f")
+            draw.line((x0, y0, x1, y0), fill=light)
+            draw.line((x0, y0, x0, y1), fill=light)
             for _ in range(3):
                 draw.point((rng.randint(x0 + 2, x1 - 2), rng.randint(y0 + 2, y1 - 2)), shadow)
-        if index in (3, 5):
-            x, y = 10, 4
-            while y < 26:
-                draw.point((x, y), "#38353f")
-                draw.point((x + 1, y), edge)
-                x, y = x + rng.choice((-1, 0, 1, 1)), y + 1
-        if index >= 6:
-            for _ in range(4):
-                x, y = rng.randint(4, 22), rng.randint(5, 24)
+    save("floor", sheet)
+
+
+def floor_decor():
+    """Verzierungen 24x24 mit Transparenz, frei auf dem Boden verteilbar:
+    zwei Risse, vier Moosflecken."""
+    rng = random.Random(4)
+    sheet, _ = canvas(24 * 6, 24)
+    for index in range(6):
+        cell, draw = canvas(24, 24)
+        if index < 2:
+            x = 8 + index * 6
+            for y in range(3, 20):
+                draw.point((x, y), GAP)
+                draw.point((x + 1, y), FLOOR[3])
+                x = min(20, max(2, x + rng.choice((-1, 0, 1, 1) if index == 0 else (-1, -1, 0, 1))))
+        else:
+            for _ in range(index):
+                x, y = round(rng.gauss(9, 4)), round(rng.gauss(10, 4))
                 w, h = rng.randint(4, 8), rng.randint(3, 5)
+                x, y = min(23 - w, max(0, x)), min(23 - h, max(0, y))
                 draw.ellipse((x, y, x + w, y + h), fill=MOSS[0])
                 draw.ellipse((x + 1, y, x + w - 1, y + h - 2), fill=MOSS[1])
                 draw.point((x + w // 2, y), MOSS[2])
-        sheet.paste(tile, (32 * index, 0))
-    save("floor", sheet)
+        sheet.paste(cell, (24 * index, 0))
+    save("floor_decor", sheet)
+
+
+def sword():
+    """Schwert in 32 Richtungen, beginnend rechts, im Uhrzeigersinn. Vorgezeichnet
+    statt im Spiel gedreht, damit das Pixelraster sauber bleibt. Der Griff liegt
+    in der Mitte jeder Zelle."""
+    size, steps, tip = 56, 32, 24
+    sheet, _ = canvas(size * steps, size)
+    for step in range(steps):
+        angle = math.tau * step / steps
+        cos, sin = math.cos(angle), math.sin(angle)
+        filled = {}
+        for y in range(size):
+            for x in range(size):
+                dx, dy = x - size / 2 + 0.5, y - size / 2 + 0.5
+                along, across = dx * cos + dy * sin, dy * cos - dx * sin
+                # Licht kommt von oben: die obere Kante der Klinge ist hell.
+                lit = across * cos < 0 or (abs(cos) < 0.1 and across * sin > 0)
+                if 4.5 <= along <= tip and abs(across) <= min(2.1, (tip - along) * 0.7 + 0.4):
+                    filled[x, y] = STEEL[1] if lit else STEEL[0]
+                elif 2.5 <= along < 4.5 and abs(across) <= 4.2:
+                    filled[x, y] = BRASS[1] if lit else BRASS[0]
+                elif -4 <= along < 2.5 and abs(across) <= 1.1:
+                    filled[x, y] = "#6b4636"
+        cell, draw = canvas(size, size)
+        for x, y in filled:
+            for neighbor in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                draw.point(neighbor, INK)
+        for point, color in filled.items():
+            draw.point(point, color)
+        sheet.paste(cell, (size * step, 0))
+    save("sword", sheet)
 
 
 def wall():
@@ -206,20 +253,16 @@ def pillar():
     save("pillar", image)
 
 
-def light(name, size, steps):
-    """Lichtkegel in Stufen mit gerasterten Übergängen, passend zur Pixel-Art."""
-    bayer = (0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
+def light(name, size):
+    """Weicher Lichtkegel, der ohne sichtbare Kante ausläuft."""
     image = Image.new("RGB", (size, size))
     pixels = image.load()
     middle = (size - 1) / 2
     for y in range(size):
         for x in range(size):
-            distance = ((x - middle) ** 2 + (y - middle) ** 2) ** 0.5 / (size / 2)
-            strength = max(0.0, 1.0 - distance) ** 1.3 * steps
-            threshold = (bayer[y % 4 * 4 + x % 4] + 0.5) / 16
-            # Nur nahe der Stufe rastern, dazwischen bleibt die Fläche ruhig.
-            value = int(strength + 0.5 + (threshold - 0.5) * 0.45) / steps
-            pixels[x, y] = (round(min(1.0, value) * 255),) * 3
+            distance = min(1.0, math.hypot(x - middle, y - middle) / (size / 2))
+            strength = (1 - distance ** 2) ** 2 * (1 - 0.45 * distance)
+            pixels[x, y] = (round(strength * 255),) * 3
     save(name, image)
 
 
@@ -228,8 +271,10 @@ if __name__ == "__main__":
     player()
     guardian()
     turret()
+    sword()
     floor()
+    floor_decor()
     wall()
     pillar()
-    light("light_large", 320, 9)
-    light("light_small", 112, 5)
+    light("light_large", 340)
+    light("light_small", 112)
