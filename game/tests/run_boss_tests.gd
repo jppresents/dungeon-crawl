@@ -112,6 +112,41 @@ func _check_finals(body: StringName) -> void:
 		check(boss.arena.has_point(boss.global_position), "%s bleibt im Raum" % name)
 
 
+## Kein Kopf schwebt, egal auf welchem Körper, in welche Richtung und bei welchem Angriff.
+func test_boss_type_heads_touch_bodies() -> void:
+	for name: StringName in BossRoster.bodies().map(BossRoster.mini) + finals():
+		var boss := put(name, Vector2(100, 0)) as Boss
+		boss.set_physics_process(false)
+		var view := boss.get_node("View") as BossView
+		view.set_process(false)
+		var smallest := INF
+		for skill: BossSkill in [null] + boss.skills.filter(func(one: BossSkill) -> bool: return one.data != null):
+			boss.current = skill
+			boss.attack.cancel()
+			if skill:
+				boss.attack.start(skill.data, Vector2.RIGHT)
+			for phase: AttackRunner.Phase in [Phase.WINDUP, Phase.ACTIVE, Phase.RECOVERY] if skill else [Phase.NONE]:
+				boss.attack.phase = phase
+				for i in 8:
+					boss.facing = Vector2.from_angle(TAU * i / 8.0)
+					view._age = i * 0.4
+					boss.attack._elapsed = i / 8.0 * boss.attack._duration() if skill else 0.0
+					smallest = minf(smallest, _overlap(view))
+		check(smallest >= 2.0, "%s: Kopf sitzt auf, Überlappung %.1f" % [name, smallest])
+		boss.free()
+
+
+## So weit ragt der Kopf in den Rumpf, in Maßen einer normalen Figur. Unter der Kuppel
+## zählt, ob sich die Federn berühren.
+func _overlap(view: BossView) -> float:
+	var head_bottom := view._head().y + view._head_texture(true).get_height() / 2.0
+	if view._has_springs():
+		var gap := (view._neck().y - head_bottom) / BossView.COILS
+		return 2.0 + (view._part_texture("leaper_coil").get_height() - gap) / view.size
+	var body := view._part_texture(view.boss.body.id + "_body")
+	return (head_bottom - view._torso().y + body.get_height() / 2.0) / view.size
+
+
 func test_boss_type_shield() -> void:
 	var boss := put_with(&"boss/leaper", &"shield", Vector2(80, 0))
 	check(await until(func() -> bool: return boss.facing.x < -0.95, 200), "dreht sich um")

@@ -157,10 +157,11 @@ def drill(size):
     claw, _ = s.carve(9, 9, IRON, (0, 2), (3, 0), (8, 3), (8, 6), (5, 8), (3, 5), (0, 6))
     s.save("claw_right", claw)
     s.save("claw_left", mirror(claw))
-    image, draw = s.carve(24, 10, EARTH, (0, 9), (4, 4), (9, 1), (14, 0), (19, 3), (23, 9))
-    crack(draw, EARTH, *s.spots((10, 3), (12, 5), (9, 7)))
-    crack(draw, EARTH, *s.spots((15, 3), (14, 6)))
-    s.save("mound", image)
+    # Unter der Erde verraten ihn mehrere kleine Hügel.
+    image, draw = s.carve(11, 6, EARTH, (0, 5), (2, 2), (5, 0), (7, 0), (9, 3), (10, 5))
+    crack(draw, EARTH, *s.spots((5, 2), (6, 4)))
+    s.save("hill_large", image)
+    s.save("hill_small", s.carve(7, 4, EARTH, (0, 3), (2, 0), (4, 0), (6, 3))[0])
 
     def cone():
         image, draw = s.carve(15, 17, EARTH, (7, 0), (9, 4), (14, 11), (13, 16), (1, 16), (0, 11), (5, 4))

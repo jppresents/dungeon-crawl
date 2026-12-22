@@ -11,6 +11,11 @@ const FINAL := "final"
 const SCALES: Dictionary[String, float] = {MINI: 1.5, FINAL: 2.0}
 const JUMP_HEIGHT := 34.0
 const COILS := 2
+## Erdhügel über dem grabenden Boss: Ort und wie schnell sie ihm folgen. Von hinten
+## nach vorn, die vorderen verdecken die hinteren.
+const HILLS: Array[Vector3] = [
+	Vector3(-4, -6, 7), Vector3(7, -4, 11), Vector3(-11, -1, 9), Vector3(1, 0, 22),
+	Vector3(12, 2, 8), Vector3(-6, 5, 14), Vector3(5, 6, 10)]
 const BLADE_ORBIT := Vector2(14, 5)
 
 ## Mitte des Rumpfs und Höhe, auf der der Kopf sitzt.
@@ -18,6 +23,12 @@ const TORSO: Dictionary[StringName, float] = {
 	&"colossus": -4.0, &"thunder": -9.0, &"leaper": -4.0, &"priest": -3.0, &"bombard": -6.0, &"drill": -6.0}
 const NECK: Dictionary[StringName, float] = {
 	&"colossus": -8.0, &"thunder": -12.0, &"leaper": -8.0, &"priest": -10.0, &"bombard": -13.0, &"drill": -12.0}
+## So tief steckt ein Kopf im Rumpf. Was unten schmal zuläuft, muss tiefer sitzen,
+## sonst scheint es zu schweben.
+const SINK: Dictionary[StringName, float] = {
+	&"colossus": 1.0, &"thunder": 4.0, &"leaper": 0.0, &"priest": 6.0, &"bombard": 2.5, &"drill": 1.0, &"geode": 2.0}
+## Tiefer würde der Kopf den Kern des Bohrkerns verdecken.
+const MAX_SINK_ON_DRILL := 3.0
 const FEET: Dictionary[StringName, Array] = {
 	&"colossus": [Vector2(-5, 4), Vector2(5, 4)],
 	&"thunder": [Vector2(-9, 0), Vector2(9, 0)],
@@ -39,12 +50,15 @@ const HEADS_ALONE: Array[StringName] = [&"geode"]
 const EXTRAS: Array[String] = [
 	"colossus_foot", "colossus_fist", "thunder_foot", "leaper_foot", "leaper_coil", "leaper_shield_front",
 	"leaper_shield_back", "leaper_shield_side", "priest_stone", "priest_blade", "bombard_foot",
-	"bombard_lens", "drill_foot", "drill_claw_left", "drill_claw_right", "drill_mound"]
+	"bombard_lens", "drill_foot", "drill_claw_left", "drill_claw_right", "drill_hill_large",
+	"drill_hill_small"]
 
 ## Bleiben geladen. Beim Zeichnen darf keine Textur freigegeben werden.
 static var _textures: Dictionary[String, Texture2D] = {}
 
 var _set := MINI
+## Wo die Erdhügel gerade sind, in Weltkoordinaten.
+var _hills: Array[Vector2] = []
 
 @onready var boss: Boss = get_parent()
 
@@ -74,7 +88,29 @@ func _ready() -> void:
 	super()
 	# Der Balken steht über dem Kopf, egal wie hoch Körper und Kopf zusammen sind.
 	var head_height := _head_texture(true).get_height() / size
-	pips_height = GROUND - NECK[boss.body.id] + head_height + (7.0 if _has_springs() else 3.0)
+	pips_height = GROUND - NECK[boss.body.id] - _sink() + head_height + (7.0 if _has_springs() else 3.0)
+
+
+func _animate(delta: float) -> void:
+	super(delta)
+	if not boss.is_using(&"burrow"):
+		_hills.clear()
+		return
+	for i in HILLS.size():
+		var goal := actor.global_position + Vector2(HILLS[i].x, HILLS[i].y + 2.0) * size
+		if i >= _hills.size():
+			_hills.append(goal)
+		_hills[i] = _hills[i].lerp(goal, 1.0 - exp(-HILLS[i].z * delta))
+
+
+## Jeder Hügel hebt und senkt sich für sich. Kurz vor dem Ausbruch beben alle.
+func _draw_hills() -> void:
+	var is_shaking := _burrow().is_settled(boss)
+	for i in _hills.size():
+		var heave := sin(_age * (30.0 if is_shaking else 9.0) + i * 2.1)
+		var shake := roundf(sin(_age * 55.0 + i) * size) if is_shaking else 0.0
+		draw_part(_part_texture("drill_hill_large" if heave > -0.2 else "drill_hill_small"),
+			_hills[i] - actor.global_position + Vector2(shake, -maxf(heave, 0.0) * size))
 
 
 func _part_texture(part: String) -> Texture2D:
@@ -105,8 +141,7 @@ func _is_striking(id: StringName) -> bool:
 
 func _draw_parts() -> void:
 	if boss.is_using(&"burrow") and boss.is_hidden():
-		var shake := roundf(sin(_age * (55.0 if _burrow().is_settled(boss) else 20.0)) * size)
-		draw_part(_part_texture("drill_mound"), Vector2(shake, 2 * size))
+		_draw_hills()
 		return
 	var id := boss.body.id
 	var feet := FEET[id]
@@ -118,16 +153,18 @@ func _draw_parts() -> void:
 	for part: Array in loose:
 		if part[2]:
 			draw_part(_part_texture(part[0]), part[1])
-	if not shows_face():
+	# In der Mündung der Bombarde sitzt der Kopf auch von hinten gesehen vorn.
+	var is_head_behind := not shows_face() and id != &"bombard"
+	if is_head_behind:
 		_draw_head()
 	draw_part(_part_texture(id + "_body"), _torso())
-	if shows_face():
+	if not is_head_behind:
 		_draw_head()
 	for part: Array in loose:
 		if not part[2]:
 			draw_part(_part_texture(part[0]), part[1])
 	if boss.is_using(&"burrow"):
-		draw_part(_part_texture("drill_mound"), Vector2(0, 6 * size))
+		_draw_hills()
 
 
 func _torso() -> Vector2:
@@ -152,25 +189,29 @@ func _draw_head() -> void:
 		draw_part(_part_texture("bombard_lens"), _lens(_head()))
 
 
+func _sink() -> float:
+	var sink := SINK[boss.head.id]
+	return minf(sink, MAX_SINK_ON_DRILL) if boss.body.id == &"drill" else sink
+
+
 func _neck() -> Vector2:
 	return _torso() + Vector2(0, NECK[boss.body.id] - TORSO[boss.body.id]) * size
 
 
 func _head() -> Vector2:
 	var at := _neck() + Vector2(actor.facing.x * 2.0 * size, 0)
-	at.y -= _head_texture(true).get_height() / 2.0
+	at.y += _sink() * size - _head_texture(true).get_height() / 2.0
 	match boss.head.id:
 		&"thunder":
 			# Der Widder trägt den Kopf vorn und senkt vor dem Ansturm die Hörner.
 			var low := 3.0 if _is_striking(&"charge") else 3.0 * _winding(&"charge")
-			var hang := 4.0 if boss.body.id == &"thunder" else 0.0
-			at += Vector2(actor.facing.x * 3.0, hang + actor.facing.y * 2.0 + low) * size
+			at += Vector2(actor.facing.x * 3.0, maxf(0.0, actor.facing.y * 2.0) + low) * size
 		&"leaper":
 			at.y -= _spring() * size
 		&"priest":
-			at.y -= (3.0 + sin(_age * 4.0)) * size
-	# Der Kopf macht der Kugel Platz, die unter ihm herausfliegt.
-	at.y -= 4.0 * size * _winding(&"mortar")
+			at.y -= sin(_age * 4.0) * 0.7 * size
+	# Der Kopf ruckt hoch, wenn die Kugel unter ihm herausfliegt.
+	at.y -= 1.5 * size * _winding(&"mortar")
 	return at.round()
 
 
@@ -279,9 +320,9 @@ func _shield() -> Vector2:
 	return (at + beside(-1, 13.0 * drop * size) + Vector2(0, 4.0 * drop * size + bob() + _lift())).round()
 
 
-## Der Schild liegt auch im Leuchten vor der Brust.
+## Verdecken Kopf oder Schild den Kern in der Brust?
 func _is_core_covered() -> bool:
-	return boss.skill(&"shield") != null and _shield().y >= _lift()
+	return boss.head.id in [&"thunder", &"priest"] or boss.skill(&"shield") != null and _shield().y >= _lift()
 
 
 func _lens(head: Vector2) -> Vector2:
@@ -289,7 +330,8 @@ func _lens(head: Vector2) -> Vector2:
 
 
 func _draw_under(canvas: Node2D) -> void:
-	draw_shadow(canvas, shadow_width)
+	if not (boss.is_using(&"burrow") and boss.is_hidden()):
+		draw_shadow(canvas, shadow_width)
 	if not _shows_beam_on_top():
 		_draw_attack(canvas)
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dv27lrpc5lo4b"
-path="res://.godot/imported/final_drill_mound.png-5ba3dcee96286c7640f1f0a17f11f974.ctex"
+uid="uid://xy543veahiln"
+path="res://.godot/imported/final_drill_hill_small.png-a2b7cd07ffcb5af58969c0841d574d68.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/final_drill_mound.png"
-dest_files=["res://.godot/imported/final_drill_mound.png-5ba3dcee96286c7640f1f0a17f11f974.ctex"]
+source_file="res://assets/final_drill_hill_small.png"
+dest_files=["res://.godot/imported/final_drill_hill_small.png-a2b7cd07ffcb5af58969c0841d574d68.ctex"]
 
 [params]
 
