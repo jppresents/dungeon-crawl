@@ -123,6 +123,73 @@ func draw_lane(canvas: Node2D, length: float, half_width: float) -> void:
 		canvas.draw_line(edge, along * length + edge, Color(Glow.DANGER, 0.7), 1.0)
 
 
+## Staub hinter einem Ansturm.
+func draw_dust(canvas: Node2D, thickness: float) -> void:
+	for i in 5:
+		var back := -actor.attack.direction * (actor.radius + i * 7.0) \
+			+ actor.attack.direction.orthogonal() * sin(_age * 40.0 + i * 2.0) * thickness
+		PixelArt.draw_disc(canvas, back + Vector2(0, 4), thickness - i, Color(Glow.DANGER_BRIGHT, 0.5 - i * 0.09))
+
+
+## Dünne Linie: zielt noch mit. Breite Linie: Richtung steht fest, jetzt ausweichen.
+func draw_aim(canvas: Node2D, direction: Vector2, length: float, is_locked: bool) -> void:
+	if is_locked:
+		canvas.draw_line(Vector2.ZERO, direction * length, Color(Glow.DANGER, 0.6), 5.0)
+		canvas.draw_line(Vector2.ZERO, direction * length, Color(Glow.DANGER_BRIGHT, 0.7), 1.0)
+	else:
+		canvas.draw_line(Vector2.ZERO, direction * length, Color(Glow.DANGER, 0.5), 1.0)
+
+
+## Landepunkt eines Sprungs. Er steht erst beim Absprung fest.
+func draw_landing(canvas: Node2D, center: Vector2, flight: float, is_airborne: bool) -> void:
+	var alpha := 1.0 if is_airborne else 0.35
+	var area := circle(actor.attack.data.reach, center)
+	canvas.draw_colored_polygon(area, Color(Glow.DANGER, 0.22 * alpha))
+	if is_airborne:
+		canvas.draw_colored_polygon(
+			circle(actor.attack.data.reach * maxf(flight, 0.05), center), Color(Glow.DANGER, 0.45))
+	area.append(area[0])
+	canvas.draw_polyline(area, Color(Glow.DANGER, 0.8 * alpha), 1.0)
+
+
+func draw_beam_warning(canvas: Node2D, length: float, half_width: float) -> void:
+	var tip := actor.attack.direction * length
+	canvas.draw_line(Vector2.ZERO, tip, Color(Glow.DANGER, 0.15 + 0.35 * actor.attack.progress()),
+		half_width * 2.0)
+	canvas.draw_line(Vector2.ZERO, tip, Color(Glow.DANGER, 0.8), 1.0)
+
+
+func draw_beam(canvas: Node2D, length: float, half_width: float) -> void:
+	var tip := actor.attack.direction * length
+	var width := half_width * 2.0 + sin(_age * 40.0)
+	canvas.draw_line(Vector2.ZERO, tip, Color(Glow.DANGER, 0.4), width + 4.0)
+	canvas.draw_line(Vector2.ZERO, tip, Glow.DANGER, width)
+	canvas.draw_line(Vector2.ZERO, tip, Glow.DANGER_BRIGHT, width * 0.4)
+	PixelArt.draw_disc(canvas, tip, half_width + 2.0 + sin(_age * 30.0) * 2.0, Color(Glow.DANGER_BRIGHT, 0.8))
+
+
+## So weit läuft eine Ringwelle.
+func draw_wave_warning(canvas: Node2D) -> void:
+	var progress := actor.attack.progress()
+	var area := circle(actor.attack.data.reach)
+	canvas.draw_colored_polygon(area, Color(Glow.DANGER, 0.05 + 0.07 * progress))
+	area.append(area[0])
+	canvas.draw_polyline(area, Color(Glow.DANGER, 0.5), 1.0)
+	canvas.draw_colored_polygon(circle(4.0 + 14.0 * progress), Color(Glow.DANGER, 0.5))
+
+
+## Hier erscheint gleich ein Splitterling. [param progress] läuft von 0 bis 1.
+func draw_summoning(canvas: Node2D, center: Vector2, progress: float) -> void:
+	var ring := circle(11.0 - 3.0 * progress, center)
+	canvas.draw_colored_polygon(ring, Color(Glow.DANGER, 0.1 + 0.35 * progress))
+	ring.append(ring[0])
+	canvas.draw_polyline(ring, Color(Glow.DANGER, 0.9), 1.0)
+	for i in 3:
+		var from := center + Vector2.from_angle(_age * 4.0 + i * TAU / 3.0) * 11.0
+		var to := center + Vector2.from_angle(_age * 4.0 + (i + 1) * TAU / 3.0) * 11.0
+		canvas.draw_line(from, to, Color(Glow.DANGER, 0.7), 1.0)
+
+
 ## Die volle Fläche zeigt wo, die wachsende Füllung zeigt wann.
 func draw_warning(canvas: Node2D) -> void:
 	var attack := actor.attack

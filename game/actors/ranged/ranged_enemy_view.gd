@@ -31,14 +31,8 @@ func _lens() -> Vector2:
 	return (_body() + actor.facing * Vector2(6, 5)).round()
 
 
-## Dünne Linie: zielt noch mit. Breite Linie: Richtung steht fest, jetzt ausweichen.
 func draw_warning(canvas: Node2D) -> void:
-	var end := actor.attack.direction * LINE_LENGTH
-	if (actor as RangedEnemy).has_locked_aim():
-		canvas.draw_line(Vector2.ZERO, end, Color(Glow.DANGER, 0.6), 5.0)
-		canvas.draw_line(Vector2.ZERO, end, Color(Glow.DANGER_BRIGHT, 0.7), 1.0)
-	else:
-		canvas.draw_line(Vector2.ZERO, end, Color(Glow.DANGER, 0.5), 1.0)
+	draw_aim(canvas, actor.attack.direction, LINE_LENGTH, (actor as RangedEnemy).has_locked_aim())
 
 
 func draw_strike(_canvas: Node2D) -> void:

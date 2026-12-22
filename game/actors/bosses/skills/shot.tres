@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://actors/bosses/skills/shot_skill.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2")
+windup = 0.75
+active = 0.05
+recovery = 0.5
+knockback = 160.0
+projectile_speed = 180.0
+
+[resource]
+script = ExtResource("1")
+id = &"shot"
+title = "Schuss"
+data = SubResource("attack")
+cooldown = 1.6
+distance = 190.0
+needs_aim = true
+needs_sight = true

@@ -74,7 +74,7 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
 |---|---|
 | Raumzahl, Abzweigungen, Schlösser, Wellen | `dungeon_config.tres` |
 | Räume | `templates/*.tres`, eintragen in `dungeon_config.tres` |
-| Miniboss und Boss (Platzhalter) | `game/actors/bosses/` |
+| Miniboss und Boss, siehe [combat.md](combat.md) | `game/actors/bosses/` |
 
 - Räume sind handgebaute Vorlagen: Größe, Säulen, Gegnerpunkte. Türen sitzen
   mittig in den Wänden, die Wege dorthin bleiben frei.
@@ -99,7 +99,6 @@ Dazu läuft ein Testspieler zehn Level mit echter Kollision vom Start bis zum Bo
 
 ## Bekannte Lücken
 
-- Miniboss und Boss sind nur größere Nahkämpfer.
 - Ein Neuladen der Seite verliert den Fortschritt.
 - Schwierigkeit, Wellen und Kerne sind erste Werte, noch nicht abgestimmt.
 
@@ -114,4 +113,3 @@ Dazu läuft ein Testspieler zehn Level mit echter Kollision vom Start bis zum Bo
 
 - Welche Rätsel, und wie wichtig sind sie gegenüber Kämpfen?
 - Welche Items findet man im Dungeon?
-- Wie laufen Miniboss und Boss ab?

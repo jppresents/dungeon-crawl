@@ -41,7 +41,8 @@ Umgesetzt in Testraum und Dungeon.
   (`pixel_screen.gd`), die Bedienelemente liegen scharf darüber.
 
 `python3 tools/make_sprites.py` erzeugt die Sprites in `game/assets/`, die Teile der
-meisten Gegner kommen aus `tools/make_enemy_sprites.py`. Farben und
+meisten Gegner kommen aus `tools/make_enemy_sprites.py`, die der Bosse in beiden Größen aus
+`tools/make_boss_sprites.py`. Farben und
 Lichter stehen in `game/core/glow.gd`.
 
 ### Sprites statt Formen

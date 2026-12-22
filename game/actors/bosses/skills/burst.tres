@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://actors/bosses/boss_skill.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2")
+windup = 0.95
+active = 0.12
+recovery = 0.9
+knockback = 320.0
+reach = 54.0
+arc_degrees = 360.0
+
+[resource]
+script = ExtResource("1")
+id = &"burst"
+title = "Explosion"
+data = SubResource("attack")
+cooldown = 2.0
+distance = 42.0

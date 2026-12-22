@@ -44,17 +44,9 @@ func _gap() -> float:
 	return 4.0
 
 
-## Der Landepunkt steht erst beim Absprung fest.
 func draw_warning(canvas: Node2D) -> void:
-	var center := _jumper().landing - actor.global_position
-	var alpha := 1.0 if _jumper().is_airborne() else 0.35
-	var area := circle(actor.attack.data.reach, center)
-	canvas.draw_colored_polygon(area, Color(Glow.DANGER, 0.22 * alpha))
-	if _jumper().is_airborne():
-		canvas.draw_colored_polygon(
-			circle(actor.attack.data.reach * maxf(_jumper().flight(), 0.05), center), Color(Glow.DANGER, 0.45))
-	area.append(area[0])
-	canvas.draw_polyline(area, Color(Glow.DANGER, 0.8 * alpha), 1.0)
+	draw_landing(canvas, _jumper().landing - actor.global_position, _jumper().flight(),
+		_jumper().is_airborne())
 
 
 func draw_eyes(canvas: Node2D) -> void:
