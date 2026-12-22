@@ -4,6 +4,24 @@
 
 - Pixel-Art zum Start, späterer Wechsel möglich
 
+## Vorschlag: Lebendige Ruine
+
+Als Versuch im Testraum umgesetzt, noch nicht entschieden.
+
+- **Thema**: Ein kleiner Golem mit glühendem Kern erkundet eine uralte
+  Maschinenfestung, die sich selbst umbaut. Nach dem Tod wird er neu zusammengesetzt.
+- **Stil**: einfache, klare Formen in dunkler Umgebung. Kräftige Farben leuchten
+  und haben feste Bedeutung: Gold ist der Spieler, Rot ist Gefahr, Türkis die Ruine.
+- **Figuren aus starren Teilen**: Das Spiel verschiebt Kopf, Rumpf, Fäuste und Füße
+  selbst. Das erspart Einzelbild-Animationen, und Figuren können zerfallen.
+- **Licht**: Der Kern des Golems beleuchtet den Raum, Säulen werfen Schatten.
+  Gegner glühen vor dem Angriff auf und bleiben auch im Schatten sichtbar.
+- **Echte Pixel**: Die Welt wird in 480x270 gezeichnet und dann vergrößert
+  (`pixel_screen.gd`), die Bedienelemente liegen scharf darüber.
+
+`python3 tools/make_sprites.py` erzeugt alle Sprites in `game/assets/`. Farben und
+Lichter stehen in `game/core/glow.gd`.
+
 ## Vorschlag: Vorgaben
 
 - Kacheln 16x16, Spieler und normale Gegner etwa 16x24, Bosse größer
@@ -34,7 +52,8 @@ Jedes fremde oder KI-erzeugte Asset kommt mit Quelle und Lizenz in
 
 ## Offen
 
-- Referenz: eher Game Boy (wenige Farben) oder SNES (farbig, detailliert)?
+- Bleiben Thema und Stil der lebendigen Ruine?
+- Läuft das Licht auf dem Handy flüssig?
 - Eigene Grafik oder fertiges Paket als Ziel?
 - Ist KI-erzeugte Grafik in Ordnung?
 - Musik und Soundeffekte: Quelle und Stil?

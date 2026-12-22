@@ -103,7 +103,7 @@ func _drag_stick(at: Vector2) -> void:
 
 func _draw() -> void:
 	var held := _attack_finger != NO_FINGER
-	draw_circle(attack_center(), ATTACK_RADIUS, Color(1, 0.4, 0.4, 0.65 if held else 0.4))
+	draw_circle(attack_center(), ATTACK_RADIUS, Color(1, 0.72, 0.3, 0.6 if held else 0.35))
 	_draw_dodge_button()
 	_draw_label(attack_center(), "Angriff")
 	_draw_label(dodge_center(), "Rolle")

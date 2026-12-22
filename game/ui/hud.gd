@@ -22,7 +22,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	for i in player.max_health:
-		var tint := Color("ff6b6b") if i < player.health else Color(1, 1, 1, 0.2)
+		var tint := Color("ffc24d") if i < player.health else Color(1, 1, 1, 0.2)
 		draw_rect(Rect2(12 + i * 14, 12, 11, 9), tint)
 	draw_string(font, Vector2(12, 36), "Welle %d   %d FPS   v%s" % [
 			wave, Engine.get_frames_per_second(), _version],

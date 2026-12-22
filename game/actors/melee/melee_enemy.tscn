@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://actors/melee/melee_enemy.gd" id="1"]
-[ext_resource type="Script" path="res://actors/enemy_view.gd" id="2"]
+[ext_resource type="Script" path="res://actors/melee/melee_enemy_view.gd" id="2"]
 [ext_resource type="Resource" path="res://actors/melee/swing.tres" id="3"]
 
 [sub_resource type="CircleShape2D" id="shape"]
@@ -21,4 +21,3 @@ shape = SubResource("shape")
 
 [node name="View" type="Node2D" parent="."]
 script = ExtResource("2")
-color = Color(0.85, 0.45, 0.35, 1)

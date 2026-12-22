@@ -14,6 +14,11 @@ var target_group := &""
 var _lifetime := 0.0
 
 
+func _ready() -> void:
+	add_child(Glow.layer(_draw_glow))
+	add_child(Glow.light(Glow.SMALL, Glow.DANGER, 0.9))
+
+
 func _physics_process(delta: float) -> void:
 	var from := global_position
 	var to := from + direction * data.projectile_speed * delta
@@ -31,6 +36,8 @@ func _physics_process(delta: float) -> void:
 	global_position = to
 
 
-func _draw() -> void:
-	draw_circle(Vector2.ZERO, RADIUS + 2, Color(1, 0.75, 0.3, 0.35))
-	draw_circle(Vector2.ZERO, RADIUS, Color(1, 0.9, 0.6))
+func _draw_glow(canvas: Node2D) -> void:
+	for i in range(3, 0, -1):
+		canvas.draw_circle((-direction * i * 5.0).round(), RADIUS - i * 0.8, Color(Glow.DANGER, 0.6 / i))
+	canvas.draw_circle(Vector2.ZERO, RADIUS + 1, Glow.DANGER)
+	canvas.draw_circle(Vector2.ZERO, RADIUS - 1.5, Glow.DANGER_BRIGHT)

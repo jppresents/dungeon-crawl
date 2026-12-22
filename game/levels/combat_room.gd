@@ -1,6 +1,9 @@
 class_name CombatRoom
 extends Node2D
 ## Testraum für das Kampfgefühl. Nach der letzten Welle wiederholt sich diese.
+## Wie der Raum aussieht, steht in RuinView.
+
+signal wave_started
 
 const MELEE := preload("res://actors/melee/melee_enemy.tscn")
 const RANGED := preload("res://actors/ranged/ranged_enemy.tscn")
@@ -11,8 +14,6 @@ const WAVES: Array[Array] = [
 	[MELEE, RANGED, RANGED],
 ]
 const SIZE := Vector2(576, 352)
-const WALL := 24.0
-const TILE := 32
 const WAVE_PAUSE := 1.0
 const RESTART_PAUSE := 1.6
 ## Säulen sind rund, damit Gegner ohne Wegfindung daran vorbeigleiten.
@@ -25,17 +26,17 @@ var wave := 0
 
 var _alive := 0
 
-@onready var player: Player = $Actors/Player
-@onready var camera: FollowCamera = $Camera
-@onready var _actors: Node2D = $Actors
+@onready var player: Player = $Screen/World/Actors/Player
+@onready var camera: FollowCamera = $Screen/World/Camera
+@onready var _actors: Node2D = $Screen/World/Actors
 @onready var _controls: TouchControls = $Interface/TouchControls
 @onready var _hud: Hud = $Interface/Hud
 
 
 func _enter_tree() -> void:
 	# Vor dem _ready der Kinder, damit Kamera und HUD den Spieler schon kennen.
-	$Camera.target = $Actors/Player
-	$Interface/Hud.player = $Actors/Player
+	$Screen/World/Camera.target = $Screen/World/Actors/Player
+	$Interface/Hud.player = $Screen/World/Actors/Player
 
 
 func _ready() -> void:
@@ -74,6 +75,7 @@ func start_next_wave() -> void:
 		enemy.position = spawns[i]
 		enemy.died.connect(_on_enemy_died)
 		_actors.add_child(enemy)
+	wave_started.emit()
 
 
 func _on_enemy_died() -> void:
@@ -127,7 +129,8 @@ func _build_walls() -> void:
 		var circle := CircleShape2D.new()
 		circle.radius = PILLAR_RADIUS
 		_add_shape(walls, circle, pillar)
-	add_child(walls)
+	# In derselben Welt wie die Figuren, sonst stoßen sie nicht dagegen.
+	$Screen/World.add_child(walls)
 
 
 func _add_shape(body: StaticBody2D, shape: Shape2D, at: Vector2) -> void:
@@ -135,15 +138,3 @@ func _add_shape(body: StaticBody2D, shape: Shape2D, at: Vector2) -> void:
 	node.shape = shape
 	node.position = at
 	body.add_child(node)
-
-
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, SIZE).grow(WALL), Color("4a4e69"))
-	draw_rect(Rect2(Vector2.ZERO, SIZE), Color("2b2d42"))
-	for x in range(0, int(SIZE.x), TILE):
-		for y in range(0, int(SIZE.y), TILE):
-			if (x + y) / TILE % 2 == 0:
-				draw_rect(Rect2(x, y, TILE, TILE), Color("32354d"))
-	for pillar in PILLARS:
-		draw_circle(pillar, PILLAR_RADIUS, Color("6c7090"))
-		draw_circle(pillar - Vector2(0, 4), PILLAR_RADIUS - 4, Color("8488a8"))

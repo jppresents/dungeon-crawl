@@ -22,4 +22,3 @@ shape = SubResource("shape")
 
 [node name="View" type="Node2D" parent="."]
 script = ExtResource("2")
-color = Color(0.72, 0.52, 0.85, 1)

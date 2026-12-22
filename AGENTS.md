@@ -46,7 +46,7 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 - **Zufall nur mit Seed.** Generierung und Beute nutzen eigene
   `RandomNumberGenerator`-Instanzen, damit sich jeder Level reproduzieren lässt.
 
-Struktur (`abilities/` und `assets/` gibt es noch nicht):
+Struktur (`abilities/` gibt es noch nicht):
 
 ```
 game/
@@ -58,7 +58,7 @@ game/
   web/        Browser-Anbindung
   assets/     Sprites, Tilesets, Sound
   tests/      Automatische Tests, nicht im Export
-tools/        Skripte für die Veröffentlichung
+tools/        Skripte für Veröffentlichung und Sprites
 ```
 
 ## Vorschlag: Meilensteine
@@ -83,5 +83,6 @@ tools/        Skripte für die Veröffentlichung
 
 ## Offen
 
-- Setting, Stimmung und Name
+- Setting und Stimmung: Versuch "Lebendige Ruine", siehe [docs/assets.md](docs/assets.md)
+- Name
 - Nur Einzelspieler? Koop müsste von Anfang an eingeplant werden.
