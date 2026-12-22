@@ -1,0 +1,250 @@
+class_name Dungeon
+extends Node2D
+## Spielbarer Level. Baut den Plan auf und verbindet Räume, Schlösser und Portale.
+## Nach dem Tod lädt die Szene neu, der Fortschritt in [member run] bleibt.
+
+const CONFIG := preload("res://levels/dungeon/dungeon_config.tres")
+const RESTART_PAUSE := 1.6
+const NEXT_LEVEL_PAUSE := 1.6
+const MAX_SEED := 999999
+## So weit muss der Spieler im Raum stehen, damit er als betreten gilt und sich
+## die Gitter schließen, ohne ihn einzuklemmen.
+const ENTER_MARGIN := 14.0
+## Neben den Wegen von Tür zu Tür, damit niemand aus Versehen hineinläuft.
+const PORTAL_OFFSET := Vector2(70, -60)
+const HEART_OFFSET := Vector2(28, 0)
+
+## Leer heißt: neuer Dungeon.
+static var run: DungeonRun
+
+var rooms: Array[DungeonRoom] = []
+var locks: Array[Door] = []
+var current: DungeonRoom
+
+@onready var player: Player = $Actors/Player
+@onready var camera: FollowCamera = $Camera
+@onready var _controls: TouchControls = $Interface/TouchControls
+@onready var _hud: DungeonHud = $Interface/Hud
+
+
+static func start_new(level_seed: int) -> void:
+	run = DungeonRun.new(DungeonGenerator.generate(CONFIG, level_seed))
+
+
+func _enter_tree() -> void:
+	if run == null:
+		start_new(_first_seed())
+	# Vor dem _ready der Kinder, damit Kamera und HUD den Spieler schon kennen.
+	$Actors/Player.position = run.layout.rooms[0].center
+	$Camera.target = $Actors/Player
+	$Interface/Hud.player = $Actors/Player
+	$Interface/Hud.dungeon = self
+
+
+func _ready() -> void:
+	_build()
+	_controls.attack_pressed.connect(player.press_attack)
+	_controls.dodge_pressed.connect(player.press_dodge)
+	add_child(HitFeedback.new(player, camera))
+	player.died.connect(_on_player_died)
+	_update_room()
+
+
+func _physics_process(_delta: float) -> void:
+	player.move_input = _controls.get_move()
+	player.attack_held = _controls.is_attack_held()
+	_controls.dodge_charge = player.dodge_charge()
+	_update_room()
+	_try_locks()
+
+
+## Im Browser lässt sich mit ?seed=123 ein bestimmter Level öffnen.
+static func _first_seed() -> int:
+	if OS.has_feature("web"):
+		var wanted := str(JavaScriptBridge.eval(
+			"new URLSearchParams(location.search).get('seed') || ''", true))
+		if wanted.is_valid_int():
+			return wanted.to_int()
+	return randi_range(1, MAX_SEED)
+
+
+func _build() -> void:
+	var walls := StaticBody2D.new()
+	for plan in run.layout.rooms:
+		var room := DungeonRoom.new()
+		room.plan = plan
+		room.player = player
+		room.actors = $Actors
+		for other in run.layout.neighbours(plan):
+			room.door_directions.append(DungeonLayout.direction(plan, other))
+		room.cleared.connect(_on_room_cleared.bind(room))
+		$Rooms.add_child(room)
+		rooms.append(room)
+		if plan.parent != RoomPlan.NONE:
+			for wall in _corridor_walls(plan):
+				DungeonRoom.add_box(walls, wall)
+		if plan.lock != RoomPlan.NONE and plan.lock not in run.opened_locks:
+			_add_lock(plan)
+		if plan.kind == RoomTemplate.Kind.ITEM:
+			_place_reward(room)
+	add_child(walls)
+	if run.miniboss_beaten:
+		_miniboss_room().skip_fight()
+		_link_miniboss()
+
+
+func _corridor_walls(plan: RoomPlan) -> Array[Rect2]:
+	var area := run.layout.corridor(plan)
+	var dir := DungeonLayout.direction(run.layout.rooms[plan.parent], plan)
+	var side := dir.orthogonal().abs() * DungeonLayout.WALL
+	var outer := area.grow_individual(side.x, side.y, side.x, side.y)
+	var size := area.size * dir.abs() + side
+	return [Rect2(outer.position, size), Rect2(outer.end - size, size)]
+
+
+func _add_lock(plan: RoomPlan) -> void:
+	var parent := rooms[plan.parent].plan
+	var dir := DungeonLayout.direction(parent, plan)
+	var door := Door.new()
+	door.lock = plan.lock
+	door.size = dir.orthogonal().abs() * DungeonLayout.DOOR_WIDTH + dir.abs() * DungeonLayout.WALL
+	door.position = DungeonLayout.doorway(parent, plan) - parent.center
+	rooms[parent.id].add_child(door)
+	locks.append(door)
+
+
+func _update_room() -> void:
+	for room in rooms:
+		if room != current \
+				and room.plan.rect().grow(-ENTER_MARGIN).has_point(player.global_position):
+			if current:
+				current.leave()
+			current = room
+			if room.plan.id not in run.visited:
+				run.visited.append(room.plan.id)
+			room.enter()
+			_reveal()
+			return
+
+
+## Unbekannte Räume bleiben dunkel, auch wenn sie direkt nebenan liegen.
+## Zu sehen ist, was besucht wurde und was von dort offen steht.
+func _reveal() -> void:
+	for room in rooms:
+		var plan := room.plan
+		var is_open := func(other: RoomPlan) -> bool:
+			var lock := plan.lock if plan.parent == other.id else other.lock
+			return other.id in run.visited \
+				and (lock == RoomPlan.NONE or lock in run.opened_locks)
+		if plan.id in run.visited or run.layout.neighbours(plan).any(is_open):
+			room.reveal()
+	queue_redraw()
+
+
+func _try_locks() -> void:
+	if current.is_fighting:
+		return
+	for door in locks:
+		if door.is_closed() and door.lock in run.keys and door.is_near(player.global_position):
+			run.opened_locks.append(door.lock)
+			door.set_closed(false)
+			_reveal()
+
+
+func _on_room_cleared(room: DungeonRoom) -> void:
+	match room.plan.kind:
+		RoomTemplate.Kind.COMBAT:
+			_place_reward(room)
+		RoomTemplate.Kind.MINIBOSS:
+			run.miniboss_beaten = true
+			_place_heart(room, player.max_health)
+			_link_miniboss()
+		RoomTemplate.Kind.BOSS:
+			var exit := _add_portal(room, Vector2.ZERO)
+			exit.color = Color("ffd166")
+			exit.entered.connect(_on_exit_entered)
+
+
+## Schlüsselräume geben den Schlüssel, Kampfräume dazu ein kleines Herz,
+## Schatzräume ein großes.
+func _place_reward(room: DungeonRoom) -> void:
+	var plan := room.plan
+	if plan.key != RoomPlan.NONE and plan.key not in run.keys:
+		var key := _add_pickup(room, Vector2.ZERO)
+		key.key = plan.key
+		key.collected.connect(func() -> void: run.keys.append(plan.key))
+	if plan.kind == RoomTemplate.Kind.COMBAT:
+		_place_heart(room, 1)
+	elif plan.key == RoomPlan.NONE:
+		_place_heart(room, player.max_health)
+
+
+func _place_heart(room: DungeonRoom, heal: int) -> void:
+	_add_pickup(room, HEART_OFFSET).heal = heal
+
+
+func _add_pickup(room: DungeonRoom, at: Vector2) -> Pickup:
+	var pickup := Pickup.new()
+	pickup.player = player
+	pickup.position = at
+	room.add_child(pickup)
+	return pickup
+
+
+func _add_portal(room: DungeonRoom, at: Vector2) -> Portal:
+	var portal := Portal.new()
+	portal.player = player
+	portal.position = at
+	room.add_child(portal)
+	return portal
+
+
+func _miniboss_room() -> DungeonRoom:
+	return rooms[run.layout.first_of(RoomTemplate.Kind.MINIBOSS).id]
+
+
+## Nach dem Miniboss verbindet ein Portal ihn mit dem Start, in beide Richtungen.
+func _link_miniboss() -> void:
+	var here := _add_portal(rooms[0], PORTAL_OFFSET)
+	var there := _add_portal(_miniboss_room(), PORTAL_OFFSET)
+	here.entered.connect(_teleport.bind(there))
+	there.entered.connect(_teleport.bind(here))
+
+
+func _teleport(target: Portal) -> void:
+	target.disarm()
+	player.global_position = target.global_position
+	player.reset_physics_interpolation()
+	camera.global_position = target.global_position
+	camera.reset_physics_interpolation()
+
+
+func _on_exit_entered() -> void:
+	_hud.message = "Dungeon geschafft"
+	player.set_physics_process(false)
+	_after(NEXT_LEVEL_PAUSE, _next_level)
+
+
+func _next_level() -> void:
+	start_new(randi_range(1, MAX_SEED))
+	get_tree().reload_current_scene()
+
+
+func _on_player_died() -> void:
+	_hud.message = "Besiegt"
+	_after(RESTART_PAUSE, get_tree().reload_current_scene)
+
+
+func _after(seconds: float, action: Callable) -> void:
+	get_tree().create_timer(seconds, false).timeout.connect(action)
+
+
+## Gänge, sobald ein Ende bekannt ist. Die Räume zeichnen sich selbst darüber.
+func _draw() -> void:
+	for plan in run.layout.rooms:
+		if plan.parent == RoomPlan.NONE \
+				or not (rooms[plan.id].visible or rooms[plan.parent].visible):
+			continue
+		draw_rect(run.layout.corridor(plan), Color("26283a"))
+		for wall in _corridor_walls(plan):
+			draw_rect(wall, Color("4a4e69"))

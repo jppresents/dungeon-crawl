@@ -9,7 +9,8 @@
 
 ## Lebendige Ruine
 
-Bisher nur im Testraum umgesetzt, der Dungeon folgt.
+Umgesetzt im Testraum und bei allen Figuren. Die Räume im Dungeon haben vorläufig nur
+das Licht, Boden und Mauern folgen.
 
 - **Thema**: Ein kleiner Golem mit glühendem Kern erkundet eine uralte
   Maschinenfestung, die sich selbst umbaut. Nach dem Tod wird er neu zusammengesetzt.

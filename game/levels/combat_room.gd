@@ -5,14 +5,22 @@ extends Node2D
 
 signal wave_started
 
+enum Encounter { WAVES, MINIBOSS, BOSS }
+
 const MELEE := preload("res://actors/melee/melee_enemy.tscn")
 const RANGED := preload("res://actors/ranged/ranged_enemy.tscn")
-const WAVES: Array[Array] = [
-	[MELEE],
-	[MELEE, RANGED],
-	[MELEE, MELEE, RANGED],
-	[MELEE, RANGED, RANGED],
-]
+const MINIBOSS := preload("res://actors/bosses/miniboss.tscn")
+const BOSS := preload("res://actors/bosses/boss.tscn")
+const WAVES: Dictionary[Encounter, Array] = {
+	Encounter.WAVES: [
+		[MELEE],
+		[MELEE, RANGED],
+		[MELEE, MELEE, RANGED],
+		[MELEE, RANGED, RANGED],
+	],
+	Encounter.MINIBOSS: [[MINIBOSS]],
+	Encounter.BOSS: [[BOSS]],
+}
 const SIZE := Vector2(576, 352)
 const WAVE_PAUSE := 1.0
 const RESTART_PAUSE := 1.6
@@ -21,6 +29,9 @@ const PILLARS: Array[Vector2] = [
 	Vector2(160, 110), Vector2(416, 110), Vector2(160, 242), Vector2(416, 242)]
 const PILLAR_RADIUS := 15.0
 const SPAWNS: Array[Vector2] = [Vector2(520, 176), Vector2(56, 60), Vector2(288, 310)]
+
+## Überlebt den Neustart des Raums, damit man denselben Kampf wiederholen kann.
+static var encounter := Encounter.WAVES
 
 var wave := 0
 
@@ -43,14 +54,10 @@ func _ready() -> void:
 	_build_walls()
 	_controls.attack_pressed.connect(player.press_attack)
 	_controls.dodge_pressed.connect(player.press_dodge)
-	player.landed_hit.connect(_on_player_landed_hit)
-	player.hurt.connect(_on_player_hurt)
+	add_child(HitFeedback.new(player, camera))
 	player.died.connect(_on_player_died)
+	$Interface/Encounters.chosen.connect(_on_encounter_chosen)
 	start_next_wave()
-
-
-func _exit_tree() -> void:
-	Engine.time_scale = 1.0
 
 
 func _physics_process(_delta: float) -> void:
@@ -63,12 +70,13 @@ func start_next_wave() -> void:
 	if player.is_dead():
 		return
 	wave += 1
-	_hud.wave = wave
+	_hud.wave = wave if encounter == Encounter.WAVES else 0
 	# Die entferntesten Punkte zuerst, damit niemand neben dem Spieler erscheint.
 	var spawns := SPAWNS.duplicate()
 	spawns.sort_custom(func(a: Vector2, b: Vector2) -> bool:
 		return a.distance_squared_to(player.position) > b.distance_squared_to(player.position))
-	var scenes: Array = WAVES[mini(wave, WAVES.size()) - 1]
+	var waves := WAVES[encounter]
+	var scenes: Array = waves[mini(wave, waves.size()) - 1]
 	_alive = scenes.size()
 	for i in _alive:
 		var enemy: Enemy = scenes[i].instantiate()
@@ -80,18 +88,13 @@ func start_next_wave() -> void:
 
 func _on_enemy_died() -> void:
 	_alive -= 1
-	if _alive == 0:
+	if _alive > 0:
+		return
+	if encounter == Encounter.WAVES:
 		_after(WAVE_PAUSE, start_next_wave)
-
-
-func _on_player_landed_hit(target: Actor) -> void:
-	camera.shake(5.0 if target.is_dead() else 3.0)
-	_freeze(0.1 if target.is_dead() else 0.06)
-
-
-func _on_player_hurt() -> void:
-	camera.shake(7.0)
-	_freeze(0.1)
+	elif not player.is_dead():
+		_hud.message = "Geschafft"
+		_after(RESTART_PAUSE, _restart)
 
 
 func _on_player_died() -> void:
@@ -99,18 +102,13 @@ func _on_player_died() -> void:
 	_after(RESTART_PAUSE, _restart)
 
 
+func _on_encounter_chosen(wanted: Encounter) -> void:
+	encounter = wanted
+	_restart()
+
+
 func _restart() -> void:
 	get_tree().reload_current_scene()
-
-
-## Hält das Spiel für einen Moment fast an, damit Treffer Gewicht bekommen.
-func _freeze(seconds: float) -> void:
-	Engine.time_scale = 0.05
-	get_tree().create_timer(seconds, false, false, true).timeout.connect(_unfreeze)
-
-
-func _unfreeze() -> void:
-	Engine.time_scale = 1.0
 
 
 func _after(seconds: float, action: Callable) -> void:

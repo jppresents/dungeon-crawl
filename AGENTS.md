@@ -3,8 +3,19 @@
 Action-Dungeon-Crawler in Echtzeit, von oben gesehen, mit generierten Leveln.
 Vorbilder: Hades, Diablo und die alten Zeldas (Game Boy, SNES).
 
-**Stand:** Meilenstein 1. Der erste Kampfraum ist spielbar unter
-<https://jppresents.github.io/dungeon-crawl/>, das Spielgefühl wird abgestimmt.
+**Stand:** Meilenstein 2 steht in erster, abgenommener Version. Am Kampfgefühl
+aus Meilenstein 1 wird parallel weiter gefeilt.
+
+- **Kampfgefühl** wird im Testraum abgestimmt (`game/levels/combat_room.gd`).
+- **Dungeon-Generierung** ist in der ersten Version abgenommen
+  (`game/levels/dungeon/`): 6 bis 8 zusammenhängende Räume, Schlüssel und
+  Schloss, Miniboss, Boss, Portal, Karte. Überlegungen, Aufbau und was noch
+  fehlt: [docs/level-generation.md](docs/level-generation.md).
+- Das Startmenü führt zu beidem.
+
+Veröffentlicht wird `main` unter <https://jppresents.github.io/dungeon-crawl/>,
+offene Branches als Vorschau unter
+<https://jppresents.github.io/dungeon-crawl/vorschau/>.
 
 ## So lesen wir die Dokumente
 
@@ -32,7 +43,7 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 - Öffentliches Repo, Veröffentlichung über GitHub Pages
 - Grafik: Pixel-Art zum Start. Ein späterer Stilwechsel muss möglich bleiben.
 - Thema und Stil: "Lebendige Ruine", siehe [docs/assets.md](docs/assets.md)
-- Level werden generiert
+- Level werden generiert: erst als Baum geplant, dann zusammenhängend gebaut
 - Tod setzt den Fortschritt nicht zwingend zurück
 
 ## Vorschlag: Technik
@@ -54,7 +65,7 @@ game/
   core/       Zustände, Schaden, Speichern
   actors/     Spieler, Gegner
   abilities/  Fähigkeiten und Effekte
-  levels/     Generator, Räume
+  levels/     Testraum, in dungeon/ Generator und Räume
   ui/
   web/        Browser-Anbindung
   assets/     Sprites, Tilesets, Sound
@@ -76,7 +87,8 @@ tools/        Skripte für Veröffentlichung und Sprites
 
 - Logik: `godot --headless --path game --fixed-fps 60 --script res://tests/run_tests.gd`
   (nach neuen Dateien vorher einmal `godot --headless --path game --import`).
-  Läuft auch vor jeder Veröffentlichung.
+  Den Generator und ganze Durchläufe prüft `run_dungeon_tests.gd` auf dieselbe Art.
+  Beides läuft auch vor jeder Veröffentlichung.
 - Optik: Screenshots über `xvfb-run` mit `--rendering-driver opengl3`
   (in der Cloud-Umgebung mit Godot 4.8 ausprobiert, rendert in Software)
 - Web-Version: Export in Chromium mit Handy-Emulation und Touch-Eingaben

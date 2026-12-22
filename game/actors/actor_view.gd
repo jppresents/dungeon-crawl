@@ -11,6 +11,9 @@ const FLASH_TIME := 0.09
 const GROUND := 6.0
 const STRIDE := 0.13
 
+## Größe gegenüber einer normalen Figur. Die Sprites müssen dazu passen.
+@export var size := 1.0
+
 ## 0: zusammengesetzt, 1: Teile weit verstreut.
 var scatter := 0.0
 
@@ -85,8 +88,8 @@ func beside(side: float, distance: float) -> Vector2:
 
 func draw_part(texture: Texture2D, center: Vector2, tint := Color.WHITE) -> void:
 	# Goldener Winkel: verteilt beliebig viele Teile gleichmäßig.
-	center += Vector2.from_angle(_part * 2.4 + 0.6) * Vector2(26, 16) * scatter
-	center.y += (GROUND - center.y) * scatter * 0.6
+	center += Vector2.from_angle(_part * 2.4 + 0.6) * Vector2(26, 16) * size * scatter
+	center.y += (GROUND * size - center.y) * scatter * 0.6
 	_part += 1
 	if _flash_left > 0.0 and GameFeel.FLASH:
 		tint = Color(12, 12, 12, tint.a)
@@ -94,8 +97,8 @@ func draw_part(texture: Texture2D, center: Vector2, tint := Color.WHITE) -> void
 
 
 func draw_shadow(canvas: Node2D, width: float) -> void:
-	canvas.draw_set_transform(Vector2(0, GROUND), 0.0, Vector2(1, 0.5))
-	canvas.draw_circle(Vector2.ZERO, width * (1.0 - scatter * 0.5), Color(0, 0, 0.05, 0.45))
+	canvas.draw_set_transform(Vector2(0, GROUND * size), 0.0, Vector2(1, 0.5))
+	canvas.draw_circle(Vector2.ZERO, width * size * (1.0 - scatter * 0.5), Color(0, 0, 0.05, 0.45))
 	canvas.draw_set_transform(Vector2.ZERO)
 
 

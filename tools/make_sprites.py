@@ -17,6 +17,8 @@ INK = "#14131f"
 # Je Material: Schatten, Grundton, Licht, Kante
 CLAY = ("#7d6a62", "#b39a82", "#d9c3a0", "#f3e4c0")  # Spieler: warmer Stein
 RUIN = ("#343a55", "#4d5674", "#6b7794", "#93a2b8")  # Wächter: kalter Stein
+RUST = ("#4f3530", "#7a4f3c", "#a8714c", "#d9a26b")  # Miniboss: rostiges Erz
+OBSIDIAN = ("#241f33", "#3b3450", "#584e74", "#9184b0")  # Boss: schwarzer Stein
 IRON = ("#3a3350", "#574c72", "#7a6b94", "#a596b8")  # Geschütz: dunkles Metall
 FLOOR = ("#4a4750", "#5a5660", "#66626b", "#75707a")
 GAP = "#38353f"
@@ -87,18 +89,28 @@ def player():
     save("golem_foot", block(5, 4, CLAY, 1)[0])
 
 
-def guardian():
-    image, draw = block(20, 14, RUIN, 3)
-    draw.line((14, 5, 12, 8), fill=RUIN[0])
-    draw.line((12, 8, 14, 10), fill=RUIN[0])
-    moss(draw, [(3, 1), (4, 1), (5, 1), (2, 3), (4, 2), (3, 2), (5, 2), (2, 4)])
-    save("guardian_body", image)
-    image, draw = block(12, 9, RUIN)
-    draw.rectangle((2, 4, 9, 6), fill=INK)  # Sehschlitz
-    save("guardian_head_front", image)
-    save("guardian_head_back", block(12, 9, RUIN)[0])
-    save("guardian_fist", block(9, 9, RUIN)[0])
-    save("guardian_foot", block(7, 5, RUIN, 1)[0])
+def guardian(name, colors, scale=1.0):
+    """Steinwächter. Größere werden größer gezeichnet statt hochskaliert, damit
+    alle Pixel im Bild gleich groß bleiben."""
+    size = lambda value: round(value * scale)
+    at = lambda *values: tuple(size(value) for value in values)
+    image, draw = block(size(20), size(14), colors, size(3))
+    draw.line(at(14, 5, 12, 8), fill=colors[0])
+    draw.line(at(12, 8, 14, 10), fill=colors[0])
+    if scale > 1:
+        # Nieten und eine Fassung für den glühenden Kern
+        for x in (4, 15):
+            draw.point(at(x, 10), colors[3])
+        draw.rectangle(at(8, 5, 11, 8), fill=INK)
+    else:
+        moss(draw, [(3, 1), (4, 1), (5, 1), (2, 3), (4, 2), (3, 2), (5, 2), (2, 4)])
+    save(f"{name}_body", image)
+    image, draw = block(size(12), size(9), colors, size(2))
+    draw.rectangle(at(2, 4) + (size(12) - 1 - size(2), size(6)), fill=INK)  # Sehschlitz
+    save(f"{name}_head_front", image)
+    save(f"{name}_head_back", block(size(12), size(9), colors, size(2))[0])
+    save(f"{name}_fist", block(size(9), size(9), colors, size(2))[0])
+    save(f"{name}_foot", block(size(7), size(5), colors, size(1))[0])
 
 
 def turret():
@@ -269,7 +281,9 @@ def light(name, size):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     player()
-    guardian()
+    guardian("guardian", RUIN)
+    guardian("miniboss", RUST, 1.5)
+    guardian("boss", OBSIDIAN, 2.0)
     turret()
     sword()
     floor()

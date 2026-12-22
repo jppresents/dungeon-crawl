@@ -4,6 +4,8 @@ extends ActorView
 ## dem Angriff auf und zerfallen in ihre Teile.
 
 const IDLE_GLOW := 0.35
+## Mehr Leben als das erscheinen als Balken statt einzeln.
+const MAX_PIPS := 5
 
 ## Höhe der Lebensanzeige über dem Boden.
 @export var pips_height := 27.0
@@ -15,7 +17,8 @@ var _light: PointLight2D
 func _ready() -> void:
 	super()
 	_light = Glow.light(Glow.SMALL, Glow.DANGER, 0.0)
-	_light.position = Vector2(0, -6)
+	_light.position = Vector2(0, -6) * size
+	_light.texture_scale = size
 	add_child(_light)
 	scatter = 1.0
 
@@ -57,10 +60,16 @@ func _draw_over(canvas: Node2D) -> void:
 	if actor.is_dead() or scatter > 0.15:
 		return
 	draw_eyes(canvas)
+	var top := roundf((GROUND - pips_height) * size)
+	if actor.max_health > MAX_PIPS:
+		var bar := Rect2(-12 * size, top, 24 * size, 3)
+		canvas.draw_rect(bar.grow(1), Color(0, 0, 0, 0.6))
+		bar.size.x = ceilf(bar.size.x * actor.health / actor.max_health)
+		canvas.draw_rect(bar, Glow.DANGER)
+		return
 	for i in actor.max_health:
 		var pip := Glow.DANGER if i < actor.health else Color(0, 0, 0, 0.5)
-		canvas.draw_rect(
-			Rect2(roundf(i * 5 - actor.max_health * 2.5), GROUND - pips_height, 4, 2), pip)
+		canvas.draw_rect(Rect2(roundf(i * 5 - actor.max_health * 2.5), top, 4, 2), pip)
 
 
 ## Die volle Fläche zeigt wo, die wachsende Füllung zeigt wann.

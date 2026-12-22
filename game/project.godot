@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="Dungeon Crawl"
-run/main_scene="res://levels/combat_room.tscn"
+run/main_scene="res://ui/main_menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
@@ -54,6 +54,7 @@ pointing/emulate_touch_from_mouse=true
 2d_physics/layer_1="Wände"
 2d_physics/layer_2="Spieler"
 2d_physics/layer_3="Gegner"
+2d_physics/layer_4="Raumgrenze für Gegner"
 
 [physics]
 

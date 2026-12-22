@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RoomTemplate" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://levels/dungeon/room_template.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kinds = Array[int]([3])
+size = Vector2(288, 224)
+pillars = PackedVector2Array(-90, -62, 90, -62, -90, 62, 90, 62)
+pillar_radius = 12.0
+spawns = PackedVector2Array(100, 0, -100, 0, 0, 76, 0, -76)

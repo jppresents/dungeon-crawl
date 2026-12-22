@@ -259,6 +259,64 @@ func test_enemy_gets_around_pillars() -> void:
 	check(await until(func() -> bool: return foe.attack.is_running(), 300), "erreicht den Spieler")
 
 
+func test_boss_buttons() -> void:
+	var hit := AttackData.new()
+	hit.damage = 99
+	for index: int in [CombatRoom.Encounter.MINIBOSS, CombatRoom.Encounter.BOSS]:
+		await choose_encounter(index)
+		take_control()
+		check(get_nodes_in_group("enemies").size() == 1, "genau ein Gegner")
+		var boss := enemy()
+		var expected := "Boss" if index == CombatRoom.Encounter.BOSS else "Miniboss"
+		check(boss.name == expected, "%s erscheint, ist %s" % [expected, boss.name])
+		check(not player.attack.is_running(), "Knopf löst keinen Angriff aus")
+		place_enemy(Vector2(34, 0))
+		check(await until(func() -> bool: return player.health < player.max_health, 200), "Boss trifft")
+		var old := room.get_instance_id()
+		boss.receive_hit(hit, player.global_position)
+		await until_reloaded(old)
+		check(enemy().name == expected, "nach dem Sieg derselbe Kampf")
+		check(room.player.health == room.player.max_health, "mit vollen Leben")
+	await choose_encounter(CombatRoom.Encounter.WAVES)
+	check(room.wave == 1 and enemy() is MeleeEnemy and enemy().max_health == 3, "zurück zu den Wellen")
+
+
+## Tippt den Knopf wie ein Finger an, also durch die normale Eingabekette.
+func choose_encounter(index: int) -> void:
+	var button: Button = room.get_node("Interface/Encounters").get_child(index)
+	var old := room.get_instance_id()
+	await process_frame
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = root.get_final_transform() * button.get_global_rect().get_center()
+	event.global_position = event.position
+	for pressed: bool in [true, false]:
+		event = event.duplicate()
+		event.pressed = pressed
+		root.push_input(event)
+		await process_frame
+	await until_reloaded(old)
+
+
+func until_reloaded(old: int) -> void:
+	check(await until(func() -> bool:
+		return current_scene != null and current_scene.get_instance_id() != old, 300), "Raum lädt neu")
+	await ticks(2)
+	room = current_scene
+	player = room.player
+
+
+func test_hit_feedback() -> void:
+	take_control()
+	player.receive_hit(AttackData.new(), Vector2.ZERO)
+	check(Engine.time_scale < 1.0, "Trefferpause beginnt")
+	check(room.camera._shake == HitFeedback.HURT_SHAKE, "Kamera wackelt")
+	check(await until(func() -> bool: return Engine.time_scale == 1.0, 60), "Zeit läuft weiter")
+	player.landed_hit.emit(player)
+	check(Engine.time_scale < 1.0, "auch bei eigenen Treffern")
+	await until(func() -> bool: return Engine.time_scale == 1.0, 60)
+
+
 func test_death_restarts_room() -> void:
 	take_control()
 	var hit := AttackData.new()

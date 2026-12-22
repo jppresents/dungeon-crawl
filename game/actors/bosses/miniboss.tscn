@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://actors/melee/melee_enemy.tscn" id="1"]
+[ext_resource type="Resource" path="res://actors/bosses/miniboss_swing.tres" id="2"]
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 11.0
+
+[node name="Miniboss" instance=ExtResource("1")]
+max_health = 10
+speed = 62.0
+radius = 11.0
+attack_distance = 38.0
+attack_data = ExtResource("2")
+
+[node name="Shape" parent="."]
+shape = SubResource("shape")
+
+[node name="View" parent="."]
+size = 1.5
+sprites = "miniboss"
+pips_height = 34.0

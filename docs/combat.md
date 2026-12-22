@@ -18,6 +18,9 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
   legt sich mit breiter Linie fest und schießt dann. Zur Seite laufen genügt.
 - **Zielhilfe**: Beim Laufen zählt der nächste Gegner grob in Laufrichtung, im
   Stehen der nächste in jeder Richtung. Ohne Gegner geht der Schlag nach vorn.
+- **Bosstest**: Knöpfe oben rechts wechseln zwischen Wellen, Miniboss und Boss.
+  Es sind dieselben Bosse wie im Dungeon: vorerst größere Steinwächter mit mehr
+  Leben und weiterem Schlag. Nach Sieg oder Tod beginnt derselbe Kampf neu.
 - Angriff gedrückt halten schlägt weiter
 - Die Rolle geht durch Gegner hindurch und bricht Ausholen und Erholung ab
 - Treffer bringen Gegner ins Stocken, unterbrechen aber keinen begonnenen Schlag
@@ -52,6 +55,7 @@ Spieler, Gegner und zerstörbare Objekte nutzen dieselben Komponenten.
 
 Kurzes Einfrieren, Aufblitzen, Rückstoß, Kamerawackeln und Sound.
 Gehört in Meilenstein 1, weil sich der Kampf ohne nicht beurteilen lässt.
+Trefferpause und Kamerawackeln stehen für alle Level in `hit_feedback.gd`.
 Kamerawackeln und Blitzen sind abschaltbar (`game_feel.gd`, noch ohne Menü).
 
 ### Erste Gegner

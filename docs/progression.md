@@ -3,6 +3,12 @@
 ## Entschieden
 
 - Tod setzt den Fortschritt nicht zwingend zurück.
+- Vorerst wie bei Zelda: Nach dem Tod beginnt man am Eingang desselben Dungeons.
+  Räume setzen sich zurück und müssen noch einmal geschafft werden.
+- Ist der Miniboss besiegt, führt ein Portal vom Eingang zu ihm.
+
+Umgesetzt, noch nicht bestätigt: Schlüssel, offene Schlösser und der besiegte
+Miniboss bleiben nach dem Tod erhalten.
 
 ## Vorschlag: Tod kostet den Lauf, nicht den Charakter
 
@@ -11,7 +17,7 @@
 | Charakter, freigeschaltete Fähigkeiten, Ausrüstung | bleibt |
 | Gold und Material aus dem aktuellen Dungeon | teilweise verloren |
 | Temporäre Verstärkungen | verloren |
-| Dungeon | wird neu generiert |
+| Dungeon | bleibt gleich, Räume setzen sich zurück (entschieden) |
 
 Ein sicherer Ort (Dorf oder Lager) verbindet die Dungeons. Dort wird
 gespeichert, verbessert und der nächste Dungeon gewählt.
