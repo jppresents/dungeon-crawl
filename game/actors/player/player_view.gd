@@ -252,14 +252,21 @@ func _draw_under(canvas: Node2D) -> void:
 	if (actor as Player).is_dodging():
 		for i in range(4, 0, -1):
 			PixelArt.draw_disc(canvas, -actor.facing * i * 9.0, 7 - i, Color(Glow.GOLD, 0.5 / i))
+	elif (actor as Player).is_sprinting():
+		for i in range(3, 0, -1):
+			PixelArt.draw_disc(canvas, Vector2(0, GROUND) - actor.facing * i * 7.0, 4 - i,
+				Color(Glow.GOLD, 0.35 / i))
 
 
 func _draw_over(canvas: Node2D) -> void:
 	_draw_slash(canvas)
+	if (actor as Player).is_stunned() and not actor.is_dead():
+		draw_stars(canvas, -21.0, _time)
 	if actor.is_dead() or not shows_face():
 		return
 	var look := roundf(actor.facing.x * 2.0)
-	var closed := fmod(_time, BLINK_EVERY) < 0.12 or (actor as Player).is_dodging()
+	var closed := fmod(_time, BLINK_EVERY) < 0.12 or (actor as Player).is_dodging() \
+		or (actor as Player).is_stunned()
 	for x: float in [-3.0, 1.0]:
 		var eye := _head + Vector2(x + look, -1 + roundf(actor.facing.y * 0.6))
 		if closed:

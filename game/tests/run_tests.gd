@@ -216,6 +216,58 @@ func test_dodge_cooldown() -> void:
 	check(player.is_dodging(), "nach dem Cooldown wieder bereit")
 
 
+## Rollt nach rechts und hält die Taste, bis der Spieler rennt.
+func start_sprint() -> void:
+	take_control()
+	enemy().set_physics_process(false)
+	enemy().global_position = Vector2(40, 40)
+	player.move_input = Vector2.RIGHT
+	player.dodge_held = true
+	player.press_dodge()
+	await until(player.is_dodging, 10)
+	await until(func() -> bool: return not player.is_dodging(), 30)
+
+
+func test_sprint_after_dodge() -> void:
+	await start_sprint()
+	check(player.is_sprinting(), "gehalten geht die Rolle ins Rennen über")
+	await ticks(2)
+	check(player.velocity.length() > player.speed * 1.3, "Rennen ist schneller als Laufen")
+	player.dodge_held = false
+	await ticks(2)
+	check(not player.is_sprinting(), "Loslassen beendet das Rennen")
+	player.dodge_held = true
+	await ticks(2)
+	check(not player.is_sprinting(), "ohne neue Rolle kein Rennen")
+
+
+func test_attack_ends_sprint() -> void:
+	await start_sprint()
+	player.press_attack()
+	await ticks(2)
+	check(player.attack.is_running() and not player.is_sprinting(), "Angriff beendet das Rennen")
+
+
+func test_hit_while_sprinting_stuns() -> void:
+	var hit := AttackData.new()
+	await start_sprint()
+	player.receive_hit(hit, player.global_position + Vector2.RIGHT)
+	check(player.is_stunned() and not player.is_sprinting(), "Treffer beim Rennen macht benommen")
+	# In Spielzeit, denn der Treffer hält die Zeit kurz an.
+	await create_timer(1.3).timeout
+	var before := player.global_position
+	player.press_attack()
+	await ticks(3)
+	check(player.is_stunned() and not player.attack.is_running(), "benommen ohne Angriff")
+	check(player.global_position.is_equal_approx(before), "benommen ohne Bewegung")
+	await create_timer(0.25).timeout
+	check(not player.is_stunned(), "nach 1,5 s vorbei")
+	await ticks(2)
+	check(player.velocity.length() > 0.0, "läuft wieder")
+	player.receive_hit(hit, Vector2.ZERO)
+	check(not player.is_stunned(), "Treffer beim Laufen macht nicht benommen")
+
+
 ## Ersetzt den Nahkämpfer durch einen Schützen.
 func place_shooter(offset: Vector2) -> RangedEnemy:
 	enemy().free()
@@ -408,6 +460,9 @@ func test_touch_controls() -> void:
 	touch(2, controls.dodge_center(), true)
 	await ticks(3)
 	check(player.is_dodging(), "Rolle")
+	check(controls.is_dodge_held(), "Rolle gehalten")
+	touch(2, Vector2.ZERO, false)
+	check(not controls.is_dodge_held(), "Rolle losgelassen")
 	paused = true
 	paused = false
 	check(controls.get_move() == Vector2.ZERO, "Pause lässt den Joystick los")

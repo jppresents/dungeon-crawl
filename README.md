@@ -26,7 +26,10 @@ nächsten Dungeon.
 | Bewegen | WASD oder Pfeiltasten | linker Stick | linke Bildhälfte ziehen |
 | Angriff | J oder Leertaste | X | "Angriff" oder freie Fläche rechts |
 | Ausweichen | K oder Umschalt | A | "Rolle" |
+| Rennen | Ausweichen gedrückt halten | A halten | "Rolle" halten |
 | Große Karte | M | Ansicht-Taste (Back) | Karte oben rechts antippen |
+
+Wer beim Rennen getroffen wird, ist kurz benommen.
 
 Die große Karte hält das Spiel an, die nächste Eingabe schließt sie wieder. Sie
 zeigt Bosse und liegende Schlüssel in Räumen, in denen du schon warst.
