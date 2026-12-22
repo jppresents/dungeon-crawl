@@ -3,6 +3,7 @@
 ## Entschieden
 
 - Mobile first im Browser, zunächst als Versuch
+- Öffentliches Repo, Veröffentlichung über GitHub Pages
 
 ## Machbarkeit
 
@@ -31,17 +32,14 @@ Folgen für das Spiel: gut lesbare Figuren, deutliche Ankündigung von Angriffen
 kurze Dungeons und Speichern nach jedem Raum, weil der Browser die Seite
 jederzeit beenden kann.
 
-## Vorschlag: Veröffentlichung
+## Veröffentlichung
 
-Ein CI-Job exportiert bei jedem Push auf `main` und veröffentlicht die Dateien.
+`.github/workflows/pages.yml` exportiert bei jedem Push auf `main` und
+veröffentlicht unter <https://jppresents.github.io/dungeon-crawl/>.
 
-| Weg | Für uns |
-|---|---|
-| GitHub Pages | Code liegt schon hier. Private Repos brauchen einen Bezahltarif, öffentliche nicht. |
-| GitLab Pages | Auch für private Projekte kostenlos, Zugriff einschränkbar. Der Code müsste umziehen oder gespiegelt werden. |
-| itch.io | Für Spiele gemacht, Code bleibt privat. Gut für spätere Veröffentlichungen. |
+Einmalig nötig: Repo öffentlich stellen und unter Settings > Pages als Quelle
+"GitHub Actions" wählen.
 
 ## Offen
 
-- GitHub Pages, GitLab Pages oder itch.io?
 - Welche Handys müssen mindestens flüssig laufen?

@@ -3,7 +3,7 @@
 Action-Dungeon-Crawler in Echtzeit, von oben gesehen, mit generierten Leveln.
 Vorbilder: Hades, Diablo und die alten Zeldas (Game Boy, SNES).
 
-**Stand:** Planung. Es gibt noch keinen Code.
+**Stand:** Planung. Unter `game/` liegt eine Testszene für Touch und Bildrate.
 
 ## So lesen wir die Dokumente
 
@@ -28,6 +28,7 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 - Echtzeit-Action
 - Engine: Godot
 - Mobile first im Browser, zunächst als Versuch
+- Öffentliches Repo, Veröffentlichung über GitHub Pages
 - Grafik: Pixel-Art zum Start. Ein späterer Stilwechsel muss möglich bleiben.
 - Level werden generiert
 - Tod setzt den Fortschritt nicht zwingend zurück
@@ -77,6 +78,5 @@ tests/
 
 ## Offen
 
-- Wo wird veröffentlicht? Siehe Plattform.
 - Setting, Stimmung und Name
 - Nur Einzelspieler? Koop müsste von Anfang an eingeplant werden.
