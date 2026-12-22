@@ -3,19 +3,20 @@ extends EnemyView
 
 ## Breite des Kopfs bei einfacher Größe.
 const HEAD_WIDTH := 12.0
+const PARTS: Array[String] = ["head_front", "head_back", "body", "fist", "foot"]
 
 ## Namensanfang der Sprites in assets/. Miniboss und Boss haben eigene.
 @export var sprites := "guardian"
 
-@onready var _head_front := _sprite("head_front")
-@onready var _head_back := _sprite("head_back")
-@onready var _torso := _sprite("body")
-@onready var _fist_sprite := _sprite("fist")
-@onready var _foot := _sprite("foot")
+@onready var _head_front := sprite(sprites, "head_front")
+@onready var _head_back := sprite(sprites, "head_back")
+@onready var _torso := sprite(sprites, "body")
+@onready var _fist_sprite := sprite(sprites, "fist")
+@onready var _foot := sprite(sprites, "foot")
 
 
-func _sprite(part: String) -> Texture2D:
-	return load("res://assets/%s_%s.png" % [sprites, part])
+static func sprite(machine: String, part: String) -> Texture2D:
+	return load("res://assets/%s_%s.png" % [machine, part])
 
 
 func _draw_parts() -> void:

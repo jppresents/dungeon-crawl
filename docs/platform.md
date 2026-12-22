@@ -26,6 +26,16 @@ mit Handy-Emulation:
 Noch nicht geprüft: echte Handys, vor allem Safari auf dem iPhone, und die
 Bildrate dort. Das ist das größte Risiko und kommt in Meilenstein 1 zuerst.
 
+### Eigenheiten im Browser
+
+- **Licht auf iPad und iPhone**: Kann das Gerät Float-Texturen nicht linear filtern
+  (`OES_texture_float_linear`), liest Godot überall Schatten und das Licht des Golems
+  fehlt. Ein Skript in `html/head_include` (`game/export_presets.cfg`) bringt Godot dann
+  dazu, eine RGBA8-Textur zu nehmen.
+- **Ruckler beim ersten Mal**: Shader werden erst beim ersten Zeichnen übersetzt.
+  `game/core/warm_up.gd` zeichnet deshalb beim Levelstart alles einmal unsichtbar.
+  Neue Shader und Zeichenbefehle dort ergänzen.
+
 ## Vorschlag: Steuerung
 
 - Linker Daumen: Joystick, der dort erscheint, wo man aufsetzt

@@ -39,14 +39,18 @@ static func light(texture: Texture2D, color: Color, energy: float,
 	return result
 
 
-## Ebene, die unabhängig vom Licht leuchtet. [param draw] zeichnet darauf.
-## Mit [param on_ground] liegt sie unter allen Figuren, nicht nur der eigenen.
-static func layer(draw: Callable, on_ground := false) -> Node2D:
+static func unshaded() -> CanvasItemMaterial:
 	if _unshaded == null:
 		_unshaded = CanvasItemMaterial.new()
 		_unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return _unshaded
+
+
+## Ebene, die unabhängig vom Licht leuchtet. [param draw] zeichnet darauf.
+## Mit [param on_ground] liegt sie unter allen Figuren, nicht nur der eigenen.
+static func layer(draw: Callable, on_ground := false) -> Node2D:
 	var result := Node2D.new()
-	result.material = _unshaded
+	result.material = unshaded()
 	if on_ground:
 		result.z_index = GROUND_Z
 	result.draw.connect(draw.bind(result))

@@ -53,6 +53,9 @@ func _ready() -> void:
 	_controls.attack_pressed.connect(player.press_attack)
 	_controls.dodge_pressed.connect(player.press_dodge)
 	add_child(HitFeedback.new(player, camera))
+	var warm_up := WarmUp.new()
+	warm_up.position = player.position
+	$Screen/World.add_child(warm_up)
 	player.died.connect(_on_player_died)
 	if run.arrives_by_portal:
 		run.arrives_by_portal = false
