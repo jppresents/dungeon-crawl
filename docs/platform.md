@@ -4,6 +4,13 @@
 
 - Mobile first im Browser, zunächst als Versuch
 - Öffentliches Repo, Veröffentlichung über GitHub Pages
+- Auf dem Handy läuft das Spiel nur im Querformat und im Vollbild. Sonst pausiert es.
+
+### Startsperre
+
+`game/web/gate.js` zeigt den Hinweis, `start_gate.gd` pausiert das Spiel.
+Kann der Browser kein Vollbild (viele iPhones), genügt das Querformat. Am
+Desktop gibt es keine Sperre.
 
 ## Machbarkeit
 
@@ -21,7 +28,6 @@ Bildrate dort. Das ist das größte Risiko und kommt in Meilenstein 1 zuerst.
 
 ## Vorschlag: Steuerung
 
-- Querformat
 - Linker Daumen: Joystick, der dort erscheint, wo man aufsetzt
 - Rechter Daumen: Angriff, Ausweichen, höchstens zwei Fähigkeiten
 - **Zielhilfe**: Angriffe gehen auf den nächsten Gegner grob in Laufrichtung,

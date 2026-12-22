@@ -6,6 +6,10 @@ config/name="Dungeon Crawl"
 run/main_scene="res://levels/touch_test.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
+[autoload]
+
+StartGate="*res://web/start_gate.gd"
+
 [display]
 
 window/size/viewport_width=480

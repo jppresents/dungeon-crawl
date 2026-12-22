@@ -54,6 +54,7 @@ game/
   abilities/  Fähigkeiten und Effekte
   levels/     Generator, Räume
   ui/
+  web/        Browser-Anbindung
   assets/     Sprites, Tilesets, Sound
 tests/
 ```
