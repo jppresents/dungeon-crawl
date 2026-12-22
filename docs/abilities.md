@@ -28,10 +28,3 @@ Eine Fähigkeit ist eine Resource, zusammengesetzt aus Bausteinen:
 
 Für den Generator heißt das: Ein Hindernis auf dem Hauptweg darf nur
 erscheinen, wenn der Spieler die passende Fähigkeit hat oder vorher findet.
-
-## Offen
-
-- Woher kommen Fähigkeiten: Beute, Levelaufstieg, Auswahl nach Räumen?
-- Dauerhaft oder nur für den aktuellen Dungeon?
-- Freie Kombination oder feste Klassen?
-- Abklingzeit, Energie oder Ladungen?

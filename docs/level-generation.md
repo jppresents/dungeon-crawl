@@ -1,7 +1,7 @@
 # Levelgenerierung
 
 **Stand (22.12.2026):** Die erste Version ist vom Projektinhaber abgenommen und
-liegt auf `main`. Darauf bauen die nächsten Schritte unten auf.
+liegt auf `main`. Was noch fehlt, steht in [todo.md](../todo.md).
 
 ## Entschieden
 
@@ -96,20 +96,3 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
 - Derselbe Seed ergibt denselben Level
 
 Dazu läuft ein Testspieler zehn Level mit echter Kollision vom Start bis zum Boss.
-
-## Bekannte Lücken
-
-- Ein Neuladen der Seite verliert den Fortschritt.
-- Schwierigkeit, Wellen und Kerne sind erste Werte, noch nicht abgestimmt.
-
-## Vorschlag: nächste Schritte
-
-- Rätselräume (die Raumart fehlt noch im Generator)
-- Räume mit echten Items statt nur Kerne
-- Vorlagen als Szenen mit TileMapLayer, sobald es echte Grafik gibt
-- Händler und Ruheräume
-
-## Offen
-
-- Welche Rätsel, und wie wichtig sind sie gegenüber Kämpfen?
-- Welche Items findet man im Dungeon?

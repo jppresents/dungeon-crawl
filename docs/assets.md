@@ -102,10 +102,3 @@ Jeder Actor hat eine eigene Darstellungsszene. Die Logik meldet nur Zustände wi
 
 Jedes fremde oder KI-erzeugte Asset kommt mit Quelle und Lizenz in
 `game/assets/CREDITS.md`.
-
-## Offen
-
-- Läuft das Licht auf dem Handy flüssig?
-- Eigene Grafik oder fertiges Paket als Ziel?
-- Ist KI-erzeugte Grafik in Ordnung?
-- Musik und Soundeffekte: Quelle und Stil?
