@@ -9,3 +9,6 @@
     (`dungeon_config.tres`). Jedes Schloss braucht eine Abzweigung für seinen Schlüssel.
   - Zu klären: Wie viele Schlösser passen zu welcher Länge? Soll auch bei nur einem
     Schloss die Farbe wechseln? Ab fünf Schlössern wiederholen sich die Farben.
+- **Endbosse mit 4 Fähigkeiten im Dungeon**: Bisher haben sie dort immer 3.
+  - Schon da: Der Testraum kann es ("4 Skills"), im Code `BossRoster.final(..., true)`.
+  - Zu klären: Ab welchem Level? Dafür fehlt noch ein Schwierigkeitsgrad.

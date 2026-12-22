@@ -155,6 +155,9 @@ Umgesetzt in `game/actors/bosses/`, die Werte sind Startwerte zum Abstimmen.
 - Leben: 10 und 18. Mit Geodenkopf 12, danach zwei Hälften mit je 6.
 - **Vorschlag**: Körper wie der Zwischenboss desselben Dungeons, dann kennt man zwei
   Fähigkeiten schon. Im Dungeon vorerst immer 3 Fähigkeiten, 4 erst in schwereren.
+- Köpfe müssen sichtbar im Körper stecken, nie schweben (Wunsch des Projektinhabers). Wie
+  tief, steht je Kopf in `SINK` in `boss_view.gd`. Nur die Kuppel sitzt auf Federn.
+- Beim Eingraben verraten ihn mehrere kleine, wandernde Hügel statt eines großen (ebenso).
 - Neue Fähigkeit: Unterklasse von `BossSkill` und eine `.tres` in `skills/`, Warnung und
   Teile in `boss_view.gd`. Neuer Boss: `.tres` in `data/`, Eintrag in `boss_roster.gd`,
   Teile in `tools/make_boss_sprites.py`. Prüfung in `run_boss_tests.gd`.
