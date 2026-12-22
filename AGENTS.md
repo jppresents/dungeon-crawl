@@ -1,0 +1,79 @@
+# Dungeon Crawl
+
+Action-Dungeon-Crawler in Echtzeit, von oben gesehen, mit generierten Leveln.
+Vorbilder: Hades, Diablo und die alten Zeldas (Game Boy, SNES).
+
+**Stand:** Planung. Es gibt noch keinen Code.
+
+## So lesen wir die Dokumente
+
+- **Entschieden**: vom Projektinhaber festgelegt. Nur nach Rücksprache ändern.
+- **Vorschlag**: Arbeitshypothese, noch nicht bestätigt.
+- **Offen**: muss noch geklärt werden.
+
+Wird etwas entschieden, wandert es im selben Commit nach "Entschieden".
+Details stehen nur im Themendokument, hier steht nur der Überblick.
+
+| Thema | Dokument |
+|---|---|
+| Levelgenerierung | [docs/level-generation.md](docs/level-generation.md) |
+| Kampf und Gegner | [docs/combat.md](docs/combat.md) |
+| Fähigkeiten | [docs/abilities.md](docs/abilities.md) |
+| Fortschritt, Tod, Beute | [docs/progression.md](docs/progression.md) |
+| Grafik und Sound | [docs/assets.md](docs/assets.md) |
+
+## Entschieden
+
+- Echtzeit-Action
+- Engine: Godot
+- Grafik: Pixel-Art zum Start. Ein späterer Stilwechsel muss möglich bleiben.
+- Level werden generiert
+- Tod setzt den Fortschritt nicht zwingend zurück
+
+## Vorschlag: Technik
+
+- Godot 4.8, GDScript mit statischen Typen
+- Compatibility-Renderer: genügt für 2D und läuft auch in der Cloud-Umgebung
+- Interne Auflösung 480x270, ganzzahlig skaliert (x4 = 1920x1080)
+- **Logik und Darstellung trennen.** Schaden, Zustände und Trefferflächen hängen
+  nie von Sprites oder Animationsbildern ab. So bleibt der Grafikstil austauschbar.
+- **Inhalte als Daten.** Gegner, Fähigkeiten, Items und Räume sind Godot-Resources
+  (`.tres`) oder Szenen, keine Sonderfälle im Code.
+- **Zufall nur mit Seed.** Generierung und Beute nutzen eigene
+  `RandomNumberGenerator`-Instanzen, damit sich jeder Level reproduzieren lässt.
+
+Geplante Struktur:
+
+```
+game/
+  core/       Zustände, Schaden, Speichern
+  actors/     Spieler, Gegner
+  abilities/  Fähigkeiten und Effekte
+  levels/     Generator, Räume
+  ui/
+  assets/     Sprites, Tilesets, Sound
+tests/
+```
+
+## Vorschlag: Meilensteine
+
+1. **Spielgefühl**: ein Testraum, Bewegung, Angriff, Ausweichen, ein Gegner.
+   Nur Platzhaltergrafik. Weiter geht es erst, wenn sich das gut anfühlt.
+2. **Ein Dungeon**: generierter Level mit Start, Räumen, Türen und Ausgang
+3. **Spielschleife**: Beute, Tod, Rückkehr, Speichern
+4. **Vielfalt**: mehr Fähigkeiten, Gegner, Raumtypen und ein Boss
+5. **Look**: echte Grafik, Effekte, Sound
+
+## Testen
+
+- Logik und Generator: automatisch mit `godot --headless`
+- Optik: Screenshots über `xvfb-run` mit `--rendering-driver opengl3`
+  (in der Cloud-Umgebung mit Godot 4.8 ausprobiert, rendert in Software)
+- Spielgefühl: nur durch den Projektinhaber am eigenen Rechner
+
+## Offen
+
+- Zielplattformen: Desktop, Web, Mobil?
+- Eingabe: Gamepad, Tastatur, Maus? Hängt am Zielen, siehe Kampf.
+- Setting, Stimmung und Name
+- Nur Einzelspieler? Koop müsste von Anfang an eingeplant werden.
