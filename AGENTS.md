@@ -3,9 +3,18 @@
 Action-Dungeon-Crawler in Echtzeit, von oben gesehen, mit generierten Leveln.
 Vorbilder: Hades, Diablo und die alten Zeldas (Game Boy, SNES).
 
-**Stand:** Meilensteine 1 und 2 parallel. Das Spielgefühl wird im Kampfraum
-abgestimmt, dazu gibt es eine erste Version des generierten Dungeons.
-Veröffentlicht wird unter <https://jppresents.github.io/dungeon-crawl/>.
+**Stand:** Meilensteine 1 und 2 parallel.
+
+- **Kampfgefühl** wird im Testraum abgestimmt (`game/levels/combat_room.gd`).
+- **Dungeon-Generierung** gibt es in einer ersten spielbaren Version
+  (`game/levels/dungeon/`): 6 bis 8 zusammenhängende Räume, Schlüssel und
+  Schloss, Miniboss, Boss, Portal, Karte. Überlegungen, Aufbau und was noch
+  fehlt: [docs/level-generation.md](docs/level-generation.md).
+- Das Startmenü führt zu beidem.
+
+Veröffentlicht wird `main` unter <https://jppresents.github.io/dungeon-crawl/>,
+offene Branches als Vorschau unter
+<https://jppresents.github.io/dungeon-crawl/vorschau/>.
 
 ## So lesen wir die Dokumente
 
@@ -54,7 +63,7 @@ game/
   core/       Zustände, Schaden, Speichern
   actors/     Spieler, Gegner
   abilities/  Fähigkeiten und Effekte
-  levels/     Generator, Räume
+  levels/     Testraum, in dungeon/ Generator und Räume
   ui/
   web/        Browser-Anbindung
   assets/     Sprites, Tilesets, Sound

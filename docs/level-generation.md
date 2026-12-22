@@ -15,6 +15,20 @@
 - Zunächst 6 bis 8 Räume. Die Länge bleibt einstellbar.
 - Nach dem Tod bleibt der Level gleich, siehe [progression.md](progression.md).
 
+## Überlegungen dahinter
+
+- **Warum erst ein Baum?** Ob ein Schlüssel vor seiner Tür erreichbar ist, lässt
+  sich am Baum sicher festlegen. Im fertigen Grundriss müsste man es suchen.
+  Schlösser liegen nur auf dem Hauptweg, damit man jeden Schlüssel wirklich braucht.
+- **Warum handgebaute Räume?** So bleiben Kämpfe gut spielbar. Der Zufall
+  bestimmt Auswahl, Anordnung und Gegner, nicht einzelne Kacheln.
+- **Warum schließende Türen und eine Gegnersperre?** Gegner haben keine
+  Wegfindung. Bleiben sie im Raum und sind Hindernisse rund, brauchen sie keine.
+- **Warum liegen Portale neben der Raummitte?** Durch die Mitte führen alle Wege.
+  Dort lief der Testspieler ungewollt hinein.
+- **Warum Plan und Szene trennen?** Der Plan lässt sich ohne Spiel über tausende
+  Seeds prüfen und später als Seed plus Fortschritt speichern.
+
 ## Umgesetzt
 
 Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
@@ -26,6 +40,27 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
    Geht das nicht auf, wird mit demselben Zufall neu geplant.
 4. **Vorlagen wählen** nach Raumart
 5. **Befüllen**: Wellen, Wachen, Schlüssel, Herzen. Nach dem Miniboss ist es schwerer.
+
+| Datei | Aufgabe |
+|---|---|
+| `dungeon_generator.gd` | plant Baum, Schlösser, Platz und Inhalt aus Einstellungen und Seed |
+| `dungeon_layout.gd`, `room_plan.gd` | der fertige Plan als Daten, samt Lage von Türen und Gängen |
+| `dungeon.gd` | baut die Szene, verbindet Räume, Schlösser, Portale, Tod und nächsten Level |
+| `dungeon_room.gd` | ein Raum: Wände, Gitter, Wellen |
+| `dungeon_run.gd` | was den Tod übersteht: Schlüssel, offene Schlösser, Karte, Miniboss |
+| `door.gd`, `pickup.gd`, `portal.gd` | Gitter und Schloss, Schlüssel und Herz, Portal |
+| `game/ui/dungeon_hud.gd` | Karte und Schlüssel in der Anzeige |
+
+| Raumart | Türen | Inhalt |
+|---|---|---|
+| Start | offen | leer, später Portal zum Miniboss |
+| Durchgang | offen | 1 bis 2 wartende Gegner |
+| Kampf | zu bis zum Sieg | 2 Wellen, nach dem Miniboss 3, dann kleines Herz |
+| Item | offen | bewachter Schlüssel oder großes Herz |
+| Miniboss | zu bis zum Sieg | großes Herz, Portal zum Start |
+| Boss | zu bis zum Sieg | Ausgang in einen neuen Dungeon |
+
+Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem Sieg.
 
 | Anpassen | Wo |
 |---|---|
@@ -52,6 +87,14 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
 - Derselbe Seed ergibt denselben Level
 
 Dazu läuft ein Testspieler zehn Level mit echter Kollision vom Start bis zum Boss.
+
+## Bekannte Lücken
+
+- Miniboss und Boss sind nur größere Nahkämpfer.
+- Ein Neuladen der Seite verliert den Fortschritt.
+- Schwierigkeit ist noch nicht von Hand getestet.
+- Trefferpause und Kamerawackeln stehen doppelt in `dungeon.gd` und
+  `combat_room.gd`. Zusammenlegen, sobald das Kampfgefühl steht.
 
 ## Vorschlag: nächste Schritte
 
