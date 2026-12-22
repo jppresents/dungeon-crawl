@@ -23,8 +23,8 @@ mit Handy-Emulation:
 - Der Download der leeren Engine ist komprimiert knapp 10 MB groß
   (unkomprimiert 32 MB)
 
-Noch nicht geprüft: echte Handys, vor allem Safari auf dem iPhone, und die
-Bildrate dort. Das ist das größte Risiko und kommt in Meilenstein 1 zuerst.
+Auf iPad (Safari) und Android geprüft: Licht und erster Schlag in Ordnung.
+Noch offen: iPhone und die Bildrate über längere Zeit.
 
 ### Eigenheiten im Browser
 
