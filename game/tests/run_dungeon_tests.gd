@@ -79,6 +79,24 @@ func test_portals_are_out_of_the_way() -> void:
 					"%s: Portal ist frei" % template.resource_path.get_file())
 
 
+func test_weapon_spots_are_free() -> void:
+	check(Dungeon.WEAPONS.size() == Dungeon.WEAPON_SPOTS.size(), "ein Platz je Waffe")
+	var lane := DungeonLayout.DOOR_WIDTH / 2 + WeaponPickup.REACH
+	for i in Dungeon.WEAPON_SPOTS.size():
+		var spot := Dungeon.WEAPON_SPOTS[i]
+		check(absf(spot.x) > lane and absf(spot.y) > lane, "%s liegt neben den Laufwegen" % spot)
+		check(spot.distance_to(Dungeon.PORTAL_OFFSET) > Portal.LEAVE_DISTANCE + WeaponPickup.REACH,
+			"%s liegt neben dem Portal" % spot)
+		for other in Dungeon.WEAPON_SPOTS.slice(i + 1):
+			check(spot.distance_to(other) > WeaponPickup.LEAVE_DISTANCE + WeaponPickup.REACH,
+				"%s hat Abstand zu %s" % [spot, other])
+		for template in CONFIG.templates:
+			if Kind.START in template.kinds:
+				check(Rect2(-template.size / 2, template.size).grow(-20).has_point(spot), "im Raum")
+				for pillar in template.pillars:
+					check(spot.distance_to(pillar) > template.pillar_radius + 14, "nicht in Säule")
+
+
 # --- Generator ---
 
 func test_same_seed_same_level() -> void:
@@ -311,6 +329,55 @@ func test_play_through() -> void:
 	check(dungeon.current.plan.kind == Kind.START, "neuer Level beginnt am Start")
 	check(dungeon.player.is_warping(), "Spieler erscheint aus dem Portal")
 	check(await until(func() -> bool: return not dungeon.player.is_warping(), 60), "und ist dann da")
+
+
+func weapons_on_floor() -> Array[WeaponPickup]:
+	var result: Array[WeaponPickup] = []
+	result.assign(dungeon.rooms[0].get_children().filter(
+		func(node: Node) -> bool: return node is WeaponPickup))
+	return result
+
+
+func test_weapon_swap() -> void:
+	await open_level(1)
+	var player := dungeon.player
+	var center := player.global_position
+	var sword := player.weapon
+	check(sword.title == "Schwert", "beginnt mit dem Schwert")
+	check(weapons_on_floor().size() == Dungeon.WEAPONS.size() - 1, "alle anderen liegen da")
+	var pickup := weapons_on_floor()[0]
+	var found := pickup.weapon
+	check(await walk(pickup.global_position), "Waffe erreichbar")
+	check(player.weapon == found and pickup.weapon == sword, "getauscht, die alte liegt da")
+	check(player.attack_data == found.attack, "Angriff der neuen Waffe")
+	await until(func() -> bool: return false, 60)
+	check(player.weapon == found, "Stehenbleiben tauscht nicht zurück")
+	check(await walk(center) and await walk(pickup.global_position), "weg und wieder hin")
+	check(player.weapon == sword and pickup.weapon == found, "zurückgetauscht")
+	await walk(center)
+	await walk(pickup.global_position)
+
+	var hit := AttackData.new()
+	hit.damage = 999
+	var old := dungeon
+	player.receive_hit(hit, Vector2.ZERO)
+	await _wait_for_scene(old)
+	check(dungeon.player.weapon == found, "Waffe bleibt nach dem Tod")
+	check(weapons_on_floor().all(func(other: WeaponPickup) -> bool: return other.weapon != found),
+		"die getragene liegt nicht noch einmal da")
+	old = dungeon
+	dungeon._next_level()
+	await _wait_for_scene(old)
+	check(dungeon.player.weapon == found, "Waffe bleibt im nächsten Dungeon")
+
+
+func test_arrow_wakes_waiting_enemy() -> void:
+	await open_level(1)
+	var room := dungeon.rooms[Dungeon.run.layout.first_of(Kind.TRAVEL).id]
+	var foe := room._enemies[0]
+	check(not foe.is_physics_processing(), "wartet")
+	foe.receive_hit(AttackData.new(), foe.global_position + Vector2.LEFT)
+	check(foe.is_physics_processing(), "wehrt sich nach einem Treffer")
 
 
 func test_hit_feedback() -> void:

@@ -5,6 +5,7 @@
 # von Level 25.
 # ./start.sh teleport startet neben dem schon aktiven Portal zum Miniboss, auch
 # hier geht eine Levelnummer.
+# ./start.sh weapons startet den Testraum mit Gegnern und allen Waffen am Boden.
 # Ein anderes Godot lässt sich mit GODOT=/pfad/zu/godot ./start.sh wählen.
 set -euo pipefail
 dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
@@ -35,6 +36,11 @@ if [[ "${1:-}" == map || "${1:-}" == teleport ]]; then
 		exit 1
 	fi
 	set -- --script "res://tests/${mode}_preview.gd" ${seed:+-- "$seed"}
+fi
+
+if [[ "${1:-}" == weapons ]]; then
+	shift
+	set -- --script res://tests/weapons_preview.gd "$@"
 fi
 
 exec "$godot" --path "$dir/game" --resolution 1440x810 "$@"

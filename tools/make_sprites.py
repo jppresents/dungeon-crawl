@@ -28,6 +28,8 @@ FLOOR = ("#4a4750", "#5a5660", "#66626b", "#75707a")
 GAP = "#38353f"
 STEEL = ("#8c9db3", "#eaf2f5")
 BRASS = ("#a8702f", "#ffcf6b")
+WOOD = ("#6b4636", "#6b4636")
+HEAD = ("#4d5674", "#93a2b8")  # Hammerkopf: Stein der Wächter
 GOLD = ("#a8702f", "#ffc24d", "#fff0b8")
 MOSS = ("#33543f", "#4d7a4c", "#7ba35a")
 
@@ -188,36 +190,145 @@ def floor_decor():
     save("floor_decor", sheet)
 
 
-def sword():
-    """Schwert in 32 Richtungen, beginnend rechts, im Uhrzeigersinn. Vorgezeichnet
+def turned(name, size, shape):
+    """Waffe in 32 Richtungen, beginnend rechts, im Uhrzeigersinn. Vorgezeichnet
     statt im Spiel gedreht, damit das Pixelraster sauber bleibt. Der Griff liegt
     in der Mitte jeder Zelle."""
-    size, steps, tip = 56, 32, 24
+    steps = 32
     sheet, _ = canvas(size * steps, size)
     for step in range(steps):
-        angle = math.tau * step / steps
-        cos, sin = math.cos(angle), math.sin(angle)
-        filled = {}
-        for y in range(size):
-            for x in range(size):
-                dx, dy = x - size / 2 + 0.5, y - size / 2 + 0.5
-                along, across = dx * cos + dy * sin, dy * cos - dx * sin
-                # Licht kommt von oben: die obere Kante der Klinge ist hell.
-                lit = across * cos < 0 or (abs(cos) < 0.1 and across * sin > 0)
-                if 4.5 <= along <= tip and abs(across) <= min(2.1, (tip - along) * 0.7 + 0.4):
-                    filled[x, y] = STEEL[1] if lit else STEEL[0]
-                elif 2.5 <= along < 4.5 and abs(across) <= 4.2:
-                    filled[x, y] = BRASS[1] if lit else BRASS[0]
-                elif -4 <= along < 2.5 and abs(across) <= 1.1:
-                    filled[x, y] = "#6b4636"
         cell, draw = canvas(size, size)
-        for x, y in filled:
-            for neighbor in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                draw.point(neighbor, INK)
-        for point, color in filled.items():
-            draw.point(point, color)
+        draw_weapon(cell, draw, shape, math.tau * step / steps)
         sheet.paste(cell, (size * step, 0))
-    save("sword", sheet)
+    save(name, sheet)
+
+
+def draw_weapon(cell, draw, shape, angle):
+    """shape(along, across) nennt je Punkt die Farben (dunkel, hell) oder None,
+    along zählt vom Griff zur Spitze."""
+    size = cell.width
+    cos, sin = math.cos(angle), math.sin(angle)
+    filled = {}
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - size / 2 + 0.5, y - size / 2 + 0.5
+            along, across = dx * cos + dy * sin, dy * cos - dx * sin
+            # Licht kommt von oben: die obere Kante der Klinge ist hell.
+            lit = across * cos < 0 or (abs(cos) < 0.1 and across * sin > 0)
+            colors = shape(along, across)
+            if colors:
+                filled[x, y] = colors[lit]
+    for x, y in filled:
+        for neighbor in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            draw.point(neighbor, INK)
+    for point, color in filled.items():
+        draw.point(point, color)
+
+
+def on_floor(name, shape, scale=1.0, shorten=0.0, angles=(-45,)):
+    """Die Waffe, wie sie am Boden liegt. Dort sind alle ungefähr gleich groß:
+    Lange Schäfte werden um shorten gekürzt, der Rest um scale vergrößert."""
+    def resized(along, across):
+        along, across = along / scale, across / scale
+        return shape(along if along > 6 else along - shorten, across)
+
+    cell, draw = canvas(96, 96)
+    for angle in angles:
+        draw_weapon(cell, draw, resized, math.radians(angle))
+    save(f"{name}_floor", cell.crop(cell.getbbox()))
+
+
+def weapons():
+    """Klingen enden so weit vor dem Griff, dass sie mit der Handbewegung aus
+    player_view.gd genau an die Reichweite des Angriffs kommen."""
+    def blade(tip, width):
+        return lambda along, across: abs(across) <= min(width, (tip - along) * 0.7 + 0.4)
+
+    def sword(along, across):
+        if 4.5 <= along <= 24 and blade(24, 2.1)(along, across):
+            return STEEL
+        if 2.5 <= along < 4.5 and abs(across) <= 4.2:
+            return BRASS
+        if -4 <= along < 2.5 and abs(across) <= 1.1:
+            return WOOD
+
+    def dagger(along, across):
+        if 2.5 <= along <= 13 and blade(13, 1.6)(along, across):
+            return STEEL
+        if 1 <= along < 2.5 and abs(across) <= 2.8:
+            return BRASS
+        if -3 <= along < 1 and abs(across) <= 1.1:
+            return WOOD
+
+    def spear(along, across):
+        if 30 <= along <= 40 and abs(across) <= min(3.2, (40 - along) * 0.55 + 0.4):
+            return STEEL
+        if 28 <= along < 30 and abs(across) <= 2.2:
+            return BRASS
+        if -16 <= along < 28 and abs(across) <= 1.1:
+            return WOOD
+
+    def hammer(along, across):
+        if 18 <= along <= 28 and abs(across) <= 8.5:
+            return BRASS if 5 <= abs(across) <= 6.5 else HEAD
+        if -7 <= along < 18 and abs(across) <= 1.3:
+            return WOOD
+
+    def scythe(along, across):
+        # Sichel zwischen zwei Kreisen, die Spitze zeigt in Schlagrichtung.
+        outer = math.hypot(along - 13, across - 5)
+        inner = math.hypot(along - 8.5, across - 6)
+        if across >= -1.5 and along >= 13 and outer <= 18 and inner > 17:
+            return STEEL
+        if 24 <= along <= 27 and abs(across) <= 2.2:
+            return BRASS
+        if -14 <= along < 25 and abs(across) <= 1.1:
+            return WOOD
+
+    def bow(along, across):
+        bend = 3.5 - across * across / 18
+        if abs(across) <= 2 and abs(along - bend) <= 1.6:
+            return BRASS
+        if abs(across) <= 13 and abs(along - bend) <= 1.3 + abs(across) * 0.05:
+            return WOOD
+        if abs(across) <= 12 and abs(along + 6) <= 0.5:
+            return STEEL
+
+    def crossbow(along, across):
+        bend = 9 - across * across / 16
+        if abs(across) <= 1.6 and 7 <= along <= 10.5:
+            return BRASS
+        if abs(across) <= 10 and abs(along - bend) <= 1.4:
+            return HEAD
+        if -9 <= along < 9 and abs(across) <= (2.1 if along < -4 else 1.4):
+            return WOOD
+        if abs(across) <= 9 and abs(along - 3) <= 0.5:
+            return STEEL
+
+    def arrow(along, across):
+        if 5 <= along <= 10 and abs(across) <= (10 - along) * 0.5 + 0.4:
+            return GOLD[1:]
+        if -9 <= along <= -5 and abs(across) <= 1.7:
+            return STEEL
+        if -8 <= along < 5 and abs(across) <= 0.6:
+            return WOOD
+
+    turned("sword", 56, sword)
+    turned("daggers", 32, dagger)
+    turned("spear", 84, spear)
+    turned("hammer", 64, hammer)
+    turned("scythe", 72, scythe)
+    turned("bow", 36, bow)
+    turned("crossbow", 32, crossbow)
+    turned("arrow", 24, arrow)
+
+    on_floor("sword", sword)
+    on_floor("daggers", lambda along, across: dagger(along * 0.6 + 5, across * 0.9), angles=(-135, -45))
+    on_floor("spear", lambda along, across: spear(along + 14, across), 0.9, 23)
+    on_floor("hammer", hammer, 0.75)
+    on_floor("scythe", scythe, 0.75, 6)
+    on_floor("bow", bow)
+    on_floor("crossbow", crossbow, 1.2)
 
 
 def key():
@@ -503,7 +614,7 @@ if __name__ == "__main__":
     guardian("miniboss", RUST, 1.5)
     guardian("boss", OBSIDIAN, 2.0)
     turret()
-    sword()
+    weapons()
     key()
     door()
     core()

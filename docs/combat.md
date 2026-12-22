@@ -3,6 +3,9 @@
 ## Entschieden
 
 - Echtzeit, direkte Steuerung
+- Mehrere Hauptwaffen mit eigenem Gefühl, man trägt immer genau eine. Beim Aufheben
+  fällt die alte auf den Boden, so kann man zurücktauschen.
+- Vorerst liegen alle Waffen im Startraum.
 - Die Kamera folgt dem Spieler, damit nie unter den Bedienelementen gekämpft wird
 
 ## Umgesetzt im Testraum
@@ -26,8 +29,32 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 - Treffer bringen Gegner ins Stocken, unterbrechen aber keinen begonnenen Schlag
 - Gegner haben keine Wegfindung. Hindernisse sind deshalb vorerst rund.
 
-Werte zum Abstimmen: `slash.tres`, `swing.tres` und `shot.tres` für die Angriffe,
+Werte zum Abstimmen: `actors/player/weapons/` für die Waffen, `swing.tres` und `shot.tres` für die Gegner,
 `player.gd` für die Rolle, die Szenen der Figuren für Leben und Tempo.
+
+## Hauptwaffen
+
+Umgesetzt, die Werte sind Startwerte zum Abstimmen.
+
+| Waffe | Schaden | Dauer | Reichweite | Besonderheit |
+|---|---|---|---|---|
+| Schwert | 1 | 0,32 s | 36 | Startwaffe, Bogen 120° |
+| Dolche | 1 | 0,2 s | 24 | schnell, kaum Rückstoß |
+| Speer | 1 | 0,4 s | 60 | schmaler Stich, trifft hintereinander |
+| Kriegshammer | 3 | 0,95 s | 40 | holt lange aus, riesiger Rückstoß |
+| Sense | 2 | 0,75 s | 42 | Rundumschlag |
+| Bogen | 1 | 0,55 s | bis zur Wand | zielt nur bei freier Sicht |
+| Armbrust | 3 | 1,5 s | bis zur Wand | schießt sofort, lädt danach lange nach |
+
+- Drüberlaufen tauscht. Dieselbe Stelle tauscht erst wieder, wenn man weggegangen ist.
+  In Schlag, Rolle und Teleport wird nicht getauscht. In der Nähe steht der Name.
+- `./start.sh weapons` öffnet den Testraum mit Gegnern und allen Waffen.
+- Eine neue Waffe ist eine `.tres` mit `WeaponData`, ein Sprite in `weapons()` in
+  `tools/make_sprites.py` und ein Eintrag samt Platz in `dungeon.gd`.
+- Pfeile fliegen auch in Nachbarräume. Getroffene Gegner wachen dort auf.
+
+Ideen für später: **Magierstab** (langsame Kugel mit Flächenschaden) und **Wurfklinge**
+(fliegt hin und zurück, bis dahin ist man unbewaffnet).
 
 ## Vorschlag: Grundregeln
 
@@ -71,4 +98,4 @@ Kamerawackeln und Blitzen sind abschaltbar (`game_feel.gd`, noch ohne Menü).
 - Bleibt die Zielhilfe so, oder reine Blickrichtung?
 - Tempo: eher bedächtig oder eher schnell?
 - Ausweichrolle, Schild oder beides?
-- Ein Kampfstil oder mehrere Waffen mit eigenem Gefühl?
+- Wo findet man Waffen später, wenn sie nicht mehr im Startraum liegen?

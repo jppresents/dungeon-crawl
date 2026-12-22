@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://actors/player/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/hammer.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/hammer_floor.png" id="4"]
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2")
+windup = 0.4
+active = 0.1
+recovery = 0.45
+damage = 3
+knockback = 420.0
+reach = 40.0
+arc_degrees = 110.0
+lunge = 40.0
+
+[resource]
+script = ExtResource("1")
+title = "Kriegshammer"
+attack = SubResource("attack")
+sheet = ExtResource("3")
+floor_sprite = ExtResource("4")

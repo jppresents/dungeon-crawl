@@ -95,6 +95,8 @@ func _spawn(group: Array, awake: bool) -> void:
 		enemy.position = plan.center + spawns[i]
 		enemy.collision_mask |= ENEMY_BARRIER
 		enemy.died.connect(_on_enemy_died)
+		# Ein Pfeil aus dem Nachbarraum weckt wartende Gegner.
+		enemy.hurt.connect(enemy.set_physics_process.bind(true))
 		enemy.visible = visible
 		actors.add_child(enemy)
 		enemy.set_physics_process(awake)
