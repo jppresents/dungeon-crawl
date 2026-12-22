@@ -17,7 +17,7 @@
 - Wächterstein, Schwarm und Schläfer werden keine Bosse.
 - Stärkere Gegner und Bosse erkennt man an zwei getrennten Stufen von 0 bis 3: Das
   Material zeigt mehr Leben (Basalt, Eisen, Obsidian), Aufsätze zeigen mehr Schaden
-  (Dornen, Hörner, große glühende Hörner). Die Größe bleibt gleich.
+  und schnellere Angriffe (Dornen, Hörner, große glühende Hörner). Die Größe bleibt gleich.
 
 ## Umgesetzt im Testraum
 
@@ -144,6 +144,9 @@ Regeln für neue Gegner:
 Startwerte zum Abstimmen.
 
 - Leben: je Stufe halb so viel mehr wie auf Stufe 0, aufgerundet und mindestens eins.
+- Tempo: je Schadensstufe sind Angriffe 10 % schneller, auf Stufe 3 also 30 %. Das gilt für
+  Ausholen, Erholung und die Pausen dazwischen. Trefferphase, Geschosse und Benommenheit
+  bleiben gleich, damit Reichweiten und Warnflächen stimmen.
 - Schaden: je Stufe einer mehr. Die Explosion des Kernsprengers wächst nur gegen den Spieler.
 - Gerufene Splitterlinge und Hälften erben beide Stufen.
 - Der Wächterstein greift nicht an und trägt deshalb nie Aufsätze.

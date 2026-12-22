@@ -16,6 +16,8 @@ const STEER_ANGLES: Array[float] = [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1]
 
 ## Höchste Lebens- und Schadensstufe.
 const MAX_TIER := 3
+## So viel schneller greift er je Schadensstufe an.
+const TIER_PACE := 0.1
 
 @export var attack_cooldown := 0.5
 @export var stagger_time := 0.22
@@ -25,7 +27,7 @@ const MAX_TIER := 3
 ## Härteres Material: je Stufe halb so viel Leben mehr, mindestens eins.
 ## Beide Stufen müssen feststehen, bevor der Gegner in den Raum kommt.
 @export_range(0, MAX_TIER) var health_tier := 0
-## Dornen und Hörner: je Stufe ein Schaden mehr.
+## Dornen und Hörner: je Stufe ein Schaden mehr und etwas schnellere Angriffe.
 @export_range(0, MAX_TIER) var damage_tier := 0
 
 ## Fläche des Raums. Wer springt, landet darin. Leer heißt unbegrenzt.
@@ -43,17 +45,27 @@ var _side := 1.0
 func _ready() -> void:
 	max_health = maxi(max_health + health_tier, ceili(max_health * (1.0 + 0.5 * health_tier)))
 	attack_data = sharpened(attack_data)
+	attack_cooldown /= pace()
 	super()
 	_stagger_left = spawn_delay
 	_corpse_left = corpse_time
 
 
-## Der Angriff mit dem Schaden dieser Stufe. Was keinen macht, bleibt harmlos.
+## Angriffstempo dieser Schadensstufe, 1 ist normal.
+func pace() -> float:
+	return 1.0 + TIER_PACE * damage_tier
+
+
+## Der Angriff mit Schaden und Tempo dieser Stufe. Was keinen Schaden macht, bleibt
+## harmlos. Die Trefferphase bleibt gleich lang, an ihr hängt, wie weit ein Ansturm reicht.
 func sharpened(data: AttackData) -> AttackData:
-	if data == null or damage_tier == 0 or data.damage == 0:
+	if data == null or damage_tier == 0:
 		return data
 	var result: AttackData = data.duplicate()
-	result.damage += damage_tier
+	if data.damage:
+		result.damage += damage_tier
+	result.windup /= pace()
+	result.recovery /= pace()
 	return result
 
 

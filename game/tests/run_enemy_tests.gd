@@ -371,6 +371,25 @@ func test_enemy_type_damage_tier_hurts_more() -> void:
 		check(player.health == 47, "%s trifft mit 3, Leben ist %d" % [name, player.health])
 
 
+## Von einem Angriff zum nächsten, gegen jemanden, der stehen bleibt.
+func test_enemy_type_damage_tier_attacks_faster() -> void:
+	for name: StringName in [&"melee", &"ranged", &"mortar", &"stomper"]:
+		var ticks: Array[int] = []
+		for tier: int in [0, 3]:
+			await _open_room()
+			var foe := EnemyRoster.create(name, CENTER + Vector2(85 if name != &"melee" else 25, 0), 0, tier)[0]
+			foe.arena = Rect2(Vector2.ZERO, CombatRoom.SIZE)
+			player.get_parent().add_child(foe)
+			await until(in_phase(foe, Phase.WINDUP), 600)
+			await until(in_phase(foe, Phase.NONE), 600)
+			var began := Engine.get_physics_frames()
+			await until(in_phase(foe, Phase.WINDUP), 600)
+			await until(in_phase(foe, Phase.NONE), 600)
+			ticks.append(Engine.get_physics_frames() - began)
+		var ratio := float(ticks[0]) / ticks[1]
+		check(ratio > 1.2 and ratio < 1.35, "%s greift auf Stufe 3 öfter an, %.2f-mal so oft" % [name, ratio])
+
+
 func test_enemy_type_spawned_inherit_tiers() -> void:
 	var foe := EnemyRoster.create(&"splitter", CENTER + Vector2(100, 0), 2, 3)[0]
 	foe.arena = Rect2(Vector2.ZERO, CombatRoom.SIZE)

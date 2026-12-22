@@ -270,6 +270,10 @@ func test_boss_type_tiers() -> void:
 			var data := plain.skills[i].data
 			if data and data.damage:
 				check(strong.skills[i].data.damage == data.damage + 3, "%s: %s trifft härter" % [name, plain.skills[i].id])
+			if data:
+				check(is_equal_approx(strong.skills[i].data.windup * 1.3, data.windup)
+					and is_equal_approx(strong.skills[i].cooldown * 1.3, plain.skills[i].cooldown)
+					and strong.skills[i].data.active == data.active, "%s: %s ist schneller" % [name, plain.skills[i].id])
 		plain.free()
 		strong.free()
 
