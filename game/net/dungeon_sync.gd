@@ -75,6 +75,8 @@ func start_position() -> Vector2:
 func status() -> String:
 	if not _session.net.is_online():
 		return "Verbindung weg"
+	if _session.role == Coop.Role.SEARCHING:
+		return "Host weg"
 	return "%d Spieler%s" % [_avatars.size() + 1, "  Host" if _session.is_host() else ""]
 
 
@@ -91,7 +93,8 @@ func _physics_process(delta: float) -> void:
 		Coop.Role.GUEST:
 			_follow()
 		Coop.Role.SEARCHING:
-			_on_host_lost()
+			if _session.may_take_over():
+				_take_over()
 	if _leaving:
 		return
 	_update_avatars()
@@ -192,7 +195,8 @@ func _make_world() -> WorldState:
 
 func _follow() -> void:
 	var world := _session.world
-	if world.epoch != _session.epoch or world.level_seed != Dungeon.run.layout.level_seed:
+	# Wer als Host geschlafen hat, muss seinen veralteten Stand verwerfen.
+	if _session.just_joined or world.epoch != _session.epoch or world.level_seed != Dungeon.run.layout.level_seed:
 		_change_level(world)
 		return
 	if world != _applied:
@@ -248,8 +252,14 @@ func _move_puppets() -> void:
 				enemy.show_state(before, after, history.fraction, _seconds(history))
 
 
-func _on_host_lost() -> void:
-	_open_lobby()
+## Der Host ist weg und dieser Spieler der Nächste: Aus den Puppen werden echte Gegner.
+func _take_over() -> void:
+	if _applied == null:
+		_open_lobby()
+		return
+	_session.take_over()
+	for room in dungeon.rooms:
+		room.take_over(dungeon.is_occupied(room))
 
 
 func _open_lobby() -> void:

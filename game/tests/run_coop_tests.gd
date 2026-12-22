@@ -347,3 +347,82 @@ func test_two_first_players_find_each_other() -> void:
 	var a := await look(_bots[0])
 	var b := await look(_bots[1])
 	check(a.seed == b.seed and a.role != b.role, "genau einer bleibt Host")
+
+
+## Kampf mit drei Spielern, der Host ist [code]_bots[0][/code].
+func _start_fight() -> RoomPlan:
+	for i in 3:
+		await tell(await join(), "set_health", [90])
+	var room := first_of(await look(_bots[0]), Kind.COMBAT)
+	await tell(_bots[0], "place", [room.center])
+	for bot in _bots:
+		check(await until(bot, func(it: Dictionary) -> bool:
+			return it.fight == room.id and it.room == room.id and not it.warping), "alle im Kampf")
+	return room
+
+
+func _leave_suddenly(bot: Bot) -> void:
+	OS.kill(bot.pid)
+	_bots.erase(bot)
+
+
+func test_next_player_takes_over() -> void:
+	var room := await _start_fight()
+	var before := await look(_bots[1])
+	_leave_suddenly(_bots[0])
+	check(await until(_bots[0], func(it: Dictionary) -> bool: return it.role == HOST, 6.0), "der Zweite übernimmt")
+	var after := await look(_bots[0])
+	check(after.epoch == before.epoch and after.seed == before.seed and after.fight == room.id,
+		"mitten im selben Kampf")
+	check(after.foes.keys() == before.foes.keys(), "mit denselben Gegnern")
+	check(await until(_bots[1], func(it: Dictionary) -> bool:
+		return it.role == GUEST and it.term == after.term and it.others.size() == 1), "der Dritte folgt ihm")
+	check(after.others.size() == 1, "der alte Host ist weg")
+	for bot in _bots:
+		await tell(bot, "set_health", [90])
+	check(await until(_bots[1], func(it: Dictionary) -> bool: return it.health < 90, 12.0), "Gegner kämpfen weiter")
+	await beat(_bots[1], room)
+	check(await until(_bots[0], func(it: Dictionary) -> bool: return room.id in it.cleared), "Kampf lässt sich gewinnen")
+
+	# Auch der Letzte kann allein weitermachen, bis in den nächsten Level.
+	_leave_suddenly(_bots[0])
+	var last := _bots[0]
+	check(await until(last, func(it: Dictionary) -> bool:
+		return it.role == HOST and it.others.is_empty(), 6.0), "der Letzte übernimmt")
+	var state := await look(last)
+	check(room.id in state.cleared and state.epoch == before.epoch, "Fortschritt bleibt")
+	var boss := first_of(state, Kind.BOSS)
+	await tell(last, "place", [boss.center + Vector2(0, 60)])
+	await until(last, func(it: Dictionary) -> bool: return it.fight == boss.id)
+	await beat(last, boss)
+	await wait(0.2)
+	await tell(last, "place", [boss.center])
+	check(await until(last, func(it: Dictionary) -> bool: return it.epoch != state.epoch, 6.0), "nächster Level")
+
+
+func test_host_leaves_between_waves() -> void:
+	var room := await _start_fight()
+	check(room.waves.size() > 1, "Raum hat mehrere Wellen")
+	await tell(_bots[1], "strike", [room.id, 99])
+	await wait(0.2)
+	_leave_suddenly(_bots[0])
+	check(await until(_bots[0], func(it: Dictionary) -> bool: return it.role == HOST, 6.0), "der Zweite übernimmt")
+	check(await until(_bots[1], func(it: Dictionary) -> bool:
+		return it.wave == 2 and it.foes.values().any(func(foe: Array) -> bool: return foe[0] == room.id)),
+		"nächste Welle kommt")
+
+
+## Wie ein Handy, auf dem kurz eine andere App offen war.
+func test_sleeping_host_returns_as_guest() -> void:
+	var room := await _start_fight()
+	var sleeper := _bots[0]
+	OS.execute("kill", ["-STOP", str(sleeper.pid)])
+	check(await until(_bots[1], func(it: Dictionary) -> bool: return it.role == HOST, 6.0), "der Zweite übernimmt")
+	await beat(_bots[1], room)
+	OS.execute("kill", ["-CONT", str(sleeper.pid)])
+	var host := await look(_bots[1])
+	check(await until(sleeper, func(it: Dictionary) -> bool:
+		return it.role == GUEST and it.cleared == host.cleared and it.others.size() == 2, 12.0),
+		"der alte Host kehrt als Gast zum neuen Stand zurück")
+	check((await look(_bots[1])).role == HOST, "der neue bleibt Host")
+	check(await until(_bots[1], func(it: Dictionary) -> bool: return it.others.size() == 2), "alle wieder da")

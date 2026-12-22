@@ -24,7 +24,7 @@ Der Branch startet ohne Menü direkt in den Koop.
 ## Reihenfolge
 
 1. [x] Verbinden, Mitspieler sehen, Level und Kampf gemeinsam
-2. [ ] Übergabe, wenn der Host geht (eigener Commit)
+2. [x] Übergabe, wenn der Host geht (eigener Commit)
 
 ## Technik
 
@@ -46,7 +46,16 @@ mit gleichem App-Namen und Raum. `game/addons/vibe_net/` ist eine Kopie seines C
   Host sie im Weltpaket bestätigt.
 - Bei Gästen laufen Gegner als Puppen mit 100 ms Verzögerung. Ein gemeldeter Angriff läuft
   dort selbst zu Ende und kann nur die eigene Figur treffen.
+- **Übergabe**: Meldet sich der Host 3,5 Sekunden nicht, macht der Nächste der Reihe aus
+  seinen Puppen echte Gegner und führt denselben Level weiter. So lange stehen die Gegner
+  still. Kommt der alte Host zurück (Handy war in einer anderen App), wird er Gast und
+  erscheint neben einem Mitspieler. Es gilt der Host mit der höheren `term`.
 - Ändert sich ein Paketformat, `Coop.APP` hochzählen. Sonst verstehen sich zwei Versionen falsch.
 
 Ohne echte Mitspieler testen, in einem eigenen Raum: `./start.sh -- --room=test`, im
 Browser `?room=test`. `--server=127.0.0.1:8070` nimmt am Desktop einen anderen Server.
+
+## Offen
+
+- Bildrate auf dem Handy mit mehreren Spielern und Gegnern
+- Fühlen sich 0,7-faches Zusatzleben je Mitspieler beim Boss und ein Gegner mehr richtig an?

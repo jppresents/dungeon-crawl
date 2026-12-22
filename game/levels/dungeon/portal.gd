@@ -17,7 +17,7 @@ const LEAVE_DISTANCE := 32.0
 
 ## Wer es auslösen kann.
 var players: Array[Player] = []
-## Löst für jeden Spieler aus, auch für Mitspieler.
+## Löst für jeden Spieler aus, auch für Mitspieler. Das entscheidet nur der Host.
 var for_everyone := false
 var color := Color("9b8cff")
 
@@ -36,6 +36,8 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if for_everyone and Coop.is_guest():
+		return
 	var distance := _nearest_distance()
 	if distance > _arm_distance:
 		_armed = true

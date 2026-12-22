@@ -156,6 +156,18 @@ func enemies() -> Array[Enemy]:
 	return result
 
 
+## Der bisherige Gast ist jetzt Host und führt den Raum weiter.
+func take_over(occupied: bool) -> void:
+	_is_crowded = plan.id in Dungeon.run.visited
+	for enemy in enemies():
+		enemy.is_puppet = false
+		if not enemy.is_dead():
+			enemy.set_physics_process(occupied)
+	# Vielleicht fiel der letzte Gegner, kurz bevor der alte Host ging.
+	if not is_cleared and not _has_living() and (is_fighting or not plan.locks_in()):
+		_on_group_beaten()
+
+
 ## Beim Gast: Stand des Raums vom Host.
 func follow(new_wave: int, fighting: bool, now_cleared: bool) -> void:
 	if fighting != is_fighting:
@@ -172,8 +184,15 @@ func follow(new_wave: int, fighting: bool, now_cleared: bool) -> void:
 
 
 func _on_enemy_died() -> void:
-	if Coop.is_guest() or enemies().any(func(enemy: Enemy) -> bool: return not enemy.is_dead()):
-		return
+	if not Coop.is_guest() and not _has_living():
+		_on_group_beaten()
+
+
+func _has_living() -> bool:
+	return enemies().any(func(enemy: Enemy) -> bool: return not enemy.is_dead())
+
+
+func _on_group_beaten() -> void:
 	if plan.locks_in() and wave < plan.waves.size():
 		get_tree().create_timer(WAVE_PAUSE, false).timeout.connect(_next_wave)
 		return

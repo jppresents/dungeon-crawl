@@ -195,8 +195,12 @@ func _enter(room: DungeonRoom) -> void:
 
 
 func _leave(room: DungeonRoom) -> void:
-	if not Coop.is_guest() and room not in _room_of.values():
+	if not Coop.is_guest() and not is_occupied(room):
 		room.leave()
+
+
+func is_occupied(room: DungeonRoom) -> bool:
+	return room in _room_of.values()
 
 
 ## Raum, in dem [param point] mit etwas Abstand zu den Türen liegt, sonst null.
@@ -279,8 +283,7 @@ func _on_room_cleared(room: DungeonRoom) -> void:
 			var exit := _add_portal(room, Vector2.ZERO)
 			exit.color = EXIT_COLOR
 			exit.for_everyone = true
-			if not Coop.is_guest():
-				exit.entered.connect(_on_exit_entered)
+			exit.entered.connect(_on_exit_entered)
 
 
 ## Schlüsselräume geben den Schlüssel, Kampfräume dazu einen kleinen Kern,

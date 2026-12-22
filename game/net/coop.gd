@@ -15,8 +15,12 @@ const PORT := 8070
 const SEND_INTERVAL := 0.05
 ## So lange hört man nach einem Host, bevor man selbst einer wird.
 const SEARCH_TIME := 1.5
-## Mitspieler laden im Browser auch einmal länger als eine Sekunde.
-const PEER_TIMEOUT_MS := 5000
+## Nach so langer Stille gilt jemand als weg. Beim Levelwechsel ist es im Browser auch
+## einmal länger als eine Sekunde still.
+const PEER_TIMEOUT_MS := 3500
+## Ist der Host weg, wartet der Nächste kurz, jeder weitere länger. So übernimmt nur einer.
+const TAKE_OVER_WAIT := 0.3
+const TAKE_OVER_STEP := 1.0
 ## Verzögerung, mit der andere Figuren gezeigt werden, damit sie nicht ruckeln.
 const DELAY_MS := 100.0
 const MAX_WORLD_SIZE := VibePacket.MAX_SIZE - VibePacket.DATA_HEADER - 1
@@ -50,6 +54,8 @@ var pending_hits: Array[PlayerState.Hit] = []
 
 var _hit_number := 0
 var _searched := 0.0
+## Beim Suchen war die eigene Verbindung weg, der Host ist also vielleicht noch da.
+var _was_offline := false
 
 
 static func is_guest() -> bool:
@@ -114,6 +120,7 @@ func search() -> void:
 	world_history = _history()
 	pending_hits.clear()
 	_searched = 0.0
+	_was_offline = false
 
 
 func become_host() -> void:
@@ -123,6 +130,28 @@ func become_host() -> void:
 	world = null
 	incoming_hits.clear()
 	pending_hits.clear()
+
+
+## Ist dieser Spieler an der Reihe, weil sich kein Host mehr meldet?
+func may_take_over() -> bool:
+	if role != Role.SEARCHING:
+		return false
+	var turn := 0
+	for member in members:
+		if member.id == my_id():
+			break
+		if member.id in players:
+			turn += 1
+	var wait := SEARCH_TIME if _was_offline else TAKE_OVER_WAIT
+	return _searched >= wait + turn * TAKE_OVER_STEP
+
+
+## Führt den laufenden Level als Host weiter.
+func take_over() -> void:
+	become_host()
+	members = members.filter(func(member: WorldState.Member) -> bool:
+		return member.id == my_id() or member.id in players)
+	_add_member(my_id())
 
 
 ## Beginnt eine neue Sitzung mit einem eigenen Level.
@@ -189,8 +218,13 @@ func _send(kind: Packet, bytes: PackedByteArray) -> void:
 
 
 func _process(delta: float) -> void:
-	if role == Role.SEARCHING and net.is_online():
+	if role != Role.SEARCHING:
+		return
+	if net.is_online():
 		_searched += delta
+	else:
+		_searched = 0.0
+		_was_offline = true
 
 
 ## Es meldet sich kein Host.
