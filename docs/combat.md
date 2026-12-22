@@ -34,7 +34,10 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 - Vorerst ohne Sound, auf Wunsch des Projektinhabers
 - Wellen: erst nur Nahkämpfer und Schützen, ab Welle 5 gemischt mit allen anderen.
   Nach Welle 12 wiederholt sich die letzte.
-- **Einzelne Gegner**: Der Knopf "Gegner" oben rechts klappt eine Liste auf. Wächterstein
+- **Menü**: "Test Modus" im Hauptmenü beginnt mit einem Menü. Solange es offen ist, steht
+  das Spiel still. Beim Kampf bleibt oben rechts ein Pfeil nach links, der es wieder
+  öffnet. Der Pfeil nach rechts führt dann zurück in den angehaltenen Kampf.
+- **Einzelne Gegner**: Der Knopf "Gegner" zeigt eine Liste. Wächterstein
   und Kernsprenger kommen mit Begleitung.
   Nach dem Tod beginnt der Raum neu.
 - **Stufen**: Über den Listen für Gegner, Miniboss und Boss stellt man Leben und Schaden
@@ -43,7 +46,7 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
   legt sich mit breiter Linie fest und schießt dann. Zur Seite laufen genügt.
 - **Zielhilfe**: Beim Laufen zählt der nächste Gegner grob in Laufrichtung, im
   Stehen der nächste in jeder Richtung. Ohne Gegner geht der Schlag nach vorn.
-- **Bosstest**: "Miniboss" klappt alle Zwischenbosse auf. Bei "Boss" wählt man erst den
+- **Bosstest**: "Miniboss" zeigt alle Zwischenbosse. Bei "Boss" wählt man erst den
   Körper, der Kopf startet dann den Kampf. "4 Skills" gibt dem Kopf beide Fähigkeiten
   seines Zwischenbosses mit. Nach Sieg oder Tod beginnt derselbe Kampf neu.
 - Angriff gedrückt halten schlägt weiter

@@ -26,6 +26,7 @@ func _test_prefix() -> String:
 ## Leerer Raum, der Spieler steht in der Mitte.
 func _open_room() -> void:
 	CombatRoom.encounter = CombatRoom.Encounter.WAVES
+	CombatRoom.is_choosing = false
 	change_scene_to_file(ROOM)
 	while current_scene == null or not current_scene.is_node_ready() or current_scene == room:
 		await process_frame

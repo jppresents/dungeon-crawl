@@ -346,6 +346,16 @@ def key():
     save("key", relief(shape))
 
 
+def arrows():
+    """Pfeile für Knöpfe: zurück ins Menü und wieder in den Kampf."""
+    image, draw = canvas(13, 11)
+    for shift, color in ((1, INK), (0, "#f3e4c0")):
+        draw.polygon(((0, 4 + shift), (5, shift - 1), (5, 9 + shift)), fill=color)
+        draw.rectangle((5, 3 + shift, 11, 5 + shift), fill=color)
+    save("arrow_left", image)
+    save("arrow_right", image.transpose(Image.Transpose.FLIP_LEFT_RIGHT))
+
+
 def relief(shape):
     """Form aus Zeichen: # ist Metall in Grautönen, o ein dunkles Loch."""
     marks = {(x + 1, y + 1): mark for y, row in enumerate(shape)
@@ -613,6 +623,7 @@ if __name__ == "__main__":
     turret()
     weapons()
     key()
+    arrows()
     door()
     core()
     discs()

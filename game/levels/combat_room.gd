@@ -1,6 +1,7 @@
 class_name CombatRoom
 extends Node2D
-## Testraum für das Kampfgefühl. Nach der letzten Welle wiederholt sich diese.
+## Raum des Test Modus. Erst wählt man im Menü, wogegen es geht, dann läuft der Kampf und
+## wiederholt sich nach Sieg oder Tod. Nach der letzten Welle wiederholt sich diese.
 ## Wie der Raum aussieht, steht in RuinView.
 
 signal wave_started
@@ -38,6 +39,8 @@ const PILLARS: Array[Vector2] = [
 const PILLAR_RADIUS := 15.0
 const SPAWNS: Array[Vector2] = [Vector2(520, 176), Vector2(56, 60), Vector2(288, 310)]
 
+## Noch nichts ausgewählt: Der Raum bleibt leer und zeigt das Menü.
+static var is_choosing := true
 ## Überlebt den Neustart des Raums, damit man denselben Kampf wiederholen kann.
 static var encounter := Encounter.WAVES
 ## Gegen wen es bei Encounter.SINGLE geht.
@@ -57,6 +60,7 @@ var _alive := 0
 @onready var _actors: Node2D = $Screen/World/Actors
 @onready var _controls: TouchControls = $Interface/TouchControls
 @onready var _hud: Hud = $Interface/Hud
+@onready var _menu: EncounterMenu = $Interface/Encounters
 
 
 func _enter_tree() -> void:
@@ -72,10 +76,16 @@ func _ready() -> void:
 	add_child(HitFeedback.new(player, camera))
 	var warm_up := WarmUp.new()
 	warm_up.position = player.position
+	# Läuft schon, während man im Menü noch wählt.
+	warm_up.process_mode = PROCESS_MODE_ALWAYS
 	$Screen/World.add_child(warm_up)
 	player.died.connect(_on_player_died)
-	$Interface/Encounters.chosen.connect(_on_encounter_chosen)
-	start_next_wave()
+	_menu.chosen.connect(_on_encounter_chosen)
+	if is_choosing:
+		_menu.open(false)
+	else:
+		_menu.close()
+		start_next_wave()
 
 
 func _physics_process(_delta: float) -> void:
@@ -144,6 +154,7 @@ func _on_player_died() -> void:
 
 func _on_encounter_chosen(wanted: Encounter) -> void:
 	encounter = wanted
+	is_choosing = false
 	_restart()
 
 

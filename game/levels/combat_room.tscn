@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="5"]
 [ext_resource type="Script" path="res://core/pixel_screen.gd" id="6"]
 [ext_resource type="Script" path="res://levels/ruin_view.gd" id="7"]
-[ext_resource type="Script" path="res://ui/encounter_buttons.gd" id="8"]
+[ext_resource type="Script" path="res://ui/encounter_menu.gd" id="8"]
 
 [node name="CombatRoom" type="Node2D"]
 script = ExtResource("1")
@@ -41,6 +41,14 @@ script = ExtResource("5")
 
 [node name="TouchControls" type="Node2D" parent="Interface"]
 script = ExtResource("4")
+
+[node name="Shade" type="ColorRect" parent="Interface"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.03, 0.035, 0.07, 0.6)
 
 [node name="Encounters" type="HBoxContainer" parent="Interface"]
 anchors_preset = 1

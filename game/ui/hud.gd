@@ -8,7 +8,7 @@ const LIFE_EMPTY := preload("res://assets/life_empty.png")
 var player: Player
 var wave := 0
 ## Steht ohne Wellen an ihrer Stelle.
-var title := "Bosstest"
+var title := "Test Modus"
 var message := ""
 var defeated := false
 

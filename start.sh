@@ -6,7 +6,7 @@
 # ./start.sh teleport startet neben dem schon aktiven Portal zum Miniboss, auch
 # hier geht eine Levelnummer.
 # ./start.sh weapons startet den Testraum mit Gegnern und allen Waffen am Boden.
-# ./start.sh enemies öffnet den Testraum mit der Gegnerliste, ./start.sh enemies
+# ./start.sh enemies öffnet den Test Modus mit seinem Menü, ./start.sh enemies
 # Rammbock kämpft gleich gegen diesen.
 # Ein anderes Godot lässt sich mit GODOT=/pfad/zu/godot ./start.sh wählen.
 set -euo pipefail
