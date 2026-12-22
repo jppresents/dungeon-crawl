@@ -43,6 +43,10 @@ jederzeit beenden kann.
 `.github/workflows/pages.yml` exportiert bei jedem Push auf `main` und
 veröffentlicht unter <https://jppresents.github.io/dungeon-crawl/>.
 
+Die Versionsnummer ist die Nummer des CI-Laufs und steht im Spiel oben links.
+`tools/version_web.py` sorgt dafür, dass normales Öffnen oder Neuladen immer
+die neueste Version bringt, obwohl GitHub Pages Dateien zehn Minuten cachen lässt.
+
 Einmalig nötig: Repo öffentlich stellen und unter Settings > Pages als Quelle
 "GitHub Actions" wählen.
 

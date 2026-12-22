@@ -58,6 +58,7 @@ game/
   web/        Browser-Anbindung
   assets/     Sprites, Tilesets, Sound
   tests/      Automatische Tests, nicht im Export
+tools/        Skripte für die Veröffentlichung
 ```
 
 ## Vorschlag: Meilensteine

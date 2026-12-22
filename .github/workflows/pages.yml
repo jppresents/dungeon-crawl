@@ -61,6 +61,7 @@ jobs:
           ~/godot/godot --headless --path game --export-release Web ../build/web/index.html
           test -s build/web/index.wasm
           test -s build/web/index.pck
+          python3 tools/version_web.py build/web "${{ github.run_number }}"
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
