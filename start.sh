@@ -5,6 +5,8 @@
 # von Level 25 und ./start.sh map 25 7 die in Tier 7.
 # ./start.sh teleport startet neben dem schon aktiven Portal zum Miniboss, auch
 # hier gehen Levelnummer und Tier (ab 3).
+# ./start.sh hub startet in der Hub-Welt mit dem eigenen Spielstand, ./start.sh hub
+# keine, einige oder alle mit so vielen Waffen und ohne zu speichern.
 # ./start.sh weapons startet den Testraum mit Gegnern und allen Waffen am Boden.
 # ./start.sh enemies öffnet den Test Modus mit seinem Menü, ./start.sh enemies
 # Rammbock kämpft gleich gegen diesen.
@@ -50,6 +52,14 @@ fi
 
 if [[ "${1:-}" == rooms ]]; then
 	set -- --script "res://tests/rooms_preview.gd" ${2:+-- "${@:2}"}
+fi
+
+if [[ "${1:-}" == hub ]]; then
+	if [[ -n "${2:-}" ]]; then
+		set -- --script res://tests/hub_preview.gd -- "${@:2}"
+	else
+		set -- res://levels/hub/hub.tscn
+	fi
 fi
 
 if [[ "${1:-}" == reward ]]; then

@@ -17,6 +17,8 @@ const STEPS := 32
 @export var sheet: Texture2D
 ## Am Boden sind alle Waffen ungefähr gleich groß, unabhängig von der Größe in der Hand.
 @export var floor_sprite: Texture2D
+## Nur der Umriss davon in Weiß, für den Platz im Hub, wenn die Waffe dort nicht liegt.
+@export var outline_sprite: Texture2D
 ## Eine in jeder Hand, sie schlagen abwechselnd zu.
 @export var paired := false
 ## Die Schneide zeigt nur in eine Richtung, deshalb kommt jeder Schlag von derselben Seite.

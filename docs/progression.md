@@ -11,10 +11,36 @@
   im Startraum.
 - Mehr kostet der Tod vorerst nicht.
 
+## Hub-Welt
+
+Entschieden:
+
+- Das Spiel startet in einer kleinen Hub-Welt. Links liegt ein Raum mit Übungspuppe und allen
+  Waffen, die man hat. Fehlende sind ein grauer Umriss. An den Waffen stehen Level und Fortschritt.
+- Wer ein Tier schafft, schaltet das nächste frei.
+
+Vorschlag:
+
+- **Waffen** nimmt man durch Drüberlaufen, die Wahl wird gleich gespeichert. Der Platz der
+  getragenen zeigt einen goldenen Umriss. Name und XP erscheinen erst in der Nähe.
+- **Die Übungspuppe** zeigt den Schaden jedes Treffers als Zahl und zerfällt nie. Wer beim Rennen
+  gegen sie stößt, ist benommen wie im Kampf, verliert aber keine HP.
+- **Das Portal** öffnet die Auswahl der Tiers. Gesperrte sind grau, das höchste freie ist
+  vorgewählt. Einen laufenden Dungeon kann man fortsetzen, mit der Waffe, mit der man
+  ihn begonnen hat. Ein neuer Dungeon ersetzt ihn.
+
+Aufbau: `game/levels/hub/` mit `Hub` (Ablauf), `HubView` (Aussehen), `WeaponStand` und
+`TrainingDummy`, die Auswahl ist `game/ui/tier_menu.tscn`. Neue Waffen bekommen ihren Platz
+von selbst, sie brauchen nur `outline_sprite`.
+
+- Ansehen: `./start.sh hub`, ohne eigenen Spielstand `./start.sh hub keine`, `einige` oder `alle`
+- Prüfen: `godot --headless --path game --fixed-fps 60 --script res://tests/run_hub_tests.gd`
+
 ## Spielstand
 
-Siege im Dungeon zählen und werden belohnt. Die Hub-Welt kommt als Nächstes, bis dahin
-liegen die Waffen im Startraum, und die beim Sieg getragene bekommt die XP.
+Siege im Dungeon zählen und werden belohnt. Die Hub-Welt ist fertig, das Hauptmenü
+führt aber noch nicht hinein. Bis dahin liegen die Waffen im Startraum, und die beim Sieg
+getragene bekommt die XP.
 
 Entschieden:
 
