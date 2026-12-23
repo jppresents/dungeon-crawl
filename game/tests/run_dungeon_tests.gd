@@ -669,10 +669,10 @@ func test_win_is_rewarded() -> void:
 		var hud: Hud = dungeon.get_node("Interface/Hud")
 		check(player.max_health == health[win - 1] and player.health == player.max_health,
 			"Sieg %d: beginnt mit %d HP" % [win, health[win - 1]])
-		player.health -= 7
+		player.health = 12
 		await beat_boss()
-		check(player.max_health == health[win] and player.health == player.max_health - 7,
-			"Sieg %d: danach %d HP, fehlende fehlen weiter" % [win, health[win]])
+		check(player.max_health == health[win], "Sieg %d: danach %d HP" % [win, health[win]])
+		check(player.health == (60 if win == 1 else 12), "nur die HP-Belohnung heilt, und zwar voll")
 		check(SaveGame.progress.xp_of(sword) == win, "Sieg %d: XP" % win)
 		check(FileAccess.get_file_as_string(save_path).contains('"run": {}'), "Lauf ist sofort beendet")
 		check(not player.receive_hit(AttackData.new(), Vector2.ZERO), "nach dem Sieg unverwundbar")
@@ -684,10 +684,12 @@ func test_win_is_rewarded() -> void:
 		show.weapon_shown.connect(func() -> void: seen.append("weapon"))
 		if win == 1:
 			check(hud.player_bar() == Hud.health_bar(50), "Balken ist noch kurz")
+			check(player.health - hud.pending_healing == 12, "und zeigt noch die alten HP")
 		check(await until(func() -> bool: return not exits().is_empty()), "Ausgang öffnet sich")
 		check(seen == (["health", "weapon"] if win == 1 else ["level", "weapon"]),
 			"Sieg %d: Reihenfolge ist %s" % [win, seen])
 		check(hud.player_bar() == Hud.health_bar(health[win]), "Balken ist gewachsen")
+		check(hud.pending_healing == 0.0, "Balken zeigt die echten HP")
 		# Nach dem Sieg noch einen Raum betreten darf den Lauf nicht zurückbringen.
 		dungeon._save()
 		SaveGame.use_file(save_path)

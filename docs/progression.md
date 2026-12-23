@@ -42,7 +42,8 @@ von selbst, sie brauchen nur `outline_sprite`.
 
 Entschieden:
 
-- Der erste Sieg in jedem Tier gibt 10 HP mehr, Start sind 50. Er schaltet das nächste Tier frei.
+- Der erste Sieg in jedem Tier gibt 10 HP mehr, Start sind 50. Diese Belohnung heilt den
+  Spieler immer voll, samt der neuen HP. Der Sieg schaltet das nächste Tier frei.
 - Jeder Sieg gibt der benutzten Waffe so viele XP wie die Nummer des Tiers, auch beim
   Wiederholen. Jedes Level bringt 10 % mehr Schaden, höchstens Level 20. Wer alle Tiers
   einmal mit derselben Waffe schafft, hat sie genau auf Level 20 (210 XP).

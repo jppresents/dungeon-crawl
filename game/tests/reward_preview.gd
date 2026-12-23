@@ -27,6 +27,8 @@ func _start() -> void:
 	dungeon.player.reset_physics_interpolation()
 	dungeon.camera.global_position = dungeon.player.global_position
 	dungeon.camera.reset_physics_interpolation()
+	# Angeschlagen, damit auch die Heilung zu sehen ist.
+	dungeon.player.health = dungeon.player.max_health / 3
 	var room := dungeon.rooms[plan.id]
 	while not room.is_cleared:
 		await physics_frame
