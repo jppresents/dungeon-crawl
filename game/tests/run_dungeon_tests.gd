@@ -27,6 +27,8 @@ func _run() -> void:
 	for method in get_method_list():
 		if method.name.begins_with("test_") and (only.is_empty() or method.name in only):
 			print(method.name)
+			# Siege früherer Tests sollen nicht nachwirken. Gespeichert wird hier nichts.
+			SaveGame.use_file("")
 			await call(method.name)
 	print("%d Prüfungen, %d fehlgeschlagen" % [_checks, _failures])
 	quit(1 if _failures else 0)
@@ -545,6 +547,7 @@ func test_play_through() -> void:
 		check(Dungeon.run.visited.size() == layout.rooms.size(), where + "alles besucht")
 	for event: String in ["gate_close", "gate_open", "unlock", "key", "wave", "cleared", "portal"]:
 		check(event in _heard, "Ereignis zu hören: " + event)
+	check(await until(func() -> bool: return exits().size() == 1), "nach der Belohnung öffnet sich der Ausgang")
 	# Erst vom Ausgang herunter, dann hinein: Der nächste Level beginnt.
 	var old := dungeon
 	var old_run := Dungeon.run
@@ -556,6 +559,129 @@ func test_play_through() -> void:
 	check(dungeon.current.plan.kind == Kind.START, "neuer Level beginnt am Start")
 	check(dungeon.player.is_warping(), "Spieler erscheint aus dem Portal")
 	check(await until(func() -> bool: return not dungeon.player.is_warping(), 60), "und ist dann da")
+
+
+# --- Belohnung und Speichern ---
+
+const SAVE := "user://dungeon_test.json"
+
+
+## Speichert ab jetzt wirklich, in eine leere Datei.
+func use_test_save() -> void:
+	DirAccess.remove_absolute(SAVE)
+	SaveGame.use_file(SAVE)
+
+
+## Wie ein Neuladen der Seite: Nur die Datei bleibt übrig.
+func reload_page(tier: int) -> void:
+	SaveGame.use_file(SAVE)
+	Dungeon.run = null
+	DungeonTier.chosen = tier
+	var old := dungeon
+	change_scene_to_file(SCENE)
+	await _wait_for_scene(old)
+
+
+func exits() -> Array:
+	return dungeon.current.get_children().filter(func(node: Node) -> bool: return node is Portal)
+
+
+func reward_show() -> RewardShow:
+	var found := dungeon.find_children("*", "RewardShow", true, false)
+	return found[0] if found else null
+
+
+## Stellt sich zum Endboss und besiegt ihn.
+func beat_boss() -> void:
+	var plan := Dungeon.run.layout.first_of(Kind.BOSS)
+	dungeon.player.global_position = plan.center
+	await until(func() -> bool: return dungeon.current.plan == plan)
+	await fight()
+
+
+## Der erste Sieg in einem Tier bringt HP, der zweite nicht, und beide XP.
+func test_win_is_rewarded() -> void:
+	use_test_save()
+	var sword := WeaponRoster.first()
+	var health := [50, 60, 60]
+	for win: int in [1, 2]:
+		Dungeon.start_new(win, 1)
+		var old: Variant = dungeon
+		change_scene_to_file(SCENE)
+		await _wait_for_scene(old)
+		var player := dungeon.player
+		var hud: Hud = dungeon.get_node("Interface/Hud")
+		check(player.max_health == health[win - 1] and player.health == player.max_health,
+			"Sieg %d: beginnt mit %d HP" % [win, health[win - 1]])
+		player.health -= 7
+		await beat_boss()
+		check(player.max_health == health[win] and player.health == player.max_health - 7,
+			"Sieg %d: danach %d HP, fehlende fehlen weiter" % [win, health[win]])
+		check(SaveGame.progress.xp_of(sword) == win, "Sieg %d: XP" % win)
+		check(FileAccess.get_file_as_string(SAVE).contains('"run": {}'), "Lauf ist sofort beendet")
+		check(not player.receive_hit(AttackData.new(), Vector2.ZERO), "nach dem Sieg unverwundbar")
+		check(exits().is_empty() and reward_show() != null, "erst die Belohnung, dann der Ausgang")
+		var seen: Array[String] = []
+		var show := reward_show()
+		show.health_arrived.connect(func() -> void: seen.append("health"))
+		show.level_gained.connect(func() -> void: seen.append("level"))
+		show.weapon_shown.connect(func() -> void: seen.append("weapon"))
+		if win == 1:
+			check(hud.player_bar() == Hud.health_bar(50), "Balken ist noch kurz")
+		check(await until(func() -> bool: return not exits().is_empty()), "Ausgang öffnet sich")
+		check(seen == (["health", "weapon"] if win == 1 else ["level", "weapon"]),
+			"Sieg %d: Reihenfolge ist %s" % [win, seen])
+		check(hud.player_bar() == Hud.health_bar(health[win]), "Balken ist gewachsen")
+		# Nach dem Sieg noch einen Raum betreten darf den Lauf nicht zurückbringen.
+		dungeon._save()
+		SaveGame.use_file(SAVE)
+		check(SaveGame.load_run() == null, "Lauf bleibt beendet")
+	DirAccess.remove_absolute(SAVE)
+
+
+func test_weapon_level_raises_damage() -> void:
+	SaveGame.win(3, WeaponRoster.first())
+	SaveGame.win(4, WeaponRoster.WEAPONS[&"daggers"])
+	await open_level(1)
+	var player := dungeon.player
+	check(player.attack_data.damage == 11, "Schwert auf Level 1")
+	check(player.weapon == WeaponRoster.first() and player.weapon.attack.damage == 10,
+		"die Waffe selbst bleibt unverändert")
+	player.weapon = WeaponRoster.WEAPONS[&"daggers"]
+	check(player.attack_data.damage == 12, "Dolche auf Level 2")
+	player.weapon = WeaponRoster.WEAPONS[&"hammer"]
+	check(player.attack_data == player.weapon.attack, "Kriegshammer auf Level 0")
+
+
+## Wer im selben Moment stirbt wie der Boss, hat nicht gewonnen.
+func test_dead_players_do_not_win() -> void:
+	await open_level(1, 1)
+	dungeon.player.health = 0
+	dungeon._on_room_cleared(dungeon.rooms[Dungeon.run.layout.first_of(Kind.BOSS).id])
+	check(SaveGame.progress.cleared_tiers.is_empty() and reward_show() == null, "kein Sieg")
+
+
+func test_run_survives_page_reload() -> void:
+	use_test_save()
+	await open_level(3)
+	var layout := Dungeon.run.layout
+	dungeon.player.weapon = WeaponRoster.WEAPONS[&"spear"]
+	for room in layout.rooms:
+		if room.key != RoomPlan.NONE:
+			await go_to(room)
+	await go_to(layout.first_of(Kind.MINIBOSS))
+	var before := Dungeon.run
+	await reload_page(TIER)
+	var run := Dungeon.run
+	check(run != before and run.layout.fingerprint() == layout.fingerprint(), "derselbe Dungeon")
+	check(run.keys == before.keys and run.opened_locks == before.opened_locks and run.keys.size() == 1,
+		"Schlüssel und Schlösser")
+	check(run.visited == before.visited and run.miniboss_beaten, "Räume und Miniboss")
+	check(dungeon.player.weapon == WeaponRoster.WEAPONS[&"spear"], "Waffe")
+	check(dungeon.current.plan.kind == Kind.START, "steht am Eingang")
+	await reload_page(1)
+	check(Dungeon.run.layout.tier == 1, "ein anderes Tier beginnt neu")
+	DirAccess.remove_absolute(SAVE)
 
 
 func weapons_on_floor() -> Array[WeaponPickup]:

@@ -13,8 +13,8 @@
 
 ## Spielstand
 
-Der Fortschritt über einzelne Dungeons hinaus ist fertig, aber im Spiel noch nicht
-angeschlossen: Belohnung im Dungeon und Hub-Welt kommen als Nächstes.
+Siege im Dungeon zählen und werden belohnt. Die Hub-Welt kommt als Nächstes, bis dahin
+liegen die Waffen im Startraum, und die beim Sieg getragene bekommt die XP.
 
 Entschieden:
 
@@ -30,10 +30,20 @@ Vorschlag:
 - Reihenfolge der neuen Waffen: wie in `game/core/weapon_roster.gd`. Zum Ändern dort nur
   die Zeilen umsortieren.
 
+- Nach dem Endboss zeigt `RewardShow` nacheinander: Pixel fliegen vom Spieler zum HP-Balken
+  und lassen ihn wachsen, dann steigen die XP der Waffe, dann erscheint die neue Waffe.
+  Erst danach öffnet sich das Portal. Gezählt und gespeichert ist der Sieg schon vorher.
+- Ab dem Sieg ist der Spieler unverwundbar. Fällt er zugleich mit dem Boss, zählt es nicht.
+- Gespeichert wird der Dungeon bei Schlüssel, Schloss, neuem Raum, Miniboss und Waffentausch.
+  Bis es den Hub gibt, setzt ihn fort, wer im Menü dasselbe Tier wählt.
+- Klänge der Belohnung: vorläufig die von Kern, Schlüssel und Waffentausch.
+
 Aufbau:
 
 - `Progress` enthält die Regeln. `win(tier, waffe)` ist der einzige Weg, stärker zu werden,
   und gibt zurück, was dazukam.
+- `Player.apply_progress()` übernimmt HP und Waffenlevel. Der Schaden steckt in einer Kopie
+  des Angriffs, die Waffe selbst bleibt unverändert.
 - `SaveGame` speichert als JSON unter `user://`. Im Spiel `SaveGame.win()` aufrufen: Das
   verbucht den Sieg, beendet den laufenden Dungeon und speichert in einem Schritt.
   Der Browser sichert den Stand nach höchstens etwa 0,3 Sekunden dauerhaft.
@@ -45,4 +55,5 @@ Aufbau:
 - `?unlock=1` in der Adresse öffnet alle Tiers und Waffen mit dem Stand kurz vor dem
   ersten Sieg in Tier 20. Dabei wird nichts geladen oder gespeichert.
 - Tests und Vorschau-Skripte (`--script`) lassen den echten Spielstand in Ruhe.
+- Ansehen: `./start.sh reward`, in Tier 5 mit `./start.sh reward 5`
 - Prüfen: `godot --headless --path game --script res://tests/run_save_tests.gd`

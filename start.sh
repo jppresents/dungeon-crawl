@@ -13,6 +13,7 @@
 # ./start.sh ouch vergleicht die Ausrufe bei Schaden, ohne Kampf.
 # ./start.sh rooms startet in einem Raum mit Innenwänden, ./start.sh rooms
 # combat_winding in dieser Vorlage.
+# ./start.sh reward zeigt die Belohnung nach dem Endboss, ./start.sh reward 5 die in Tier 5.
 # Ein anderes Godot lässt sich mit GODOT=/pfad/zu/godot ./start.sh wählen.
 set -euo pipefail
 dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
@@ -49,6 +50,10 @@ fi
 
 if [[ "${1:-}" == rooms ]]; then
 	set -- --script "res://tests/rooms_preview.gd" ${2:+-- "${@:2}"}
+fi
+
+if [[ "${1:-}" == reward ]]; then
+	set -- --script "res://tests/reward_preview.gd" ${2:+-- "${@:2}"}
 fi
 
 if [[ "${1:-}" == weapons ]]; then
