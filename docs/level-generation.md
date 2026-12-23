@@ -116,6 +116,7 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
 | Boss | zu bis zum Sieg | Belohnung, dann Ausgang in den Hub |
 
 Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem Sieg.
+Belohnungen liegen mitten auf dem Siegel, Schlüssel und Kern zusammen links und rechts davon.
 
 | Anpassen | Wo |
 |---|---|
