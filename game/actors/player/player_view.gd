@@ -25,6 +25,8 @@ const SWING_BACK := 0.5
 ## Neigung der geschulterten Waffe nach hinten.
 const CARRY_LEAN := 0.75
 const CARRY_SPEED := 14.0
+## Ab diesem seitlichen Anteil der Blickrichtung zeigt eine Körperseite zu uns.
+const SIDEWAYS := 0.4
 
 const LAMP_ENERGY := 1.4
 const COLLAPSE_TIME := 0.5
@@ -197,41 +199,53 @@ func _draw_figure(tint: Color) -> void:
 	if not player.is_dodging():
 		draw_part(FOOT, Vector2(-3, 4) + step(-1), tint)
 		draw_part(FOOT, Vector2(3, 4) + step(1), tint)
-	var left := _hand(-1)
-	var right := _hand(1)
-	var side := _weapon_side()
-	var in_front := _is_weapon_in_front()
-	if not in_front:
-		_draw_weapon(right if side > 0 else left, tint)
-	if _weapon().paired and shows_face():
-		_draw_second_weapon(left if side > 0 else right, tint)
-	# Hält die Hand etwas vor dem Körper, gehört sie auch davor.
-	var holds_ahead := in_front and _weapon().style != WeaponData.Style.SWING
-	var left_in_front := left.y >= 0
-	var right_in_front := right.y >= 0 or holds_ahead
-	if not left_in_front:
-		draw_part(FIST, left, tint)
-	if not right_in_front:
-		draw_part(FIST, right, tint)
+	_draw_hands(false, tint)
 	draw_part(BODY_FRONT if shows_face() else BODY_BACK, _body, tint)
 	draw_part(HEAD_FRONT if shows_face() else HEAD_BACK, _head, tint)
-	if in_front:
-		_draw_weapon(right if side > 0 else left, tint)
-	if _weapon().paired and not shows_face():
-		_draw_second_weapon(left if side > 0 else right, tint)
-	if left_in_front:
-		draw_part(FIST, left, tint)
-	if right_in_front:
-		draw_part(FIST, right, tint)
+	_draw_hands(true, tint)
 
 
-## Speer, Bogen und Armbrust hält er vor sich. Nur beim Angriff nach oben verdeckt
-## sie der Körper. Geschulterte Klingen liegen auf dem Rücken.
+## Alles in den Händen, was vor oder hinter dem Körper liegt. Die Hände kommen
+## zuletzt, damit sie die Waffen immer umfassen.
+func _draw_hands(in_front: bool, tint: Color) -> void:
+	var side := _weapon_side()
+	if _is_weapon_in_front() == in_front:
+		_draw_weapon(_hand(side), tint)
+	if _weapon().paired and _is_hand_in_front(-side) == in_front:
+		_draw_second_weapon(_hand(-side), tint)
+	for hand: float in [-1.0, 1.0]:
+		if _is_hand_in_front(hand) == in_front:
+			draw_part(FIST, _hand(hand), tint)
+
+
 func _is_weapon_in_front() -> bool:
-	var attacks := actor.attack.is_running()
-	if _weapon().style != WeaponData.Style.SWING:
-		return shows_face() or not attacks
-	return sin(_weapon_angle) > 0.0 if attacks else not shows_face()
+	if actor.attack.is_running():
+		return sin(_weapon_angle) > 0.0 if _weapon().style == WeaponData.Style.SWING else shows_face()
+	if _weapon().style == WeaponData.Style.SHOT:
+		# Hält er vor sich, von hinten verdeckt sie der Körper.
+		return shows_face()
+	if _weapon().paired:
+		return _is_near(_weapon_side())
+	# Geschultert: von hinten sichtbar auf dem Rücken, sonst nur vor dem Körper,
+	# wenn die rechte Seite zu uns zeigt.
+	return not shows_face() or actor.facing.x > SIDEWAYS
+
+
+func _is_hand_in_front(side: float) -> bool:
+	if side == _weapon_side():
+		if _is_weapon_in_front():
+			return true
+		if actor.attack.is_running():
+			return _hand(side).y >= 0.0
+	elif _is_drawing_bow() or _is_reloading():
+		return _hand(side).y >= 0.0
+	return _is_near(side)
+
+
+## Ob die Hand auf unserer Seite des Körpers ist. Hängt nur von der Blickrichtung
+## ab, damit sie beim Auf und Ab des Laufens nicht die Ebene wechselt.
+func _is_near(side: float) -> bool:
+	return actor.facing.x * side > -SIDEWAYS
 
 
 func _draw_weapon(hand: Vector2, tint: Color) -> void:

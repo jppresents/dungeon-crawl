@@ -23,8 +23,11 @@ Umgesetzt in Testraum und Dungeon.
   Viertel wird das Bild schwarz. Beim Erscheinen läuft es rückwärts. Shader:
   `warp.gdshaderinc` neben dem Spieler.
 - **Waffen**: beim Laufen geschultert, Schläge abwechselnd von links und rechts. Dolche,
-  Bogen und Armbrust zeigen nach vorn. Speer, Bogen und Armbrust liegen vor dem Körper. Alle sind in 32 Richtungen vorgezeichnet, statt im Spiel
-  gedreht zu werden.
+  Bogen und Armbrust zeigen nach vorn. Alle sind in 32 Richtungen vorgezeichnet, statt
+  im Spiel gedreht zu werden.
+- **Ebenen der Waffen**: Er trägt sie in der rechten Hand. Nach rechts liegen sie deshalb
+  vor dem Körper, geschulterte nach links dahinter. Nach oben liegen geschulterte auf
+  dem Rücken, Bogen und Armbrust hinter dem Körper. Die Hand liegt immer über der Waffe.
 - **Waffen am Boden** haben eigene Sprites (`on_floor()` in `make_sprites.py`) und sind
   alle ungefähr gleich groß. Die Dolche liegen gekreuzt.
 - **Boden**: Fugen liegen immer rechts und unten an der Platte, deshalb Platten nie
