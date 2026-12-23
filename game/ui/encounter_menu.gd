@@ -49,10 +49,12 @@ func _ready() -> void:
 		_choices.append(_button(LABELS[encounter], BUTTON_SIZE, encounter == CombatRoom.encounter, 1.0, action))
 		add_child(_choices.back())
 	_arrow = _button("", ARROW_SIZE, false, IDLE_ALPHA, func() -> void:
+		UiSounds.fold(not is_open)
 		if is_open:
 			close()
 		else:
 			open(true))
+	_arrow.set_meta(UiSounds.SILENT, true)
 	_arrow.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_arrow)
 	_build_enemies()

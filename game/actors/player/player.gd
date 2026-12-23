@@ -3,9 +3,12 @@ extends Actor
 ## Wird von außen gesteuert: move_input, attack_held, dodge_held, press_attack(), press_dodge().
 
 signal dodged
+signal stunned
 ## Ganz im Portal verschwunden. Bleibt so bis [method appear].
 signal vanished
 signal weapon_changed
+## Löst sich auf oder setzt sich wieder zusammen.
+signal warp_started(appears: bool)
 
 ## So nah gilt beim Rennen als Berührung, zwischen den Rändern gemessen.
 const TOUCH_MARGIN := 2.0
@@ -106,12 +109,14 @@ func vanish(center: Vector2, color: Color) -> void:
 	_warp_left = warp_time
 	_warp_from = global_position
 	_warp_center = center
+	warp_started.emit(false)
 
 
 ## Setzt sich an der aktuellen Stelle wieder zusammen.
 func appear() -> void:
 	_warp = Warp.APPEARING
 	_warp_left = warp_time
+	warp_started.emit(true)
 
 
 ## Solange reagiert der Spieler auf nichts und ist unverwundbar.
@@ -261,5 +266,6 @@ func _on_hurt() -> void:
 	_hurt_left = hurt_invulnerability
 	if is_sprint_risky():
 		_stun_left = sprint_stun_time
+		stunned.emit()
 	_sprinting = false
 	attack.cancel()
