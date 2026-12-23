@@ -784,11 +784,11 @@ def roll(rng, p):
 
 def footstep(weight):
     def make(rng, p):
-        """Nur ein kurzer, weicher Luftstoß. Ohne Stein, Bass und Knall, sonst fällt jeder
-        Schritt auf."""
-        n = samples(.09)
-        return paint(rng, n, lambda t, f: np.exp(-((t - .022) / .016) ** 2)
-                     * hump(f, 420 / weight ** .5, .7) * (f > 150), 512)
+        """Nur ein weicher Luftstoß. Ohne Stein, Bass und Knall, sonst fällt jeder Schritt
+        auf. Er schwillt aus völliger Stille an und wieder ab, jeder Sprung wäre ein Klick."""
+        n = samples(.15)
+        x = paint(rng, n, lambda t, f: hump(f, 330 / weight ** .5, .6) * (f > 120))
+        return band(x, None, 900) * np.hanning(n)[:, None] ** 1.5
     return make
 
 
@@ -1027,7 +1027,7 @@ def weapon_sound(kind, name, take):
 # Klang, Regler, Lautstärke gegenüber einem Schwerttreffer in dB.
 EVENTS = dict(kill=(kill, HARD, 2), hurt=(hurt, HARD, 2), crash=(crash, HARD, 2),
               stun=(stun, BASE | dict(room=.14), -4), rush=(rush, BASE | dict(size=1.2), -6),
-              roll=(roll, BASE, -14), step=(footstep(1), BASE | dict(room=0), -31), run=(footstep(1.4), BASE | dict(room=0), -28),
+              roll=(roll, BASE, -14), step=(footstep(1), BASE | dict(room=0), -32), run=(footstep(1.4), BASE | dict(room=0), -30),
               death=(death, HARD, 2), plink=(plink, BASE, -11), click=(click, BASE | dict(room=.05), -9),
               menu_open=(fold(True), BASE, -11), menu_close=(fold(False), BASE, -11))
 
