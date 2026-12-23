@@ -76,8 +76,6 @@ func _ready() -> void:
 	add_child(HitFeedback.new(player, camera))
 	var warm_up := WarmUp.new()
 	warm_up.position = player.position
-	# Läuft schon, während man im Menü noch wählt.
-	warm_up.process_mode = PROCESS_MODE_ALWAYS
 	$Screen/World.add_child(warm_up)
 	player.died.connect(_on_player_died)
 	_menu.chosen.connect(_on_encounter_chosen)
@@ -155,7 +153,7 @@ func _on_player_died() -> void:
 func _on_encounter_chosen(wanted: Encounter) -> void:
 	encounter = wanted
 	is_choosing = false
-	_restart()
+	LoadingScreen.open(get_tree(), scene_file_path)
 
 
 func _restart() -> void:

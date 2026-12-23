@@ -19,6 +19,11 @@ static var _sprites: Array[Texture2D] = []
 var _frames_left := FRAMES
 
 
+func _init() -> void:
+	# Läuft auch hinter dem Ladebalken und im Menü des Test Modus.
+	process_mode = PROCESS_MODE_ALWAYS
+
+
 func _ready() -> void:
 	if _sprites.is_empty():
 		for part in MachineView.PARTS:

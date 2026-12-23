@@ -224,7 +224,7 @@ func open_level(level_seed: int) -> void:
 func _wait_for_scene(old: Variant) -> void:
 	var old_id: int = old.get_instance_id() if is_instance_valid(old) else 0
 	while current_scene == null or current_scene.get_instance_id() == old_id \
-			or not current_scene.is_node_ready():
+			or not current_scene.is_node_ready() or LoadingScreen.is_loading():
 		await process_frame
 	dungeon = current_scene
 	# Der Test steuert selbst, deshalb liefert der Joystick nichts mehr.

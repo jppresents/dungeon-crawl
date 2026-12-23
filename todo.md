@@ -61,7 +61,6 @@ Nächstes wichtig ist.
 
 ### Technik
 
-- **Ladebalken** beim ersten Start des Spiels und beim Laden eines Levels
 - Speichern: Ein Neuladen der Seite verliert den Fortschritt. Vorschlag: nach
   jedem Raum automatisch speichern, nur Daten und Seed, mit Versionsnummer.
 - Menü, um Kamerawackeln und Blitzen abzuschalten (Schalter in `game_feel.gd`)

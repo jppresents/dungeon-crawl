@@ -9,4 +9,4 @@ func _ready() -> void:
 
 
 func _open(scene: String) -> void:
-	get_tree().change_scene_to_file(scene)
+	LoadingScreen.open(get_tree(), scene)
