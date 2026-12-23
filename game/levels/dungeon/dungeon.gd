@@ -71,6 +71,7 @@ func _ready() -> void:
 	_controls.attack_pressed.connect(player.press_attack)
 	_controls.dodge_pressed.connect(player.press_dodge)
 	add_child(HitFeedback.new(player, camera))
+	add_child(CombatSounds.new(player))
 	var warm_up := WarmUp.new()
 	warm_up.position = player.position
 	$Screen/World.add_child(warm_up)

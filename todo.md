@@ -42,10 +42,17 @@ Nächstes wichtig ist.
 
 - Werte am Handy abstimmen: Waffen, Gegner, Bosse, Schwierigkeit, Wellen und Kerne.
   Bisher sind es Startwerte.
+- Rennen endet, wenn man gegen eine Wand läuft
 - Neue Waffen: **Magierstab** (langsame Kugel mit Flächenschaden) und **Wurfklinge**
   (fliegt hin und zurück, bis dahin ist man unbewaffnet)
 - **Waffen-Tiers**: Jede Waffe gibt es in mehreren Stufen, die mehr Schaden machen und
   sichtbar anders aussehen.
+
+### Effekte
+
+- **Explosionen** für Einschläge wie vom Mörser: Explosion und Staub
+- **Staubwolken** bei Nahkampfschlägen der Gegner, klein und passend zur Trefferfläche
+- **Projektile zerplatzen**, wenn sie ein Ziel oder eine Wand treffen
 
 ### Fortschritt
 
@@ -55,9 +62,9 @@ Nächstes wichtig ist.
 
 ### Sound und Musik
 
-- Kampfsounds: Vorschlag aussuchen (`./start.sh sounds`) und ins Spiel einbauen, auch im
-  Browser prüfen
-- Weitere Soundeffekte: Abprallen am Schild, Rolle, Türen, Schlüssel, Portal, Menü
+- Sounds der Gegnerangriffe: Vorschlag aussuchen (`./start.sh sounds`) und einbauen
+- Kampfsounds am Handy im Browser prüfen
+- Weitere Soundeffekte: Rolle, Türen, Schlüssel, Portal, Menü
 - Musik für Menü, Dungeon und Bosse
 - Zu klären: Quelle und Stil der Musik?
 

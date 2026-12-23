@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
-"""Berechnet Vorschläge für die Kampfsounds nach build/sounds/ (braucht numpy und scipy).
+"""Berechnet die Kampfsounds (braucht numpy, scipy und soundfile).
 
-Aufruf im Repo: python3 tools/make_sounds.py [Technik ...]
-Anhören: ./start.sh sounds
+Aufruf im Repo:
+python3 tools/make_sounds.py spiel    die ausgesuchten Sounds nach game/assets/sounds/
+python3 tools/make_sounds.py gegner   Vorschläge für Gegnerangriffe nach build/sounds/,
+                                      anhören mit ./start.sh sounds
 
 Alles entsteht hier aus Rauschen und Schwingungen, es gibt keine fremden Aufnahmen.
-Fünf Techniken, jede mit vier Variationen:
 
-physik    Schwingende Körper: Klinge, Stein und Holz als Summe vieler gedämpfter
+Waffen    Schwingende Körper: Klinge, Stein und Holz als Summe vieler gedämpfter
           Eigenschwingungen, der Schwung als Luftwirbel hinter der Schneide
-koerner   Hunderte winzige Bruchstücke ergeben Geröll, Sand, Splitter oder Späne
-kino      Schichten wie im Trailer: Knall, Körper, Tiefbass, Raum, Sättigung
-energie   Rauschen durch wandernde, sehr schmale Spektren: Glut, Funken, Kristall, Sog
-mischung  Kombinationen daraus
+Treffer   Schichten wie im Trailer: Knall, Körper, Tiefbass, Sättigung
+Gegner    Rauschen durch wandernde, sehr schmale Spektren über einem Steinkörper
 
-Je Waffe gibt es Angriff und Treffer, dazu Zerfall (kill) und eigenen Schaden (hurt).
 Jeder Klang hat drei Fassungen, damit sich im Kampf nichts wiederholt.
 """
 import json
@@ -34,7 +32,9 @@ from scipy.ndimage import gaussian_filter1d, maximum_filter1d, minimum_filter1d
 from scipy.signal import butter, fftconvolve, istft, sosfilt, stft
 
 SR = 44100
-OUT = Path(__file__).resolve().parent.parent / "build" / "sounds"
+ROOT = Path(__file__).resolve().parent.parent
+GAME = ROOT / "game" / "assets" / "sounds"
+PROPOSALS = ROOT / "build" / "sounds"
 TAKES = 3
 
 # windup und active wie in game/actors/player/weapons/*.tres.
@@ -60,41 +60,29 @@ WEAPONS = {
 # size: >1 größer und tiefer. bright: Höhenanteil. ring: Nachklingen der Klinge.
 # sub: Tiefbass. debris: Bruchstücke. room: Hallanteil. drive: Sättigung.
 BASE = dict(size=1, bright=1, ring=1, sub=.5, debris=.4, room=.10, rt=.45, drive=1.2)
-TECHNIQUES = {
-    "physik": ("Physik", {
-        "Ausgewogen": {},
-        "Schwer und dumpf": dict(size=1.6, bright=.5, ring=.4, sub=.9, debris=.5),
-        "Klingender Stahl": dict(size=.9, bright=1.3, ring=2.4, sub=.35, debris=.25, room=.16),
-        "Trocken und knackig": dict(size=.85, bright=1.4, ring=.25, sub=.6, debris=.3, room=.03),
-    }),
-    "koerner": ("Körner", {
-        "Geröll": dict(grain=(180, 1500), density=1.0, spread=.30, sub=.7),
-        "Sand": dict(grain=(1500, 7000), density=3.0, spread=.22, sub=.5),
-        "Splitter": dict(grain=(700, 5200), density=1.1, spread=.16, sub=.45, room=.14),
-        "Metallspäne": dict(grain=(900, 6500), density=.7, spread=.26, sub=.45, metal=1, room=.14),
-    }),
-    "kino": ("Kino", {
-        "Wuchtig": dict(sub=1.1, drive=2.2, room=.16, rt=.6),
-        "Donner": dict(size=1.7, sub=1.5, drive=3.0, room=.28, rt=1.1, bright=.7),
-        "Hart und eng": dict(size=.9, sub=.9, drive=3.4, room=.04, bright=1.4),
-        "Große Halle": dict(size=1.2, sub=.9, drive=1.6, room=.42, rt=1.5, ring=1.5),
-    }),
-    "energie": ("Energie", {
-        "Glut": dict(tone=170, chord=(1, 1.5, 2, 3, 4), width=.05, fall=-.5, arcs=.15, sub=.7),
-        "Funken": dict(tone=420, chord=(1, 2.1, 3.3, 5.2), width=.12, fall=-.9, arcs=1.0, sub=.5),
-        "Kristall": dict(tone=740, chord=(1, 1.5, 2.25, 3.4, 5.1), width=.012, fall=-.05,
-                         arcs=.1, room=.3, rt=1.1, sub=.4),
-        "Sog": dict(tone=95, chord=(1, 1.41, 2, 2.9, 4.3, 6), width=.09, fall=-1.2, arcs=.2,
-                    size=1.4, room=.22, rt=.9, sub=1.1),
-    }),
-    # Anteile der vier Techniken mit der Nummer ihrer Variation.
-    "mischung": ("Mischung", {
-        "Stahl und Geröll": dict(mix=[("physik", 0, 1), ("koerner", 0, .6)]),
-        "Kino mit Biss": dict(mix=[("kino", 0, 1), ("physik", 3, .55), ("koerner", 2, .35)]),
-        "Stahl mit Glut": dict(mix=[("physik", 0, 1), ("energie", 0, .5), ("koerner", 0, .25)]),
-        "Alles zusammen": dict(mix=[("kino", 0, .8), ("physik", 2, .55), ("koerner", 0, .4),
-                                    ("energie", 0, .35)]),
-    }),
+# Vom Projektinhaber ausgesucht.
+BALANCED = BASE
+DULL = BASE | dict(size=1.6, bright=.5, ring=.4, sub=.9, debris=.5)
+RINGING = BASE | dict(size=.9, bright=1.3, ring=2.4, sub=.35, debris=.25, room=.16)
+HARD = BASE | dict(size=.9, sub=.9, drive=3.4, room=.04, bright=1.4)
+
+# Vorschläge für die Angriffe der Gegner: vier Arten Energie in je vier Gewichtungen.
+# tone und chord: Grundton und Vielfache. width: Breite der Bänder in Oktaven.
+# fall: Tonhöhe beim Ausklingen. arcs: Knistern.
+ENERGY = {
+    "Glut": dict(tone=170, chord=(1, 1.5, 2, 3, 4), width=.05, fall=-.5, arcs=.15),
+    "Funken": dict(tone=420, chord=(1, 2.1, 3.3, 5.2), width=.12, fall=-.9, arcs=1.0),
+    "Kristall": dict(tone=740, chord=(1, 1.5, 2.25, 3.4, 5.1), width=.012, fall=-.05,
+                     arcs=.1, room=.22, rt=.9),
+    "Sog": dict(tone=95, chord=(1, 1.41, 2, 2.9, 4.3, 6), width=.09, fall=-1.2, arcs=.2,
+                size=1.3, room=.16, rt=.8),
+}
+# body: Anteil des Steinkörpers. glow: Anteil der Energie.
+BALANCE = {
+    "Mehr Stein": dict(body=1, glow=.4),
+    "Ausgewogen": dict(body=.8, glow=.8),
+    "Mehr Energie": dict(body=.4, glow=1.1),
+    "Groß und bedrohlich": dict(body=1, glow=.8, deep=1.6, room=.26, rt=1.0),
 }
 
 
@@ -413,56 +401,6 @@ def attack_physik(rng, w, p):
     return out
 
 
-def attack_koerner(rng, w, p):
-    """Der Schwung besteht aus vielen kurzen Luftstößen und mitgerissenen Bröckchen."""
-    n = samples(attack_length(w))
-    out = np.zeros((n, 2))
-    base = air_physical(rng, w, BASE | dict(bright=.8))
-    t = times(n)
-    chance = swing_speed(w, t) ** 2
-    chance /= chance.sum()
-    starts = rng.choice(n, int(130 * (1 + w["heft"])), p=chance)
-    for start in starts:
-        size = samples(rng.uniform(.008, .03))
-        source = rng.integers(0, max(1, n - size))
-        piece = base[np.clip(np.arange(size) + int(start * .8 + source * .2), 0, n - 1)]
-        place(out, piece * np.hanning(size)[:, None], start / SR - size / SR / 2, rng.uniform(.3, 1))
-    out = norm(out)
-    low, high = p["grain"]
-    peak = strike_time(w)
-    grit = crumble(rng, n, 26 * p["density"] * (1 + w["heft"]),
-                   lambda r: peak + r.normal(0, .035) + r.exponential(.03),
-                   low * 1.5, high * 1.3, bool(p.get("metal")))
-    out += grit * .22
-    if is_shot(w):
-        shot = string(rng, w, p)
-        place(shot, out, 0, .4)
-        return shot
-    return out
-
-
-def attack_kino(rng, w, p):
-    """Drei Schwünge übereinander, die kurz nacheinander gipfeln, mit Druckwelle."""
-    air = air_physical(rng, w, p)
-    n = len(air)
-    peak = strike_time(w)
-
-    def picture(t, f):
-        v = swing_speed(w, t)
-        roar = v ** 1.5 * hump(f, (130 + 260 * v) / p["size"] ** .5, .7) * (1 + w["heft"])
-        tear = swing_speed(w, t - .012) ** 5 * hump(f, 3200 * p["bright"], .7) * .5
-        return roar + tear
-    out = air * .8 + norm(paint(rng, n, picture)) * .9
-    boom = thud(rng, samples(.3), 120, 48 / p["size"] ** .3, .09)
-    place(out, boom, peak, .3 * w["heft"] * p["sub"])
-    if is_shot(w):
-        shot = string(rng, w, p)
-        place(shot, out, 0, .4)
-        place(shot, crack(rng, samples(.1), 1.2, .01), peak, .3)
-        return shot
-    return out
-
-
 def energy(rng, n, p, tone, loud, glide):
     """Akkord aus schmalen Rauschbändern. loud(t) formt die Lautstärke, glide(t) die Tonlage."""
     def picture(t, f):
@@ -472,22 +410,6 @@ def energy(rng, n, p, tone, loud, glide):
             total = total + hump(f, center, p["width"] + 12 / center) / (i + 1) ** .5
         return total * loud(t)
     return norm(paint(rng, n, picture, 2048) * flutter(rng, n, .3, 28))
-
-
-def attack_energie(rng, w, p):
-    n = samples(attack_length(w) + .1)
-    pitch = p["tone"] * (w["air"] / 700) ** .45
-    glow = energy(rng, n, p, pitch, lambda t: swing_speed(w, t) ** 1.3 + .12 * swing_speed(w, t - .1),
-                  lambda t: .7 * swing_speed(w, t) + p["fall"] * .3)
-    out = glow * .75
-    place(out, air_physical(rng, w, BASE | dict(size=p["size"])), 0, .6)
-    peak = strike_time(w)
-    out += arcs(rng, n, 60 * p["arcs"], peak - .03, .06) * .5 * p["arcs"]
-    if is_shot(w):
-        shot = string(rng, w, p)
-        place(shot, out, 0, .6)
-        return shot
-    return out
 
 
 # --- Treffer ---
@@ -519,31 +441,11 @@ def rubble(rng, w, p, n, amount):
 
 
 def hit_physik(rng, w, p):
-    n = samples(.75)
-    out = hit_body(rng, w, p, n)
-    return out + rubble(rng, w, p, n, 1) * p["debris"] * .7
+    return hit_body(rng, w, p, samples(.75))
 
 
-def hit_koerner(rng, w, p):
-    n = samples(.8)
-    low, high = p["grain"]
-    scale = (w["stone"] / 340) ** .35
-    spread = p["spread"] * (.5 + .8 * w["heft"])
-    metal = bool(p.get("metal"))
-    # Der Aufprall ist eine sehr dichte Wolke, danach prasselt es aus.
-    burst = crumble(rng, n, 120 * p["density"], lambda r: abs(r.normal(0, .004)),
-                    low * scale, high * scale, metal, .4)
-    fall = crumble(rng, n, 90 * p["density"] * (.6 + w["heft"]), lambda r: .008 + r.exponential(spread * .45),
-                   low * scale, high * scale, metal, .9)
-    out = burst + fall * .6
-    place(out, crack(rng, n, 1.1, .003), 0, .4)
-    place(out, thud(rng, n, 160, 72 - 25 * w["heft"], .05 + .08 * w["heft"]), 0,
-          p["sub"] * (.2 + .9 * w["heft"]))
-    place(out, stone(rng, n, w["stone"], 1, w["contact"]), 0, .45)
-    return out
-
-
-def hit_kino(rng, w, p):
+def hit_kino(rng, w, p, debris=False):
+    """Trümmer prasseln nur, wenn etwas zerbricht."""
     n = samples(.9)
     out = np.tanh(hit_body(rng, w, p, n) * 1.6)
     t = times(n)[:, None]
@@ -554,22 +456,10 @@ def hit_kino(rng, w, p):
     place(out, crack(rng, n, 1.3 * p["bright"], .004), 0, 1.0)
     # Ein zweiter, kleinerer Bruch kurz danach macht den Schlag größer.
     place(out, stone(rng, n, w["stone"] * 1.4 / p["size"], 1, .0004), .028 + .02 * w["heft"], .35)
-    out += rubble(rng, w, p, n, 1.3) * .35
+    if debris:
+        out += rubble(rng, w, p, n, 1.3) * .35
     # Kurzes Wegducken nach dem Knall lässt Bass und Trümmer nachdrücken.
     return out * (1 - .35 * np.exp(-((t - .02) / .009) ** 2))
-
-
-def hit_energie(rng, w, p):
-    n = samples(.9)
-    length = .07 + .11 * w["heft"]
-    pitch = p["tone"] * (w["stone"] / 340) ** .3
-    glow = energy(rng, n, p, pitch, lambda t: np.exp(-t / length) + .15 * np.exp(-t / (length * 3)),
-                  lambda t: .9 * np.exp(-t / .03) + p["fall"] * np.minimum(1, t / .3))
-    # Unter dem Leuchten bleibt ein echter Aufprall, sonst fehlt die Wucht.
-    out = hit_body(rng, w, BASE | dict(size=p["size"], ring=.5, sub=p["sub"]), n) * .75
-    out += glow * .8
-    out += arcs(rng, n, 90 * p["arcs"] * (1 + w["heft"]), 0, .05 + .06 * w["heft"]) * .6 * p["arcs"]
-    return out
 
 
 # --- Zerfall und eigener Schaden ---
@@ -578,111 +468,279 @@ BREAK = dict(WEAPONS["hammer"], stone=170, heft=.75, blade=330, ring=.2, contact
 CORE = dict(WEAPONS["hammer"], stone=230, heft=.6, blade=480, ring=.25, contact=.0012)
 
 
-def kill(rng, technique, p):
+def kill(rng, p):
     """Eine Maschine zerfällt: Bruch, dann poltern die Teile zu Boden."""
     n = samples(1.25)
     out = np.zeros((n, 2))
-    place(out, HITS[technique](rng, BREAK, p), 0, .8)
-    low, high = p.get("grain", (260 / p["size"], 2600 / p["size"]))
-    out += crumble(rng, n, 110, lambda r: .03 + r.gamma(2, .11), low, high,
-                   bool(p.get("metal")), .9) * .6
+    place(out, hit_kino(rng, BREAK, p, True), 0, .8)
+    low, high = 260 / p["size"], 2600 / p["size"]
+    out += crumble(rng, n, 110, lambda r: .03 + r.gamma(2, .11), low, high, False, .9) * .6
     at = .13
     for i in range(5):
         chunk = stone(rng, samples(.2), rng.uniform(150, 420) / p["size"], .9, .0008)
         place(out, pan(chunk.mean(axis=1), rng.uniform(-.6, .6)), at, .6 * .75 ** i)
         at += rng.uniform(.06, .13)
-    if technique == "energie":
-        # Der Kern erlischt.
-        out += energy(rng, n, p, p["tone"] * 1.6, lambda t: np.exp(-t / .3) * np.minimum(1, t / .02),
-                      lambda t: -2.2 * t) * .45
     return out
 
 
-def hurt(rng, technique, p):
+def hurt(rng, p):
     """Der Golem selbst wird getroffen: dumpfer, hohler Körper statt harter Klinge."""
     n = samples(.8)
     out = np.zeros((n, 2))
-    place(out, HITS[technique](rng, CORE, p | dict(bright=.55)), 0, .8)
+    place(out, hit_kino(rng, CORE, p | dict(bright=.55)), 0, .8)
     hollow = 105 * np.array([1, 1.52, 2.31, 3.4, 4.6])
     place(out, norm(modes(rng, n, hollow * rng.uniform(.97, 1.03, 5), .11 / np.arange(1, 6) ** .6,
                           1 / np.arange(1, 6), .003)), 0, .7)
     return band(out, None, 5500)
 
 
-ATTACKS = dict(physik=attack_physik, koerner=attack_koerner, kino=attack_kino, energie=attack_energie)
-HITS = dict(physik=hit_physik, koerner=hit_koerner, kino=hit_kino, energie=hit_energie)
+
+
+# --- Angriffe der Gegner ---
+
+def gust(rng, n, air, active, p, rise=.03):
+    """Luftzug eines Schlags, der sofort nach dem Start gipfelt."""
+    w = dict(windup=rise, active=active, air=air / p["deep"] ** .6, blade=1)
+    out = np.zeros((n, 2))
+    place(out, air_physical(rng, w, p), 0)
+    return out
+
+
+def enemy_charge(rng, p):
+    """Aufladen. Endet genau dann, wenn der Schlag kommt."""
+    n = samples(CHARGE)
+    out = energy(rng, n, p, p["tone"] / p["deep"], lambda t: (t / CHARGE) ** 2.5,
+                 lambda t: -1.1 + 1.4 * t / CHARGE) * p["glow"]
+    rumble = paint(rng, n, lambda t, f: (t / CHARGE) ** 2 * hump(f, 170 / p["deep"], .8))
+    out += norm(rumble) * .5 * p["body"]
+    for _ in range(int(50 * p["arcs"])):
+        x = pan(rng.standard_normal(130) * np.exp(-np.linspace(0, 5, 130)), rng.uniform(-.7, .7))
+        place(out, x, CHARGE * rng.power(3), .12)
+    return out
+
+
+def enemy_swing(rng, p):
+    """Schwere Steinfaust oder Schild."""
+    n = samples(.55)
+    out = gust(rng, n, 330, .13, p)
+    place(out, thud(rng, n, 120, 55 / p["deep"] ** .3, .08), .05, .45 * p["body"])
+    out += energy(rng, n, p, p["tone"] * 1.3 / p["deep"],
+                  lambda t: np.exp(-.5 * ((t - .07) / np.where(t < .07, .03, .1)) ** 2),
+                  lambda t: .6 * np.exp(-((t - .07) / .08) ** 2) + p["fall"] * t) * p["glow"] * .7
+    return out
+
+
+def enemy_bite(rng, p):
+    """Kleine Kiefer schnappen zu."""
+    n = samples(.3)
+    out = gust(rng, n, 1500, .05, p, .02) * .6
+    for at in (.035, .055):
+        place(out, stone(rng, n, 900 / p["deep"], 1.2, .0003), at, .55 * p["body"])
+    out += energy(rng, n, p, p["tone"] * 2.6 / p["deep"], lambda t: np.exp(-((t - .04) / .035) ** 2),
+                  lambda t: 5 * t) * p["glow"] * .5
+    return out
+
+
+def enemy_shot(rng, p):
+    """Eine Energiekugel löst sich."""
+    n = samples(.6)
+    out = gust(rng, n, 1300, .1, p, .01) * .45
+    place(out, crack(rng, n, 1, .005), 0, .5)
+    place(out, thud(rng, n, 210, 70 / p["deep"] ** .3, .06), 0, .7 * p["body"])
+    out += energy(rng, n, p, p["tone"] * 2 / p["deep"],
+                  lambda t: np.exp(-t / .07) + .2 * np.exp(-t / .2),
+                  lambda t: 1.3 * np.exp(-t / .05) + p["fall"] * t * 2) * p["glow"]
+    out += arcs(rng, n, 60 * p["arcs"], 0, .05) * .5 * p["arcs"]
+    return out
+
+
+def enemy_lob(rng, p):
+    """Mörser: dumpfer Abschuss aus einem hohlen Rohr, die Kugel steigt."""
+    n = samples(.8)
+    out = np.zeros((n, 2))
+    place(out, thud(rng, n, 180, 52 / p["deep"] ** .3, .11), 0, p["body"])
+    pipe = 150 / p["deep"] ** .5 * np.array([1, 2.02, 3.01, 4.05, 5.1])
+    place(out, norm(modes(rng, n, pipe, .07 / np.arange(1, 6) ** .5, 1 / np.arange(1, 6) ** .8, .0015)),
+          0, .55 * p["body"])
+    place(out, crack(rng, n, .8, .008), 0, .4)
+    out += energy(rng, n, p, p["tone"] * 1.4 / p["deep"],
+                  lambda t: np.exp(-t / .2) * np.minimum(1, t / .015), lambda t: 1.2 * t) * p["glow"] * .8
+    return out
+
+
+def enemy_slam(rng, p):
+    """Landung, Tritt oder Ausbruch aus dem Boden."""
+    n = samples(.95)
+    heavy = dict(WEAPONS["hammer"], stone=120, heft=.85, blade=200, ring=.05, contact=.002)
+    body = hit_kino(rng, heavy, HARD | dict(size=p["deep"], bright=.8), True)
+    out = np.zeros((n, 2))
+    place(out, body, 0, .8 * p["body"])
+    out += energy(rng, n, p, p["tone"] / p["deep"], lambda t: np.exp(-t / .16),
+                  lambda t: .9 * np.exp(-t / .05) + p["fall"] * t) * p["glow"] * .8
+    out += arcs(rng, n, 80 * p["arcs"], 0, .1) * .5 * p["arcs"]
+    return out
+
+
+def enemy_blast(rng, p):
+    """Einschlag des Mörsers und Explosion des Kernsprengers."""
+    n = samples(1.3)
+    out = np.zeros((n, 2))
+    place(out, crack(rng, n, 1, .012), 0, .8)
+    place(out, thud(rng, n, 140, 38, .2), 0, 1.1 * p["body"] + .2)
+    fire = paint(rng, n, lambda t, f: np.exp(-t * (5 + f / 260)) * (f / 300) ** -.45 * (f > 60), 512)
+    out += np.tanh(norm(fire) * 3) * .7
+    out += crumble(rng, n, 60, lambda r: .05 + r.gamma(2, .1), 300, 3200, False, .9) * .3 * p["body"]
+    out += energy(rng, n, p, p["tone"] * 1.2 / p["deep"], lambda t: np.exp(-t / .25),
+                  lambda t: 1.2 * np.exp(-t / .06) + p["fall"] * t) * p["glow"] * .8
+    out += arcs(rng, n, 140 * p["arcs"], 0, .15) * .5 * p["arcs"]
+    return out
+
+
+def enemy_dash(rng, p):
+    """Schneller Stoß des Umkreisers."""
+    n = samples(.6)
+    out = gust(rng, n, 950, .22, p, .02)
+    out += energy(rng, n, p, p["tone"] * 1.8 / p["deep"],
+                  lambda t: np.minimum(1, t / .02) * np.exp(-(t / .2) ** 2),
+                  lambda t: 1.1 * np.exp(-t / .1)) * p["glow"] * .8
+    place(out, thud(rng, n, 150, 65, .05), 0, .35 * p["body"])
+    return out
+
+
+def enemy_rush(rng, p):
+    """Ansturm des Rammbocks: rollt an, bis er irgendwo dagegenläuft."""
+    length = 2.1
+    n = samples(length)
+
+    def loud(t):
+        return np.minimum(1, t / .12) * (.65 + .35 * np.minimum(1, t / .8))
+    roll = paint(rng, n, lambda t, f: loud(t) * (hump(f, 190 / p["deep"], .9) + .25 * hump(f, 900, 1.2)))
+    out = norm(roll * flutter(rng, n, .5, 18)) * .8 * p["body"]
+    at = 0.0
+    while at < length - .1:
+        place(out, stone(rng, samples(.15), 170 / p["deep"], .8, .001), at, rng.uniform(.3, .5) * p["body"])
+        place(out, thud(rng, samples(.15), 130, 60, .035), at, .4 * p["body"])
+        at += rng.uniform(.095, .12)
+    out += energy(rng, n, p, p["tone"] * 1.1 / p["deep"], loud,
+                  lambda t: .5 * np.minimum(1, t / .6)) * p["glow"] * .5
+    return out
+
+
+def enemy_beam(rng, p):
+    """Dauerstrahl. Länger als jeder Angriff, das Spiel blendet ihn aus."""
+    length = 3.0
+    n = samples(length)
+
+    def loud(t):
+        return np.minimum(1, t / .03) * (.75 + .5 * np.exp(-t / .12))
+    out = energy(rng, n, p, p["tone"] * 1.5 / p["deep"], loud,
+                 lambda t: .5 * np.exp(-t / .08) + .04 * np.sin(t * 9)) * p["glow"]
+    heat = paint(rng, n, lambda t, f: loud(t) * (hump(f, 140 / p["deep"], .6) + .3 * hump(f, 2600, .9)))
+    out += norm(heat * flutter(rng, n, .3, 30)) * .7 * p["body"]
+    crackle = np.zeros((n, 2))
+    for _ in range(int(110 * (.25 + p["arcs"]))):
+        x = pan(rng.standard_normal(180) * np.exp(-np.linspace(0, 5, 180)), rng.uniform(-.8, .8))
+        place(crackle, x, rng.uniform(0, length), rng.pareto(2) * .4 + .1)
+    out += norm(band(crackle, 1800, 12000)) * .4
+    place(out, crack(rng, samples(.1), 1, .008), 0, .5)
+    return out
+
+
+def enemy_summon(rng, p):
+    """Bröckchen wirbeln zusammen, dann erscheint ein Splitterling."""
+    n = samples(.9)
+    out = energy(rng, n, p, p["tone"] * 1.6 / p["deep"],
+                 lambda t: np.minimum(1, t / .05) * np.exp(-t / .28),
+                 lambda t: 1.1 * np.minimum(1, t / .35)) * p["glow"]
+    out += crumble(rng, n, 55, lambda r: .3 * r.power(2.5), 600, 4500, False, .9) * .55 * p["body"]
+    place(out, stone(rng, samples(.2), 420 / p["deep"], 1, .0006), .3, .6 * p["body"])
+    return out
+
+
+CHARGE = 1.2
+# Lautstärke gegenüber einem Schwerttreffer, in dB.
+ENEMY = dict(charge=(enemy_charge, -13), swing=(enemy_swing, -4), bite=(enemy_bite, -9),
+             shot=(enemy_shot, -4), lob=(enemy_lob, -3), slam=(enemy_slam, 0), blast=(enemy_blast, 2),
+             dash=(enemy_dash, -5), rush=(enemy_rush, -7), beam=(enemy_beam, -10),
+             summon=(enemy_summon, -5))
 
 
 # --- Alles zusammen ---
 
-def presets(technique):
-    return [BASE | values for values in TECHNIQUES[technique][1].values()]
+def finish(x, p, level, wet=1.0):
+    return master(norm(room(norm(x), p["room"] * wet, p["rt"])), level, p["drive"])
 
 
-def raw(technique, p, name, take):
-    """Ein Klang samt Raum, noch ohne Endlautstärke."""
-    if "mix" in p:
-        parts = [raw(other, presets(other)[i], name, take) * gain for other, i, gain in p["mix"]]
-        out = np.zeros((max(map(len, parts)), 2))
-        for part in parts:
-            place(out, part, 0)
-        return out
-    rng = np.random.default_rng(zlib.crc32(f"{technique} {sorted(p.items())} {name} {take}".encode()))
-    kind, _, weapon = name.partition("_")
-    if weapon:
-        # Jede Fassung fällt etwas größer oder kleiner aus.
-        w = dict(WEAPONS[weapon])
-        for key in ("air", "blade", "stone"):
-            w[key] *= rng.uniform(.93, 1.07)
-        x = (ATTACKS if kind == "attack" else HITS)[technique](rng, w, p)
-    else:
-        x = dict(kill=kill, hurt=hurt)[kind](rng, technique, p)
-    amount = p["room"] * (.5 if kind == "attack" else 1)
-    return norm(room(norm(x), amount, p["rt"]))
+def generator(*key):
+    """Gleicher Name, gleicher Klang."""
+    return np.random.default_rng(zlib.crc32(" ".join(map(str, key)).encode()))
 
 
-def level_of(name):
-    kind, _, weapon = name.partition("_")
+def weapon_sound(kind, name, take):
+    """attack: Schwung oder Schuss. hit: Treffer. block: prallt ab."""
+    w = dict(WEAPONS[name])
+    technique, p, make = dict(
+        attack=("physik", DULL if name == "crossbow" else BALANCED, attack_physik),
+        hit=("kino", HARD, hit_kino), block=("physik", RINGING, hit_physik))[kind]
+    seed = "attack" if kind == "attack" else "hit"
+    rng = generator(technique, sorted(p.items()), f"{seed}_{name}", take)
+    # Jede Fassung fällt etwas größer oder kleiner aus.
+    for key in ("air", "blade", "stone"):
+        w[key] *= rng.uniform(.93, 1.07)
+    level = w["level"]
     if kind == "attack":
         # Schwünge bleiben hinter den Treffern zurück, Schüsse etwas weniger.
-        return WEAPONS[weapon]["level"] * .7 - (4 if is_shot(WEAPONS[weapon]) else 7)
-    return WEAPONS[weapon]["level"] if weapon else 2
+        return finish(make(rng, w, p), p, level * .7 - (4 if is_shot(w) else 7), .5)
+    return finish(make(rng, w, p), p, level)
 
 
-def save(path, x):
-    with wave.open(str(path), "wb") as file:
-        file.setnchannels(2)
-        file.setsampwidth(2)
-        file.setframerate(SR)
-        file.writeframes((x * 32767).astype("<i2").tobytes())
+def make_game():
+    import soundfile
+    GAME.mkdir(parents=True, exist_ok=True)
+
+    def save(name, x):
+        soundfile.write(GAME / f"{name}.ogg", x, SR, format="OGG", subtype="VORBIS")
+    for take in range(1, TAKES + 1):
+        for name in WEAPONS:
+            for kind in ("attack", "hit", "block"):
+                save(f"{kind}_{name}_{take}", weapon_sound(kind, name, take))
+        for name, make in (("kill", kill), ("hurt", hurt)):
+            x = make(generator("kino", sorted(HARD.items()), name, take), HARD)
+            save(f"{name}_{take}", finish(x, HARD, 2))
+
+
+def make_proposals():
+    started = time.time()
+    index = []
+    for i, (title, tint) in enumerate(ENERGY.items(), 1):
+        for j, balance in enumerate(BALANCE.values(), 1):
+            folder = PROPOSALS / str(i) / str(j)
+            folder.mkdir(parents=True, exist_ok=True)
+            p = BASE | dict(deep=1, drive=1.6) | tint | balance
+            for name, (make, level) in ENEMY.items():
+                for take in range(1, TAKES + 1):
+                    x = finish(make(generator(title, j, name, take), p), p, level,
+                               0 if name == "charge" else 1)
+                    with wave.open(str(folder / f"{name}_{take}.wav"), "wb") as file:
+                        file.setnchannels(2)
+                        file.setsampwidth(2)
+                        file.setframerate(SR)
+                        file.writeframes((x * 32767).astype("<i2").tobytes())
+        index.append(dict(title=title, variations=list(BALANCE)))
+        print(f"{title} fertig nach {time.time() - started:.0f} s", flush=True)
+    # Zuletzt, daran erkennt start.sh, dass alles da ist.
+    (PROPOSALS / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
 
 
 def main():
+    jobs = dict(spiel=make_game, gegner=make_proposals)
+    if len(sys.argv) != 2 or sys.argv[1] not in jobs:
+        sys.exit(f"Aufruf: python3 tools/make_sounds.py {'|'.join(jobs)}")
     try:
         os.nice(10)
     except OSError:
         pass
-    wanted = sys.argv[1:] or list(TECHNIQUES)
-    unknown = set(wanted) - set(TECHNIQUES)
-    if unknown:
-        sys.exit(f"Unbekannte Technik: {', '.join(unknown)}. Möglich: {', '.join(TECHNIQUES)}")
-    names = [f"{kind}_{weapon}" for weapon in WEAPONS for kind in ("attack", "hit")] + ["kill", "hurt"]
-    started = time.time()
-    for technique in wanted:
-        for number, p in enumerate(presets(technique), 1):
-            folder = OUT / technique / str(number)
-            folder.mkdir(parents=True, exist_ok=True)
-            for name in names:
-                for take in range(1, TAKES + 1):
-                    x = master(raw(technique, p, name, take), level_of(name), p["drive"])
-                    save(folder / f"{name}_{take}.wav", x)
-            print(f"{technique} {number} fertig nach {time.time() - started:.0f} s", flush=True)
-    if not all((OUT / technique / "4").is_dir() for technique in TECHNIQUES):
-        return
-    # Zuletzt, daran erkennt start.sh, dass alles da ist.
-    index = [dict(id=key, title=title, variations=list(values))
-             for key, (title, values) in TECHNIQUES.items()]
-    (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+    jobs[sys.argv[1]]()
 
 
 if __name__ == "__main__":

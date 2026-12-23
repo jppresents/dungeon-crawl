@@ -78,16 +78,26 @@ Knöpfe bekommen ihre Schrift aus `game/ui/theme.tres`, selbst gezeichnete Texte
 `game/ui/fonts.gd`. Jede Schrift hat genau eine Größe. Andere Größen und fehlende
 Zeichen ergänzt man im Skript.
 
-## Vorschlag: Kampfsounds
+## Kampfsounds
 
-Noch nicht im Spiel, erst zur Auswahl. `./start.sh sounds` vergleicht sie im Testraum:
-F1 bis F5 wählt die Technik, 1 bis 4 die Variation, Q und E die Waffe, G wechselt
-zwischen Zielpuppen und echtem Kampf.
+Ausgesucht vom Projektinhaber und im Spiel. `game/core/combat_sounds.gd` spielt sie:
 
-`tools/make_sounds.py` berechnet alles aus Rauschen und Schwingungen, jeden Klang in drei
-Fassungen. Die Techniken sind dort beschrieben. Es braucht numpy und scipy und schreibt
-nach `build/sounds/`, nicht ins Repo. Der Schwung gipfelt passend zu den Zeiten in den
-`.tres` der Waffen. Ändern die sich, muss `WEAPONS` im Skript mitziehen.
+- **Angriff**: schwingende Klingen und Luftwirbel, die Armbrust schwerer und dumpfer
+- **Treffer**: ein harter, enger Schlag ohne Nachklappern
+- **Kein Schaden** (Schild, Wächterstein, Statue): klingender Stahl
+- **Besiegt**: Nur dann prasseln Trümmer.
+
+`python3 tools/make_sounds.py spiel` berechnet sie aus Rauschen und Schwingungen nach
+`game/assets/sounds/`, jeden in drei Fassungen. Es braucht numpy, scipy und soundfile.
+Der Schwung gipfelt passend zu den Zeiten in den `.tres` der Waffen. Ändern die sich
+oder kommt eine Waffe dazu, muss `WEAPONS` im Skript mitziehen.
+
+### Vorschlag: Angriffe der Gegner
+
+Noch nicht im Spiel, erst zur Auswahl: Aufladen und Zuschlagen aus Stein und Energie.
+`./start.sh sounds` vergleicht sie im Test Modus: F1 bis F4 wählt die Energie, 1 bis 4
+die Gewichtung, Q und E den Gegner. Welcher Gegner wie klingt, steht in
+`game/tests/enemy_sound_demo.gd`.
 
 ## Vorschlag: Vorgaben
 

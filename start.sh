@@ -8,8 +8,8 @@
 # ./start.sh weapons startet den Testraum mit Gegnern und allen Waffen am Boden.
 # ./start.sh enemies öffnet den Test Modus mit seinem Menü, ./start.sh enemies
 # Rammbock kämpft gleich gegen diesen.
-# ./start.sh sounds vergleicht die Vorschläge für Kampfsounds. Beim ersten Mal werden sie
-# berechnet, das braucht python3 mit numpy und scipy, siehe tools/make_sounds.py.
+# ./start.sh sounds vergleicht die Vorschläge für Sounds der Gegnerangriffe. Beim ersten
+# Mal werden sie berechnet, das braucht numpy und scipy, siehe tools/make_sounds.py.
 # Ein anderes Godot lässt sich mit GODOT=/pfad/zu/godot ./start.sh wählen.
 set -euo pipefail
 dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
@@ -27,7 +27,7 @@ fi
 # Neue Grafiken und Skripte muss Godot erst einlesen, etwa nach Klonen oder Pull.
 stamp="$dir/game/.godot/start_stamp"
 if [[ ! -e "$stamp" || -n "$(find "$dir/game" -path "$dir/game/.godot" -prune -o \
-		\( -name '*.png' -o -name '*.uid' \) -newer "$stamp" -print -quit)" ]]; then
+		\( -name '*.png' -o -name '*.ogg' -o -name '*.uid' \) -newer "$stamp" -print -quit)" ]]; then
 	"$godot" --headless --path "$dir/game" --import
 	touch "$stamp"
 fi
@@ -52,7 +52,7 @@ fi
 if [[ "${1:-}" == sounds ]]; then
 	shift
 	if [[ ! -e "$dir/build/sounds/index.json" ]]; then
-		python3 "$dir/tools/make_sounds.py"
+		python3 "$dir/tools/make_sounds.py" gegner
 	fi
 	set -- --script res://tests/sounds_preview.gd "$@"
 fi

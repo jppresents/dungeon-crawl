@@ -618,3 +618,49 @@ func touch(finger: int, at: Vector2, pressed: bool) -> void:
 	event.position = at
 	event.pressed = pressed
 	room._controls._unhandled_input(event)
+
+
+func sounds() -> CombatSounds:
+	return room.get_children().filter(func(node: Node) -> bool: return node is CombatSounds)[0]
+
+
+## Wie viele Stimmen spielen einen Klang, dessen Datei so beginnt?
+func count_playing(sound: String) -> int:
+	return sounds()._voices.filter(func(voice: AudioStreamPlayer) -> bool:
+		return voice.stream and voice.stream.resource_path.get_file().begins_with(sound)).size()
+
+
+func test_every_combat_sound_exists() -> void:
+	var names := ["kill", "hurt"]
+	for weapon in Dungeon.WEAPONS:
+		for kind: String in ["attack_", "hit_", "block_"]:
+			names.append(kind + weapon.resource_path.get_file().get_basename())
+	for sound: String in names:
+		for take in CombatSounds.TAKES:
+			check(CombatSounds.stream(sound, take + 1) != null, "%s %d ist da" % [sound, take + 1])
+
+
+func test_combat_sounds() -> void:
+	take_control()
+	var foe := enemy()
+	foe.speed = 0.0
+	foe._cooldown_left = 100.0
+	foe.position = player.position + Vector2(24, 0)
+	foe.health = 2
+	# Der Schutz hält länger als der Schlag, jeder Tick davon meldet einen Abpraller.
+	foe._ward_left = 0.4
+	player.press_attack()
+	await ticks(20)
+	check(count_playing("attack_sword") == 1, "Schwung zu hören")
+	check(count_playing("block_sword") == 1, "ein Schlag prallt nur einmal hörbar ab")
+	check(count_playing("hit_") == 0, "ohne Schaden kein Treffer zu hören")
+	foe._ward_left = 0.0
+	foe.position = player.position + Vector2(24, 0)
+	player.press_attack()
+	check(await until(func() -> bool: return foe.health == 1, 60), "Schlag trifft")
+	check(count_playing("hit_sword") == 1 and count_playing("kill") == 0, "Treffer ohne Trümmer")
+	await until(func() -> bool: return not player.attack.is_running(), 60)
+	foe.position = player.position + Vector2(24, 0)
+	player.press_attack()
+	check(await until(foe.is_dead, 60), "Schlag besiegt")
+	check(count_playing("kill") == 1, "Trümmer erst beim Zerfall")
