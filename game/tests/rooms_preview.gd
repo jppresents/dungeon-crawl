@@ -45,7 +45,8 @@ func _start() -> void:
 func _open(name: String, first_seed: int) -> void:
 	var plan: RoomPlan
 	for level_seed in range(first_seed, first_seed + MAX_TRIES):
-		Dungeon.start_new(level_seed)
+		# Im letzten Tier kommt alles vor.
+		Dungeon.start_new(level_seed, Dungeon.CONFIG.tiers.size())
 		var found := Dungeon.run.layout.rooms.filter(
 			func(room: RoomPlan) -> bool: return room.template_name == name)
 		if found:

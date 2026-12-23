@@ -13,9 +13,15 @@ liegt auf `main`. Was noch fehlt, steht in [todo.md](../todo.md).
 - **Erst planen, dann bauen**: Der Ablauf entsteht als Baum. Er legt fest, welche
   Tür welchen Schlüssel braucht und wo er liegt. Der Schlüssel ist immer vor
   seiner Tür erreichbar.
-- Auf halber Strecke wartet ein Miniboss, am Ende der Boss. Wie diese Kämpfe
-  ablaufen, klären wir später.
-- Zunächst 6 bis 8 Räume. Die Länge bleibt einstellbar.
+- Auf halber Strecke wartet ein Miniboss, am Ende der Boss.
+- **Dungeon-Tiers**: Jedes Tier bringt etwas Neues dazu, bis alles vorkommt.
+  - Tier 1: 5 Räume, linear, nur Kampfräume und die simplen Gegner, am Ende nur ein
+    Zwischenboss.
+  - Tier 2: 2 Räume mehr und einige neue Gegner. Tier 3: Zwischenboss, noch ein Raum mehr
+    und fast alle Gegner. Bis dahin haben Gegner keine höheren Stufen.
+  - Danach kommen nach und nach Lebens- und Schadensstufen dazu. Wie sie sich verteilen,
+    wird je Dungeon ausgewürfelt. Später gibt es auch mehr Türen.
+  - Es sind 20 Tiers. Beim Start eines Dungeons wählt man das Tier.
 - Nach dem Tod bleibt der Level gleich, siehe [progression.md](progression.md).
 
 ## Überlegungen dahinter
@@ -37,6 +43,42 @@ liegt auf `main`. Was noch fehlt, steht in [todo.md](../todo.md).
 - **Warum Plan und Szene trennen?** Der Plan lässt sich ohne Spiel über tausende
   Seeds prüfen und später als Seed plus Fortschritt speichern.
 
+## Tiers
+
+Umgesetzt. Was oben nicht entschieden ist, ist ein Vorschlag. Jedes Tier ist eine Datei in
+`game/levels/dungeon/tiers/`, die Felder erklärt `dungeon_tier.gd`.
+
+| Tier | Räume | Türen | Stufen vor / nach dem Miniboss | Neu |
+|---|---|---|---|---|
+| 1 | 5 | 0 | 0 | Steinwächter, Geschütz, am Ende ein Zwischenboss |
+| 2 | 7 | 1 | 0 | erste Tür, Abzweigungen, Durchgangs- und Itemräume, Rammbock, Springer, Schwarm, Schildträger |
+| 3 | 8 | 1 | 0 | Miniboss, Endboss mit 3 Fähigkeiten, Wühler, Umkreiser, Mörser, Stampfer, Spalter, Schläfer, Kernsprenger |
+| 4 | 8 | 1 | 0 / 1 | Strahler |
+| 5 | 10 | 2 | 1 / 1 | zweite Tür |
+| 6 | 10 | 2 | 1 / 2 | Wächterstein |
+| 7 | 10 | 2 | 2 / 2 | Beschwörer, damit sind alle 16 Gegner dabei |
+| 8 | 10 | 2 | 2 / 2 | Endboss mit 4 Fähigkeiten |
+| 9 | 10 | 2 | 2 / 3 | nur Stufen |
+| 10 | 12 | 3 | 3 / 3 | dritte Tür |
+| 11 | 12 | 3 | 3 / 4 | nur Stufen |
+| 12 | 12 | 3 | 3 / 4 | überall 3 Wellen |
+| 13 | 12 | 3 | 4 / 4 | nur Stufen |
+| 14 | 12 | 3 | 4 / 5 | nur Stufen |
+| 15 | 14 | 4 | 4 / 5 | vierte Tür |
+| 16 | 14 | 4 | 5 / 5 | nur Stufen |
+| 17 | 14 | 4 | 5 / 6 | nach dem Miniboss höchste Stufen |
+| 18 | 14 | 4 | 6 / 6 | überall höchste Stufen |
+| 19 | 14 | 4 | 6 / 6 | 4 Wellen nach dem Miniboss |
+| 20 | 16 | 4 | 6 / 6 | Gruppen bis 4 Gegner nach dem Miniboss |
+
+- Räume zählen mit Start und Boss.
+- Stufen sind Leben und Schaden zusammen, je höchstens 3 und nie mehr als 2 auseinander
+  (`max_upgrade_gap`). Alle Gegner und Bosse eines Abschnitts haben dieselben.
+- Neue Gegner kommen in ihrem Tier sicher vor und in allen späteren wieder.
+- Der Ausgang führt ins nächste Tier, nach dem letzten geht es darin weiter. Beim Start
+  ist vorerst jedes Tier wählbar.
+- Mit 4 Fähigkeiten gibt es keinen Geodenkopf, er bringt nur eine mit.
+
 ## Umgesetzt
 
 Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
@@ -47,11 +89,12 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
 3. **Platzieren**: jeder Raum auf ein freies Rasterfeld neben seinem Vorgänger.
    Geht das nicht auf, wird mit demselben Zufall neu geplant.
 4. **Vorlagen wählen** nach Raumart, zufällig gespiegelt (außer dem Start)
-5. **Befüllen**: Wellen, Wachen, Schlüssel, Kerne. Nach dem Miniboss ist es schwerer.
+5. **Befüllen**: Stufen, Wellen, Wachen, Schlüssel, Kerne. Nach dem Miniboss ist es schwerer.
 
 | Datei | Aufgabe |
 |---|---|
-| `dungeon_generator.gd` | plant Baum, Schlösser, Platz und Inhalt aus Einstellungen und Seed |
+| `dungeon_generator.gd` | plant Baum, Schlösser, Platz und Inhalt aus Einstellungen, Tier und Seed |
+| `dungeon_tier.gd`, `tiers/` | was ein Tier ausmacht |
 | `dungeon_layout.gd`, `room_plan.gd` | der fertige Plan als Daten, samt Lage von Türen und Gängen |
 | `dungeon.gd` | baut die Szene, verbindet Räume, Schlösser, Portale, Tod und nächsten Level |
 | `dungeon_room.gd` | ein Raum: Wände, Gitter, Wellen |
@@ -67,16 +110,17 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
 |---|---|---|
 | Start | offen | leer, später Portal zum Miniboss |
 | Durchgang | offen | 1 bis 2 wartende Gegner |
-| Kampf | zu bis zum Sieg | 2 Wellen, nach dem Miniboss 3, dann kleiner Kern |
+| Kampf | zu bis zum Sieg | 2 bis 4 Wellen je nach Tier, dann kleiner Kern |
 | Item | offen | bewachter Schlüssel oder großer Kern |
 | Miniboss | zu bis zum Sieg | großer Kern, Portal zum Start |
-| Boss | zu bis zum Sieg | Ausgang in einen neuen Dungeon |
+| Boss | zu bis zum Sieg | Ausgang ins nächste Tier |
 
 Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem Sieg.
 
 | Anpassen | Wo |
 |---|---|
-| Raumzahl, Abzweigungen, Schlösser, Wellen | `dungeon_config.tres` |
+| Raumzahl, Abzweigungen, Schlösser, Wellen, Gruppengröße, neue Gegner, Stufen | `tiers/*.tres` |
+| Häufigkeit der Gegner | `dungeon_config.gd` |
 | Räume | `templates/*.tres`, eintragen in `dungeon_config.tres` |
 | Miniboss und Boss, siehe [combat.md](combat.md) | `game/actors/bosses/` |
 
@@ -89,7 +133,7 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
   Groß zeigt sie auch Bosse und Schlüssel, siehe [map.md](map.md).
 - Kerne heilen: klein nach Kampfräumen, groß im Schatzraum und nach dem Miniboss.
 - Der Seed steht als "Level" oben links. `?seed=123` an der Adresse öffnet genau
-  diesen Level.
+  diesen Level im gewählten Tier.
 
 ### Hindernisse
 
@@ -108,7 +152,7 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
 
 ### Automatische Tests
 
-`game/tests/run_dungeon_tests.gd` prüft über 1000 Seeds und Längen bis 40 Räume:
+`game/tests/run_dungeon_tests.gd` prüft 1000 Seeds je Tier und Längen bis 40 Räume:
 
 - Jeder Raum und der Ausgang sind erreichbar, kein Schlüssel liegt hinter dem
   eigenen Schloss
@@ -118,4 +162,4 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
   vor ihm
 - Steinwächter und Boss finden in jedem Raum mit Wänden oder Brüstungen zum Spieler
 
-Dazu läuft ein Testspieler zehn Level mit echter Kollision vom Start bis zum Boss.
+Dazu läuft ein Testspieler jedes Tier einmal mit echter Kollision vom Start bis zum Boss.
