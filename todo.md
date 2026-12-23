@@ -19,6 +19,10 @@ Nächstes wichtig ist.
 - Händler und Ruheräume
 - **Gruben**: vorerst weggelassen (Wunsch des Projektinhabers). Zu klären: Was passiert,
   wenn der Spieler oder ein Gegner hineinfällt?
+- **Eigene Tilesets je Tier-Stufe** (Wunsch des Projektinhabers): Alle 5 Tiers sieht der
+  Dungeon neu aus, bei 20 Tiers also vier Tilesets (1–5, 6–10, 11–15, 16–20).
+  - Zu klären: Welche Themen bekommen die vier Stufen?
+  - Zu klären: Ändert sich je Stufe auch die Generierung, und wenn ja, was?
 - Vorlagen als Szenen mit TileMapLayer, sobald es echte Grafik gibt
 
 ### Kampf
