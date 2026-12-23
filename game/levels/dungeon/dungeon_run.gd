@@ -30,7 +30,8 @@ func to_data() -> Dictionary:
 		"tier": layout.tier,
 		"seed": layout.level_seed,
 		"layout": _checksum(layout),
-		"weapon": WeaponRoster.id_of(weapon if weapon else WeaponRoster.first()),
+		# Als String, wie nach dem Laden. So lässt sich der Lauf auch ohne Neustart fortsetzen.
+		"weapon": String(WeaponRoster.id_of(weapon if weapon else WeaponRoster.first())),
 		"keys": keys,
 		"opened_locks": opened_locks,
 		"visited": visited,

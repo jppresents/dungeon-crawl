@@ -234,7 +234,20 @@ def on_floor(name, shape, scale=1.0, shorten=0.0, angles=(-45,)):
     cell, draw = canvas(96, 96)
     for angle in angles:
         draw_weapon(cell, draw, resized, math.radians(angle))
-    save(f"{name}_floor", cell.crop(cell.getbbox()))
+    sprite = cell.crop(cell.getbbox())
+    save(f"{name}_floor", sprite)
+    save(f"{name}_outline", outline(sprite))
+
+
+def outline(sprite):
+    """Nur der Umriss in Weiß, für Waffen, die im Hub noch fehlen."""
+    image, draw = canvas(sprite.width + 2, sprite.height + 2)
+    solid = {(x + 1, y + 1) for y in range(sprite.height) for x in range(sprite.width)
+             if sprite.getpixel((x, y))[3]}
+    for x, y in solid:
+        if not {(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)} <= solid:
+            draw.point((x, y), "white")
+    return image
 
 
 def weapons():
@@ -667,6 +680,45 @@ def lantern():
     save("lantern_glow", image)
 
 
+def weapon_plinth():
+    """Flache Steinplatte, auf der im Hub eine Waffe liegt."""
+    image, draw = canvas(40, 30)
+    image.paste(block(40, 30, RUIN, 4)[0], (0, 0))
+    inner = block(32, 20, RUIN, 3)[0]
+    image.paste(inner, (4, 3), inner)
+    save("weapon_plinth", image)
+
+
+def dummy():
+    """Übungspuppe aus Säcken und Holz. Matte Farben, denn sie ist weder Gegner noch Beute."""
+    burlap = ("#463d33", "#5f5344", "#716352", "#837462")
+    paint = "#7a3f3a"
+    save("dummy_foot", block(16, 6, RUIN)[0])
+    image, draw = canvas(4, 12)
+    draw.rectangle((0, 0, 3, 11), INK)
+    draw.rectangle((1, 0, 2, 11), WOOD[0])
+    save("dummy_post", image)
+    image, draw = canvas(26, 5)
+    draw.rectangle((0, 0, 25, 4), INK)
+    draw.rectangle((1, 1, 24, 3), WOOD[0])
+    draw.line((1, 1, 24, 1), "#8a6048")
+    for x in (3, 21):
+        draw.rectangle((x, 1, x + 1, 3), burlap[2])
+    save("dummy_arms", image)
+    # Zielscheibe auf der Brust
+    image, draw = block(15, 15, burlap, 3)
+    draw.ellipse((3, 3, 11, 11), outline=paint)
+    draw.rectangle((6, 6, 8, 8), paint)
+    save("dummy_body", image)
+    image, draw = block(12, 11, burlap, 3)
+    draw.line((2, 9, 9, 9), WOOD[0])
+    # Aufgenähte Augen, sie leuchten nicht
+    for x in (3, 7):
+        draw.line((x, 4, x + 1, 5), INK)
+        draw.line((x, 5, x + 1, 4), INK)
+    save("dummy_head", image)
+
+
 def pillar(radius):
     """Säulenstumpf. Die Standfläche ist der untere Kreis mit dem Radius der
     Trefferfläche, die Oberseite liegt um radius + 2 Pixel höher."""
@@ -739,6 +791,8 @@ if __name__ == "__main__":
     wall()
     inner_wall()
     lantern()
+    weapon_plinth()
+    dummy()
     for radius in PILLAR_RADII:
         pillar(radius)
     light("light_large", 340)
