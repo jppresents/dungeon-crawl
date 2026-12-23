@@ -29,7 +29,6 @@ Nächstes wichtig ist.
 
 - Werte am Handy abstimmen: Waffen, Gegner, Bosse, Schwierigkeit, Wellen und Kerne.
   Bisher sind es Startwerte.
-- Rennen endet, wenn man gegen eine Wand läuft
 - Neue Waffen: **Magierstab** (langsame Kugel mit Flächenschaden) und **Wurfklinge**
   (fliegt hin und zurück, bis dahin ist man unbewaffnet)
 - **Waffen-Tiers**: Jede Waffe gibt es in mehreren Stufen, die mehr Schaden machen und

@@ -341,6 +341,43 @@ func test_touching_enemy_hurts_only_while_sprinting() -> void:
 	check(player.health == player.max_health - 10, "Berühren beim Laufen schadet nicht")
 
 
+## Rennt an einer langen Wand über dem Spieler, [param degrees] ist der Winkel zu ihr.
+func sprint_along_wall(degrees: float) -> void:
+	await start_sprint()
+	var shape := CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	shape.shape.size = Vector2(2000, 20)
+	var wall := StaticBody2D.new()
+	wall.add_child(shape)
+	wall.position = player.position + Vector2(0, -30)
+	player.add_sibling(wall)
+	player.move_input = Vector2.RIGHT.rotated(-deg_to_rad(degrees))
+	await until(func() -> bool: return player.get_slide_collision_count() > 0, 60)
+	check(player.get_slide_collision_count() > 0, "erreicht die Wand bei %d Grad" % degrees)
+	await ticks(2)
+
+
+func test_wall_ends_sprint() -> void:
+	await sprint_along_wall(90)
+	check(not player.is_sprinting(), "frontal gegen die Wand endet das Rennen")
+	check(not player.is_stunned() and player.health == player.max_health,
+		"die Wand macht nicht benommen und kostet kein Leben")
+
+
+func test_slanted_wall_ends_sprint() -> void:
+	await sprint_along_wall(45)
+	check(not player.is_sprinting(), "schräg gegen die Wand endet das Rennen")
+	var from := player.global_position
+	await ticks(10)
+	var pace := player.global_position.distance_to(from) * 6.0
+	check(pace > 10.0 and pace <= player.speed, "gleitet höchstens im Lauftempo an der Wand entlang")
+
+
+func test_grazing_wall_keeps_sprint() -> void:
+	await sprint_along_wall(15)
+	check(player.is_sprinting(), "flaches Streifen beendet das Rennen nicht")
+
+
 func test_dodge_button_says_sprint() -> void:
 	var controls := room._controls
 	enemy().set_physics_process(false)
