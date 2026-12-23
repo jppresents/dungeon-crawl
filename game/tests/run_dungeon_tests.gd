@@ -140,30 +140,15 @@ func test_nav_goes_around() -> void:
 
 func test_portals_are_out_of_the_way() -> void:
 	var lane := DungeonLayout.DOOR_WIDTH / 2 + Portal.REACH
-	check(absf(Dungeon.PORTAL_OFFSET.x) > lane and absf(Dungeon.PORTAL_OFFSET.y) > lane,
-		"Portale liegen neben den Laufwegen")
-	for template in CONFIG.templates:
-		if Kind.START in template.kinds or Kind.MINIBOSS in template.kinds:
-			for flip in FLIPS:
-				check(template.mirrored(flip).build_nav(Vector2.ZERO).is_free(Dungeon.PORTAL_OFFSET, 24),
-					"%s: Portal ist frei" % template.resource_path.get_file())
-
-
-func test_weapon_spots_are_free() -> void:
-	check(Dungeon.WEAPONS.size() == Dungeon.WEAPON_SPOTS.size(), "ein Platz je Waffe")
-	var lane := DungeonLayout.DOOR_WIDTH / 2 + WeaponPickup.REACH
-	for i in Dungeon.WEAPON_SPOTS.size():
-		var spot := Dungeon.WEAPON_SPOTS[i]
-		check(absf(spot.x) > lane and absf(spot.y) > lane, "%s liegt neben den Laufwegen" % spot)
-		check(spot.distance_to(Dungeon.PORTAL_OFFSET) > Portal.LEAVE_DISTANCE + WeaponPickup.REACH,
-			"%s liegt neben dem Portal" % spot)
-		for other in Dungeon.WEAPON_SPOTS.slice(i + 1):
-			check(spot.distance_to(other) > WeaponPickup.LEAVE_DISTANCE + WeaponPickup.REACH,
-				"%s hat Abstand zu %s" % [spot, other])
+	for spot: Vector2 in [Dungeon.PORTAL_OFFSET, Dungeon.HUB_PORTAL_OFFSET]:
+		check(absf(spot.x) > lane and absf(spot.y) > lane, "Portale liegen neben den Laufwegen")
 		for template in CONFIG.templates:
-			if Kind.START in template.kinds:
-				check(Rect2(-template.size / 2, template.size).grow(-20).has_point(spot), "im Raum")
-				check(template.build_nav(Vector2.ZERO).is_free(spot, 14), "nicht in einem Hindernis")
+			if Kind.START in template.kinds or Kind.MINIBOSS in template.kinds:
+				for flip in FLIPS:
+					check(template.mirrored(flip).build_nav(Vector2.ZERO).is_free(spot, 24),
+						"%s: Portal ist frei" % template.resource_path.get_file())
+	check(Dungeon.PORTAL_OFFSET.distance_to(Dungeon.HUB_PORTAL_OFFSET) > 2 * Portal.TITLE_DISTANCE,
+		"Portale im Startraum sind nicht zu verwechseln")
 
 
 # --- Generator ---
@@ -278,33 +263,29 @@ func test_upgrades_reach_the_enemies() -> void:
 			check(foe.health_tier == 3 and foe.damage_tier == 3, "%s hat beide Stufen" % foe.name)
 
 
-func test_exit_leads_to_next_tier() -> void:
-	var last := CONFIG.tiers.size()
-	for step: Vector2i in [Vector2i(1, 2), Vector2i(last, last)]:
-		await open_level(1, step.x)
-		var old := dungeon
-		dungeon._next_level()
-		await _wait_for_scene(old)
-		check(Dungeon.run.layout.tier == step.y, "nach Tier %d kommt Tier %d" % [step.x, step.y])
-
-
-func test_menu_picks_the_tier() -> void:
+func test_menu_opens_the_hub() -> void:
 	change_scene_to_file("res://ui/main_menu.tscn")
 	var is_menu := func() -> bool:
 		return current_scene != null and current_scene.scene_file_path.ends_with("main_menu.tscn")
 	check(await until(is_menu), "Menü öffnet sich")
 	dungeon = null
-	var menu := current_scene
-	menu.get_node("%Dungeon").pressed.emit()
-	var grid: Container = menu.get_node("%Grid")
-	check(grid.is_visible_in_tree() and not menu.get_node("%Dungeon").is_visible_in_tree(), "Tiers sind zu sehen")
-	check(grid.get_child_count() == CONFIG.tiers.size(), "ein Knopf je Tier")
-	menu.get_node("%Back").pressed.emit()
-	check(not grid.is_visible_in_tree(), "Zurück führt ins Hauptmenü")
+	current_scene.get_node("%Dungeon").pressed.emit()
+	var hub := await wait_for_hub()
+	check(hub.player.global_position == Hub.START, "beginnt im Hof")
+	check(not hub.player.is_warping(), "ohne Ankunft durch das Portal")
+
+
+func test_address_opens_a_level() -> void:
+	var menu: GDScript = load("res://ui/main_menu.gd")
 	Dungeon.run = null
-	(grid.get_child(4) as Button).pressed.emit()
-	await _wait_for_scene(menu)
-	check(Dungeon.run.layout.tier == 5, "Dungeon hat das gewählte Tier")
+	for query: String in ["", "?unlock=1", "?seed=", "?seed=abc", "?tier=2"]:
+		check(not menu.start_from_address(query) and Dungeon.run == null, "'%s' führt in den Hub" % query)
+	SaveGame.win(1, WeaponRoster.first())
+	for case: Array in [["?seed=123", 1], ["?seed=123&tier=2", 2], ["?tier=2&seed=123", 2],
+			["?seed=123&tier=9", 2], ["?seed=123&tier=0", 1]]:
+		check(menu.start_from_address(case[0]), "%s öffnet einen Level" % case[0])
+		check(Dungeon.run.layout.level_seed == 123 and Dungeon.run.layout.tier == case[1],
+			"%s: Level 123 in Tier %d" % case)
 
 
 func _check_layout(layout: DungeonLayout, config: DungeonConfig, level_seed: int) -> void:
@@ -548,38 +529,113 @@ func test_play_through() -> void:
 	for event: String in ["gate_close", "gate_open", "unlock", "key", "wave", "cleared", "portal"]:
 		check(event in _heard, "Ereignis zu hören: " + event)
 	check(await until(func() -> bool: return exits().size() == 1), "nach der Belohnung öffnet sich der Ausgang")
-	# Erst vom Ausgang herunter, dann hinein: Der nächste Level beginnt.
-	var old := dungeon
-	var old_run := Dungeon.run
-	var exit := dungeon.player.global_position
-	await walk(exit + Vector2(0, 40))
+	await take_exit()
+
+
+## Erst vom Ausgang herunter, dann hinein.
+func take_exit() -> Hub:
+	await walk(dungeon.player.global_position + Vector2(0, 40))
 	dungeon.player.move_input = Vector2.UP
-	check(await until(func() -> bool: return Dungeon.run != old_run, 300), "Ausgang führt weiter")
-	await _wait_for_scene(old)
-	check(dungeon.current.plan.kind == Kind.START, "neuer Level beginnt am Start")
-	check(dungeon.player.is_warping(), "Spieler erscheint aus dem Portal")
-	check(await until(func() -> bool: return not dungeon.player.is_warping(), 60), "und ist dann da")
+	return await wait_for_hub()
+
+
+## Wartet, bis man im Hub steht und wieder steuern kann.
+func wait_for_hub() -> Hub:
+	var arrived := await until(func() -> bool:
+		return current_scene is Hub and current_scene.is_node_ready() \
+			and not LoadingScreen.is_loading(), 3000)
+	check(arrived, "Hub öffnet sich")
+	dungeon = null
+	var hub := current_scene as Hub
+	hub.set_physics_process(false)
+	return hub
+
+
+## Läuft im Hub ins Portal, wählt dort [param button] und wartet auf den Dungeon.
+func start_from_hub(hub: Hub, button: Callable) -> void:
+	for goal: Vector2 in [Hub.START, Hub.PORTAL]:
+		await until(func() -> bool:
+			var way := goal - hub.player.global_position
+			hub.player.move_input = way.limit_length(1.0)
+			return way.length() < 3.0 or paused)
+	check(hub.menu.visible, "Portal öffnet die Auswahl")
+	(button.call() as Button).pressed.emit()
+	await _wait_for_scene(hub)
+
+
+## Hub, Dungeon, Sieg und wieder Hub, zweimal hintereinander und mit gespeichertem Stand.
+func test_whole_loop_twice() -> void:
+	use_test_save()
+	change_scene_to_file("res://levels/hub/hub.tscn")
+	var hub := await wait_for_hub()
+	var weapons := WeaponRoster.WEAPONS.values()
+	for round: int in [1, 2]:
+		var where := "Runde %d: " % round
+		var weapon: WeaponData = weapons[round - 1]
+		var stand: WeaponStand = hub.stands[round - 1]
+		check(stand.is_unlocked() and not hub.stands[round].is_unlocked(), where + "Waffen frei")
+		# Der Weg dorthin steht in run_hub_tests.gd.
+		hub.player.global_position = stand.global_position
+		check(await until(func() -> bool: return hub.player.weapon == weapon, 30), where + "Waffe genommen")
+		hub.player.global_position = Hub.START
+		await start_from_hub(hub, func() -> Button: return hub.menu.tier_button(round))
+		check(Dungeon.run.layout.tier == round, where + "Tier %d" % round)
+		check(dungeon.player.weapon == weapon and Dungeon.run.weapon == weapon, where + "gewählte Waffe")
+		check(dungeon.player.max_health == 40 + 10 * round, where + "HP")
+		check(dungeon.player.is_warping(), where + "erscheint aus dem Portal")
+		await until(func() -> bool: return not dungeon.player.is_warping(), 60)
+		await beat_boss()
+		check(await until(func() -> bool: return not exits().is_empty()), where + "Ausgang öffnet sich")
+		hub = await take_exit()
+		check(hub.player.is_warping(), where + "kommt aus dem Portal im Hub")
+		check(await until(func() -> bool: return not hub.player.is_warping(), 60), where + "und ist dann da")
+		await until(func() -> bool: return false, 30)
+		check(not hub.menu.visible, where + "Auswahl springt nicht von selbst auf")
+		check(hub.player.weapon == weapon and hub.player.max_health == 50 + 10 * round, where + "Stand im Hub")
+		check(hub.stands[round].is_unlocked(), where + "neue Waffe steht im Raum")
+		check(SaveGame.progress.xp_of(weapon) == round, where + "XP für die benutzte Waffe")
+		check(SaveGame.load_run() == null, where + "nichts fortzusetzen")
+		SaveGame.use_file(save_path)
+		check(SaveGame.progress.highest_open_tier() == round + 1, where + "gespeichert")
+	DirAccess.remove_absolute(save_path)
+
+
+## Das Portal im Startraum gibt den Dungeon auf.
+func test_way_out_ends_the_run() -> void:
+	use_test_save()
+	Dungeon.run = null
+	change_scene_to_file(SCENE)
+	await _wait_for_scene(dungeon)
+	check(SaveGame.load_run() != null, "Lauf ist gespeichert")
+	await walk(dungeon.player.global_position + Dungeon.HUB_PORTAL_OFFSET, 200)
+	var hub := await wait_for_hub()
+	check(SaveGame.load_run() == null, "Lauf ist beendet")
+	check(hub.player.is_warping(), "kommt aus dem Portal im Hub")
+	SaveGame.use_file(save_path)
+	check(SaveGame.load_run() == null and SaveGame.progress.cleared_tiers.is_empty(), "auch nach dem Neuladen")
+	DirAccess.remove_absolute(save_path)
 
 
 # --- Belohnung und Speichern ---
 
-const SAVE := "user://dungeon_test.json"
+## Eigene Datei je Prozess, damit parallele Tests sich nicht stören.
+var save_path := "user://dungeon_test_%d.json" % OS.get_process_id()
 
 
 ## Speichert ab jetzt wirklich, in eine leere Datei.
 func use_test_save() -> void:
-	DirAccess.remove_absolute(SAVE)
-	SaveGame.use_file(SAVE)
+	DirAccess.remove_absolute(save_path)
+	SaveGame.use_file(save_path)
 
 
-## Wie ein Neuladen der Seite: Nur die Datei bleibt übrig.
-func reload_page(tier: int) -> void:
-	SaveGame.use_file(SAVE)
+## Wie ein Neuladen der Seite: Nur die Datei bleibt übrig. Danach geht es im Hub weiter.
+func reload_page() -> void:
+	SaveGame.use_file(save_path)
 	Dungeon.run = null
-	DungeonTier.chosen = tier
-	var old := dungeon
-	change_scene_to_file(SCENE)
-	await _wait_for_scene(old)
+	dungeon = null
+	change_scene_to_file("res://levels/hub/hub.tscn")
+	var hub := await wait_for_hub()
+	await start_from_hub(hub, func() -> Button: return hub.menu.get_node("%Resume"))
 
 
 func exits() -> Array:
@@ -618,7 +674,7 @@ func test_win_is_rewarded() -> void:
 		check(player.max_health == health[win] and player.health == player.max_health - 7,
 			"Sieg %d: danach %d HP, fehlende fehlen weiter" % [win, health[win]])
 		check(SaveGame.progress.xp_of(sword) == win, "Sieg %d: XP" % win)
-		check(FileAccess.get_file_as_string(SAVE).contains('"run": {}'), "Lauf ist sofort beendet")
+		check(FileAccess.get_file_as_string(save_path).contains('"run": {}'), "Lauf ist sofort beendet")
 		check(not player.receive_hit(AttackData.new(), Vector2.ZERO), "nach dem Sieg unverwundbar")
 		check(exits().is_empty() and reward_show() != null, "erst die Belohnung, dann der Ausgang")
 		var seen: Array[String] = []
@@ -634,9 +690,9 @@ func test_win_is_rewarded() -> void:
 		check(hud.player_bar() == Hud.health_bar(health[win]), "Balken ist gewachsen")
 		# Nach dem Sieg noch einen Raum betreten darf den Lauf nicht zurückbringen.
 		dungeon._save()
-		SaveGame.use_file(SAVE)
+		SaveGame.use_file(save_path)
 		check(SaveGame.load_run() == null, "Lauf bleibt beendet")
-	DirAccess.remove_absolute(SAVE)
+	DirAccess.remove_absolute(save_path)
 
 
 func test_weapon_level_raises_damage() -> void:
@@ -663,15 +719,15 @@ func test_dead_players_do_not_win() -> void:
 
 func test_run_survives_page_reload() -> void:
 	use_test_save()
+	SaveGame.progress.weapon = WeaponRoster.WEAPONS[&"spear"]
 	await open_level(3)
 	var layout := Dungeon.run.layout
-	dungeon.player.weapon = WeaponRoster.WEAPONS[&"spear"]
 	for room in layout.rooms:
 		if room.key != RoomPlan.NONE:
 			await go_to(room)
 	await go_to(layout.first_of(Kind.MINIBOSS))
 	var before := Dungeon.run
-	await reload_page(TIER)
+	await reload_page()
 	var run := Dungeon.run
 	check(run != before and run.layout.fingerprint() == layout.fingerprint(), "derselbe Dungeon")
 	check(run.keys == before.keys and run.opened_locks == before.opened_locks and run.keys.size() == 1,
@@ -679,59 +735,21 @@ func test_run_survives_page_reload() -> void:
 	check(run.visited == before.visited and run.miniboss_beaten, "Räume und Miniboss")
 	check(dungeon.player.weapon == WeaponRoster.WEAPONS[&"spear"], "Waffe")
 	check(dungeon.current.plan.kind == Kind.START, "steht am Eingang")
-	await reload_page(1)
-	check(Dungeon.run.layout.tier == 1, "ein anderes Tier beginnt neu")
-	DirAccess.remove_absolute(SAVE)
+	DirAccess.remove_absolute(save_path)
 
 
-func weapons_on_floor() -> Array[WeaponPickup]:
-	var result: Array[WeaponPickup] = []
-	result.assign(dungeon.rooms[0].get_children().filter(
-		func(node: Node) -> bool: return node is WeaponPickup))
-	return result
-
-
-## Ob das Spiel selbst den Klang abgespielt hat.
-func is_playing(sound: String) -> bool:
-	for node in dungeon.get_children():
-		if node is CombatSounds:
-			return (node as CombatSounds).pool._voices.any(func(voice: AudioStreamPlayer) -> bool:
-				return voice.stream and voice.stream.resource_path.get_file().begins_with(sound))
-	return false
-
-
-func test_weapon_swap() -> void:
+## Eine Waffe pro Dungeon, auch nach dem Tod.
+func test_weapon_stays_for_the_whole_dungeon() -> void:
+	SaveGame.progress.weapon = WeaponRoster.WEAPONS[&"spear"]
 	await open_level(1)
-	var player := dungeon.player
-	var center := player.global_position
-	var sword := player.weapon
-	check(sword.title == "Schwert", "beginnt mit dem Schwert")
-	check(weapons_on_floor().size() == Dungeon.WEAPONS.size() - 1, "alle anderen liegen da")
-	var pickup := weapons_on_floor()[0]
-	var found := pickup.weapon
-	check(await walk(pickup.global_position), "Waffe erreichbar")
-	check(player.weapon == found and pickup.weapon == sword, "getauscht, die alte liegt da")
-	check(player.attack_data == found.attack, "Angriff der neuen Waffe")
-	check(is_playing("dungeon_swap"), "Tausch zu hören")
-	await until(func() -> bool: return false, 60)
-	check(player.weapon == found, "Stehenbleiben tauscht nicht zurück")
-	check(await walk(center) and await walk(pickup.global_position), "weg und wieder hin")
-	check(player.weapon == sword and pickup.weapon == found, "zurückgetauscht")
-	await walk(center)
-	await walk(pickup.global_position)
-
+	var spear := WeaponRoster.WEAPONS[&"spear"]
+	check(dungeon.player.weapon == spear, "die im Hub gewählte")
 	var hit := AttackData.new()
 	hit.damage = 999
 	var old := dungeon
-	player.receive_hit(hit, Vector2.ZERO)
+	dungeon.player.receive_hit(hit, Vector2.ZERO)
 	await _wait_for_scene(old)
-	check(dungeon.player.weapon == found, "Waffe bleibt nach dem Tod")
-	check(weapons_on_floor().all(func(other: WeaponPickup) -> bool: return other.weapon != found),
-		"die getragene liegt nicht noch einmal da")
-	old = dungeon
-	dungeon._next_level()
-	await _wait_for_scene(old)
-	check(dungeon.player.weapon == found, "Waffe bleibt im nächsten Dungeon")
+	check(dungeon.player.weapon == spear, "bleibt nach dem Tod")
 
 
 func test_arrow_wakes_waiting_enemy() -> void:

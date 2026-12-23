@@ -119,12 +119,6 @@ func test_weapon_unlocks() -> void:
 	check(progress.win(1, sword).new_weapon == null, "danach keine mehr")
 
 
-func test_roster_is_complete() -> void:
-	check(WeaponRoster.WEAPONS.size() == Dungeon.WEAPONS.size() and Dungeon.WEAPONS.all(
-		func(weapon: WeaponData) -> bool: return weapon in WeaponRoster.WEAPONS.values()),
-		"dieselben Waffen wie im Dungeon")
-
-
 func test_everything_unlocked() -> void:
 	var progress := Progress.everything_unlocked()
 	for tier in range(1, 21):

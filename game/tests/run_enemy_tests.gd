@@ -342,7 +342,7 @@ func test_enemy_type_splitter_real_blow() -> void:
 
 ## Dasselbe mit jeder Waffe, auch mit langen und mehrfach treffenden Schlägen.
 func test_enemy_type_splitter_every_weapon() -> void:
-	for weapon in Dungeon.WEAPONS:
+	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
 		await _open_room()
 		player.weapon = weapon
 		var foe := put(&"splitter", Vector2(28, 0))
@@ -359,7 +359,7 @@ func test_enemy_type_arrow_bounces_and_wakes() -> void:
 	var foe := put(&"sleeper", Vector2(90, 0))
 	dungeon_room._register(foe)
 	foe.set_physics_process(false)
-	for weapon in Dungeon.WEAPONS:
+	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
 		if weapon.attack.is_ranged():
 			player.weapon = weapon
 	player.facing = Vector2.RIGHT
@@ -454,7 +454,7 @@ func test_enemy_type_hits_to_kill() -> void:
 func _check_hits(name: String, health: int, old_health: int) -> void:
 	var old_damage: Dictionary[String, int] = {"Schwert": 1, "Dolche": 1, "Speer": 1,
 		"Kriegshammer": 3, "Sense": 2, "Bogen": 1, "Armbrust": 3}
-	for weapon in Dungeon.WEAPONS:
+	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
 		var hits := ceili(float(health) / weapon.attack.damage)
 		var wanted := ceili(float(old_health) / old_damage[weapon.title])
 		check(hits == wanted, "%s: %s braucht %d statt %d Treffer" % [name, weapon.title, hits, wanted])

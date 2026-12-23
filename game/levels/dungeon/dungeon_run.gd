@@ -6,10 +6,10 @@ var layout: DungeonLayout
 var keys: Array[int] = []
 var opened_locks: Array[int] = []
 var visited: Array[int] = []
-## Bleibt auch im nächsten Dungeon. Leer heißt: die Startwaffe.
+## Bekommt die XP beim Sieg. Leer heißt: die im Hub gewählte.
 var weapon: WeaponData
 var miniboss_beaten := false
-## Der Spieler kommt aus dem Ausgang des vorigen Dungeons. Gilt nur für den ersten Start.
+## Der Spieler kommt durch das Portal aus dem Hub. Gilt nur für den ersten Start.
 var arrives_by_portal := false
 
 

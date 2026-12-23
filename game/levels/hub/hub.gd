@@ -18,6 +18,9 @@ const DUMMY := Vector2(-408, 46)
 const FIRST_STAND := Vector2(-570, -48)
 const STAND_SPACING := Vector2(54, 0)
 
+## Der Spieler kommt durch das Portal aus einem Dungeon. Gilt nur für diesen Start.
+static var arrives_by_portal := false
+
 var portal := Portal.new()
 var dummy: TrainingDummy = preload("res://levels/hub/training_dummy.tscn").instantiate()
 var stands: Array[WeaponStand] = []
@@ -33,7 +36,7 @@ var stands: Array[WeaponStand] = []
 func _enter_tree() -> void:
 	# Vor dem _ready der Kinder, damit Kamera und HUD den Spieler schon kennen.
 	$Screen/World/Actors/Player.apply_progress(SaveGame.progress)
-	$Screen/World/Actors/Player.position = START
+	$Screen/World/Actors/Player.position = PORTAL if arrives_by_portal else START
 	$Screen/World/Camera.target = $Screen/World/Actors/Player
 	$Interface/Hud.player = $Screen/World/Actors/Player
 	$Interface/Hud.title = "Hub"
@@ -55,6 +58,11 @@ func _ready() -> void:
 	var warm_up := WarmUp.new()
 	warm_up.position = player.position
 	_world.add_child(warm_up)
+	if arrives_by_portal:
+		arrives_by_portal = false
+		portal.disarm()
+		player.warp_color = portal.color
+		player.appear()
 	menu.chosen.connect(_start_dungeon)
 	menu.resumed.connect(_enter_dungeon)
 
@@ -152,7 +160,6 @@ func _on_portal_entered() -> void:
 
 
 func _start_dungeon(tier: int) -> void:
-	DungeonTier.chosen = tier
 	Dungeon.start_new(randi_range(1, Dungeon.MAX_SEED), tier)
 	Dungeon.run.weapon = player.weapon
 	_leave()
@@ -160,7 +167,6 @@ func _start_dungeon(tier: int) -> void:
 
 ## Setzt den gespeicherten Dungeon fort, mit der Waffe von damals.
 func _enter_dungeon(run: DungeonRun) -> void:
-	DungeonTier.chosen = run.layout.tier
 	Dungeon.run = run
 	_leave()
 

@@ -11,7 +11,10 @@ aus Meilenstein 1 wird parallel weiter gefeilt.
   (`game/levels/dungeon/`): zusammenhängende Räume, Schlüssel und Schlösser,
   Miniboss, Boss, Portal, Karte. Zwanzig Tiers, 5 bis 16 Räume lang, werden immer schwerer. Überlegungen und Aufbau:
   [docs/level-generation.md](docs/level-generation.md).
-- Das Startmenü führt zu beidem.
+- **Hub-Welt** (`game/levels/hub/`): Hier beginnt das Spiel, wählt man Waffe und Tier, und
+  hierher führt jeder Dungeon zurück. Siege machen dauerhaft stärker, siehe
+  [docs/progression.md](docs/progression.md).
+- Das Startmenü führt in den Hub und in den Testraum.
 
 Veröffentlicht wird `main` unter <https://jppresents.github.io/dungeon-crawl/>,
 offene Branches als Vorschau unter
