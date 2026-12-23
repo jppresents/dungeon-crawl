@@ -32,6 +32,10 @@ Umgesetzt in Testraum und Dungeon.
 - **Mauerwerk**: `masonry.gd` zeichnet Boden, Mauern und Säulen, `runes.gd` Siegel und
   Lampen, beide für Testraum und Dungeon. Neue Säulengrößen in Raumvorlagen brauchen
   einen Eintrag in `PILLAR_RADII` in `tools/make_sprites.py`.
+- **Hindernisse**: Innenwände und Brüstungen setzt `wall_block.gd` in jeder Größe aus Oberseite
+  und Front zusammen, breite Wände tragen ein glühendes Zeichen. In Schächten glühen
+  Leitungen, Kristalle beleuchten ihre Umgebung. Alle Kacheln dafür zeichnen
+  `inner_wall()`, `shaft()` und `crystal()` in `tools/make_sprites.py`.
 - **Dungeon**: Raumarten haben einen eigenen Bodenton und ein eigenes Siegel. Licht fällt
   nur durch Türen in Nachbarräume. Gitter sind türkise Energiestäbe, Schlösser tragen
   die Farbe ihres Schlüssels, Heilung ist ein goldener Kern statt eines Herzens.

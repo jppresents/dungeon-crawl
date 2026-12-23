@@ -8,6 +8,8 @@
 # ./start.sh weapons startet den Testraum mit Gegnern und allen Waffen am Boden.
 # ./start.sh enemies öffnet den Test Modus mit seinem Menü, ./start.sh enemies
 # Rammbock kämpft gleich gegen diesen.
+# ./start.sh rooms startet in einem Raum mit Innenwänden, ./start.sh rooms
+# combat_winding in dieser Vorlage.
 # Ein anderes Godot lässt sich mit GODOT=/pfad/zu/godot ./start.sh wählen.
 set -euo pipefail
 dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
@@ -40,6 +42,10 @@ elif [[ "${1:-}" == map || "${1:-}" == teleport ]]; then
 		exit 1
 	fi
 	set -- --script "res://tests/${mode}_preview.gd" ${seed:+-- "$seed"}
+fi
+
+if [[ "${1:-}" == rooms ]]; then
+	set -- --script "res://tests/rooms_preview.gd" ${2:+-- "${@:2}"}
 fi
 
 if [[ "${1:-}" == weapons ]]; then

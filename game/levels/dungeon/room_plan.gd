@@ -16,7 +16,10 @@ var key := NONE
 var is_late := false
 
 var cell := Vector2i.ZERO
+## Schon gespiegelt, siehe [method RoomTemplate.mirrored].
 var template: RoomTemplate
+var template_name := ""
+var flip := Vector2.ONE
 var center := Vector2.ZERO
 ## Kampfräume: Wellen nacheinander. Sonst höchstens eine Gruppe, die schon wartet.
 var waves: Array[Array] = []

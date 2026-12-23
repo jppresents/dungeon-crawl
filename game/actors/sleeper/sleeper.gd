@@ -15,9 +15,9 @@ func is_invulnerable() -> bool:
 
 
 func _decide(target: Actor) -> Vector2:
-	if global_position.distance_to(target.global_position) <= wake_distance:
+	if global_position.distance_to(target.global_position) <= wake_distance and can_reach(target):
 		if _cooldown_left <= 0.0:
 			start_attack(facing)
 		return Vector2.ZERO
 	var is_watched := target.facing.dot(-facing) > 0.0
-	return Vector2.ZERO if is_watched else steer(facing) * speed
+	return Vector2.ZERO if is_watched else approach(target.global_position) * speed

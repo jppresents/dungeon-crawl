@@ -38,4 +38,4 @@ func velocity(boss: Boss) -> Vector2:
 	var offset := _goal - boss.global_position
 	if offset.length() < 6.0:
 		return Vector2.ZERO
-	return boss.steer(offset) * dig_speed
+	return boss.approach(_goal) * dig_speed

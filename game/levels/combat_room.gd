@@ -33,7 +33,6 @@ const COMPANIONS: Dictionary[StringName, Array] = {
 const SIZE := Vector2(576, 352)
 const WAVE_PAUSE := 1.0
 const RESTART_PAUSE := 1.6
-## Säulen sind rund, damit Gegner ohne Wegfindung daran vorbeigleiten.
 const PILLARS: Array[Vector2] = [
 	Vector2(160, 110), Vector2(416, 110), Vector2(160, 242), Vector2(416, 242)]
 const PILLAR_RADIUS := 15.0
@@ -54,6 +53,7 @@ static var damage_tier := 0
 var wave := 0
 
 var _alive := 0
+var _nav := RoomNav.new(Rect2(Vector2.ZERO, SIZE))
 
 @onready var player: Player = $Screen/World/Actors/Player
 @onready var camera: FollowCamera = $Screen/World/Camera
@@ -112,6 +112,7 @@ func start_next_wave() -> void:
 		for enemy in EnemyRoster.create(group[i], spawns[i],
 				health_tier if is_test else 0, damage_tier if is_test else 0):
 			enemy.arena = Rect2(Vector2.ZERO, SIZE)
+			enemy.nav = _nav
 			_register(enemy)
 			_actors.add_child(enemy)
 	wave_started.emit()
@@ -176,6 +177,7 @@ func _build_walls() -> void:
 		var circle := CircleShape2D.new()
 		circle.radius = PILLAR_RADIUS
 		_add_shape(walls, circle, pillar)
+		_nav.add_circle(pillar, PILLAR_RADIUS)
 	# In derselben Welt wie die Figuren, sonst stoßen sie nicht dagegen.
 	$Screen/World.add_child(walls)
 

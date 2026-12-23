@@ -15,7 +15,7 @@ func _ready() -> void:
 func _decide(target: Actor) -> Vector2:
 	var distance := global_position.distance_to(target.global_position)
 	if _cooldown_left <= 0.0 and distance <= orbit + 5.0 \
-			and has_clear_line(target.global_position):
+			and has_clear_path(target.global_position):
 		start_attack(facing)
 		return Vector2.ZERO
 	return circle_around(target, orbit) * speed

@@ -46,26 +46,91 @@ func until(condition: Callable, limit := 600) -> bool:
 
 # --- Vorlagen ---
 
+## Der dickste Boss. Wo er durchkommt, kommt jeder durch.
+const WIDEST := Boss.FINAL_RADIUS
+const FLIPS: Array[Vector2] = [Vector2.ONE, Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]
+
+
 func test_templates() -> void:
 	for template in CONFIG.templates:
 		var what := template.resource_path.get_file()
-		var inside := Rect2(-template.size / 2, template.size)
-		for i in template.pillars.size():
-			var pillar := template.pillars[i]
-			var margin := template.pillar_radius + DungeonLayout.DOOR_WIDTH / 2
-			check(absf(pillar.x) >= margin and absf(pillar.y) >= margin,
-				"%s: Säule %s hält Mitte und Türwege frei" % [what, pillar])
-			# Der dickste Gegner muss überall durchpassen.
-			check(inside.grow(-template.pillar_radius - 26).has_point(pillar),
-				"%s: Säule %s hat Platz zur Wand" % [what, pillar])
-			for other in template.pillars.slice(i + 1):
-				check(pillar.distance_to(other) >= template.pillar_radius * 2 + 26,
-					"%s: Platz zwischen Säulen" % what)
+		var nav := template.build_nav(Vector2.ZERO)
+		# Hier liegen Belohnungen, und hier landet, wer den Raum betritt.
+		check(nav.is_free(Vector2.ZERO, 24), "%s: Mitte ist frei" % what)
+		check(nav.is_free(Dungeon.HEART_OFFSET, WIDEST), "%s: Kern ist frei" % what)
+		for dir: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			var door := dir * template.size / 2.0
+			for depth: float in [WIDEST + 1.0, 28.0, 42.0]:
+				for side: float in [-10.0, 0.0, 10.0]:
+					check(nav.is_free(door - dir * depth + dir.orthogonal() * side, WIDEST),
+						"%s: Platz vor der Tür %s" % [what, dir])
+			check(not nav.path(Vector2.ZERO, door - dir * (WIDEST + 1.0), WIDEST).is_empty(),
+				"%s: Weg zur Tür %s" % [what, dir])
 		for spawn in template.spawns:
-			check(inside.grow(-14).has_point(spawn), "%s: Gegner %s im Raum" % [what, spawn])
-			for pillar in template.pillars:
-				check(spawn.distance_to(pillar) >= template.pillar_radius + 14,
-					"%s: Gegner %s nicht in Säule" % [what, spawn])
+			check(nav.is_free(spawn, 14), "%s: Gegner %s steht frei" % [what, spawn])
+			check(not nav.path(spawn, Vector2.ZERO, WIDEST).is_empty(),
+				"%s: Gegner %s findet zur Mitte" % [what, spawn])
+		_check_no_hideouts(template, nav)
+
+
+## Wo der Spieler hinkommt, muss auch der dickste Gegner nah genug herankommen.
+func _check_no_hideouts(template: RoomTemplate, nav: RoomNav) -> void:
+	var half := template.size / 2.0
+	var hideouts := 0
+	for x in range(int(-half.x), int(half.x), 16):
+		for y in range(int(-half.y), int(half.y), 16):
+			var spot := Vector2(x, y)
+			if not nav.is_free(spot, 7):
+				continue
+			var way := nav.path(Vector2.ZERO, spot, WIDEST)
+			if way.is_empty() or way[-1].distance_to(spot) > 24:
+				hideouts += 1
+	check(hideouts == 0, "%s: %d Verstecke" % [template.resource_path.get_file(), hideouts])
+
+
+func test_mirrored_templates() -> void:
+	var template: RoomTemplate = load("res://levels/dungeon/templates/combat_winding.tres")
+	for flip in FLIPS:
+		var turned := template.mirrored(flip)
+		var nav := template.build_nav(Vector2.ZERO)
+		var turned_nav := turned.build_nav(Vector2.ZERO)
+		for i in 200:
+			var spot := Vector2(i % 20 - 10, i / 20 - 5) * 27.0
+			check(nav.is_free(spot, 7) == turned_nav.is_free(spot * flip, 7),
+				"%s gespiegelt mit %s" % [spot, flip])
+	check(template.walls[0].position == Vector2(-120, -176), "Vorlage bleibt unverändert")
+
+
+func test_walls_grow_out_of_the_room_grid() -> void:
+	for template in CONFIG.templates:
+		for box: Rect2 in template.walls + template.low_walls + template.shafts:
+			check(box.position.snapped(Vector2(8, 8)) == box.position and box.size.x >= 16 and box.size.y >= 16,
+				"%s: %s passt zu den Grafiken" % [template.resource_path.get_file(), box])
+
+
+# --- Wegfindung ---
+
+func test_nav_goes_around() -> void:
+	var nav := RoomNav.new(Rect2(0, 0, 320, 240))
+	nav.add_box(Rect2(150, 0, 16, 180))
+	nav.add_circle(Vector2(60, 120), 15)
+	var from := Vector2(100, 40)
+	var to := Vector2(220, 40)
+	check(nav.is_straight_free(from, Vector2(100, 200), 7), "freie Bahn")
+	check(not nav.is_straight_free(from, to, 7), "Wand im Weg")
+	check(not nav.is_straight_free(Vector2(20, 120), Vector2(100, 120), 7), "Säule im Weg")
+	var at := from
+	for i in 200:
+		if nav.is_straight_free(at, to, 7):
+			break
+		at = at.move_toward(nav.next_corner(at, to, 7), 4.0)
+		check(nav.is_free(at, 5.5), "%s liegt nicht in der Wand" % at)
+	check(nav.is_straight_free(at, to, 7), "kommt um die Wand herum")
+	check(nav.free_spot(Vector2(152, 60), 7).distance_to(Vector2(152, 60)) < 24, "nächste freie Stelle")
+	check(nav.is_free(nav.free_spot(Vector2(158, 60), 13), 13), "auch für Dicke")
+	nav.add_box(Rect2(150, 180, 16, 60))
+	check(nav.path(from, to, 7).is_empty(), "kein Weg durch geschlossene Wände")
+	check(nav.next_corner(from, to, 7) == from, "bleibt dann stehen")
 
 
 func test_portals_are_out_of_the_way() -> void:
@@ -74,8 +139,8 @@ func test_portals_are_out_of_the_way() -> void:
 		"Portale liegen neben den Laufwegen")
 	for template in CONFIG.templates:
 		if Kind.START in template.kinds or Kind.MINIBOSS in template.kinds:
-			for pillar in template.pillars:
-				check(pillar.distance_to(Dungeon.PORTAL_OFFSET) > template.pillar_radius + 24,
+			for flip in FLIPS:
+				check(template.mirrored(flip).build_nav(Vector2.ZERO).is_free(Dungeon.PORTAL_OFFSET, 24),
 					"%s: Portal ist frei" % template.resource_path.get_file())
 
 
@@ -93,8 +158,7 @@ func test_weapon_spots_are_free() -> void:
 		for template in CONFIG.templates:
 			if Kind.START in template.kinds:
 				check(Rect2(-template.size / 2, template.size).grow(-20).has_point(spot), "im Raum")
-				for pillar in template.pillars:
-					check(spot.distance_to(pillar) > template.pillar_radius + 14, "nicht in Säule")
+				check(template.build_nav(Vector2.ZERO).is_free(spot, 14), "nicht in einem Hindernis")
 
 
 # --- Generator ---
@@ -238,11 +302,24 @@ func _drive() -> void:
 		dungeon._try_locks()
 
 
-## Läuft geradeaus wie ein Mensch, mit echter Kollision.
-func walk(goal: Vector2, limit := 700) -> bool:
+## Läuft wie ein Mensch, mit echter Kollision: im Raum um Hindernisse herum, zwischen
+## den Räumen geradeaus durch die Tür.
+func walk(goal: Vector2, limit := 900) -> bool:
 	var player := dungeon.player
 	for i in limit:
 		var offset := goal - player.global_position
+		var nav := dungeon.current.nav
+		if nav.area.has_point(player.global_position):
+			# Der Raum endet an der Tür, bis dahin führt die Wegfindung.
+			var target := goal
+			if not nav.area.has_point(goal):
+				target = nav.area.get_center() + nav.area.size / 2.0 * _toward(nav.area, goal)
+				if player.global_position.distance_to(target) < 12.0:
+					target = goal
+			if target != goal or nav.area.has_point(goal):
+				if not nav.is_straight_free(player.global_position, target, player.radius):
+					target = nav.next_corner(player.global_position, target, player.radius)
+				offset = target - player.global_position if target != goal else offset
 		if offset.length() < 5.0:
 			player.move_input = Vector2.ZERO
 			return true
@@ -250,6 +327,12 @@ func walk(goal: Vector2, limit := 700) -> bool:
 		await physics_frame
 	player.move_input = Vector2.ZERO
 	return false
+
+
+## Himmelsrichtung, in der [param goal] außerhalb von [param area] liegt.
+func _toward(area: Rect2, goal: Vector2) -> Vector2:
+	var offset := (goal - area.get_center()) / area.size
+	return Vector2(signf(offset.x), 0) if absf(offset.x) > absf(offset.y) else Vector2(0, signf(offset.y))
 
 
 func path_to(from: RoomPlan, to: RoomPlan) -> Array[RoomPlan]:
@@ -529,6 +612,46 @@ func test_warp_blocks_player() -> void:
 	check(dungeon._screen.modulate == Color.WHITE, "Bild ist wieder hell")
 	check(player.global_position.x < center.x, "lässt sich wieder steuern")
 	player.move_input = Vector2.ZERO
+
+
+## In jedem Raum mit Hindernissen finden Steinwächter und Boss zum Spieler.
+func test_enemies_find_the_player() -> void:
+	for template in CONFIG.templates:
+		if template.spawns.is_empty() or not (template.walls or template.shafts):
+			continue
+		var plan := RoomPlan.new()
+		plan.template = template
+		plan.kind = Kind.TRAVEL
+		await open_level(1)
+		var player := dungeon.player
+		# Weit weg vom Level, damit nichts anderes stört.
+		plan.center = Vector2(5000, 5000)
+		var room := DungeonRoom.new()
+		room.plan = plan
+		room.player = player
+		room.actors = player.get_parent()
+		dungeon.current = room
+		var old := dungeon
+		dungeon.get_node("Screen/World/Rooms").add_child(room)
+		dungeon = null
+		for i in template.spawns.size():
+			var goal := plan.center + template.spawns[(i + 1) % template.spawns.size()]
+			for name: StringName in [&"melee", BossRoster.mini(BossRoster.bodies()[0])]:
+				var foe := EnemyRoster.create(name, plan.center + template.spawns[i])[0]
+				foe.arena = plan.rect()
+				foe.nav = room.nav
+				foe.collision_mask |= DungeonRoom.ENEMY_BARRIER
+				room.actors.add_child(foe)
+				player.global_position = goal
+				check(await until(func() -> bool:
+					player.global_position = goal
+					# Nur der Weg zählt, nicht der Kampf.
+					player.health = 99
+					return foe.global_position.distance_to(goal) < 45 and foe.can_reach(player), 900),
+					"%s: %s kommt von %s zu %s" % [template.resource_path.get_file(), name,
+						template.spawns[i], goal - plan.center])
+				foe.free()
+		dungeon = old
 
 
 func test_enemies_stay_in_their_room() -> void:

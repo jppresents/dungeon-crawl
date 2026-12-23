@@ -16,6 +16,8 @@ extends Resource
 @export var needs_aim := false
 ## Wände im Weg verhindern sie.
 @export var needs_sight := false
+## Auch Schächte und Brüstungen im Weg verhindern sie, weil der Boss dorthin rennt.
+@export var needs_path := false
 
 var wait := 0.0
 
@@ -34,7 +36,8 @@ func is_usable(boss: Boss, target: Actor) -> bool:
 	return data != null and wait <= 0.0 \
 		and boss.global_position.distance_to(target.global_position) <= distance \
 		and (not needs_aim or boss.is_facing(target)) \
-		and (not needs_sight or boss.has_clear_line(target.global_position))
+		and (not needs_sight or boss.has_clear_line(target.global_position)) \
+		and (not needs_path or boss.has_clear_path(target.global_position))
 
 
 func begin(_boss: Boss, _target: Actor) -> void:

@@ -563,6 +563,141 @@ def wall():
     save("wall_front", image)
 
 
+def inner_wall():
+    """Wände im Raum: Oberseite 32x32, vier Fronten 32x16 (glatt, rissig, bemoost,
+    ausgebrochen) und die flache Front der Brüstung 32x6, alle nebeneinander wiederholbar."""
+    shadow, base, light, edge = RUIN
+    rng = random.Random(11)
+    image, draw = canvas(32, 32)
+    draw.rectangle((0, 0, 31, 31), fill="#3a4260")
+    for x, y in ((0, 0), (16, 0), (8, 8), (24, 8), (-8, 8), (0, 16), (16, 16), (8, 24), (24, 24), (-8, 24)):
+        draw.rectangle((x, y, x + 14, y + 6), fill=rng.choice((base, "#525c7b", "#495270")))
+        draw.line((x, y, x + 14, y), fill="#5d6886")
+        draw.point((x + rng.randint(3, 11), y + rng.randint(2, 5)), "#3a4260")
+    save("inner_top", image)
+
+    sheet, _ = canvas(32 * 4, 16)
+    for index in range(4):
+        cell, draw = canvas(32, 16)
+        draw.rectangle((0, 0, 31, 15), fill=INK)
+        draw.line((0, 0, 31, 0), fill=edge)
+        draw.line((0, 1, 31, 1), fill=light)
+        for row, y in enumerate((3, 9)):
+            for x in range(-8 * (row % 2), 32, 16):
+                draw.rectangle((x, y, x + 14, y + 4), fill=rng.choice(("#434b68", "#3d4561")))
+                draw.line((x, y, x + 14, y), fill="#566080")
+                draw.line((x, y + 4, x + 14, y + 4), fill=shadow)
+        draw.line((0, 14, 31, 14), fill="#262a40")
+        if index == 1:
+            draw.line((19, 0, 17, 5), fill=INK)
+            draw.line((17, 5, 20, 9), fill=INK)
+            draw.line((20, 9, 18, 13), fill=INK)
+        elif index == 2:
+            for _ in range(46):
+                x, y = round(rng.gauss(12, 5)), round(abs(rng.gauss(0, 4)))
+                if 0 <= x < 32 and y < 13:
+                    draw.point((x, y), MOSS[min(2, max(0, 2 - y // 3))])
+        elif index == 3:
+            draw.polygon([(9, 0), (21, 0), (18, 4), (14, 3), (12, 6)], fill=INK)
+            draw.rectangle((13, 11, 16, 13), fill=base)
+            draw.line((13, 11, 16, 11), fill=light)
+        sheet.paste(cell, (32 * index, 0))
+    save("inner_front", sheet)
+
+    image, draw = canvas(32, 6)
+    draw.rectangle((0, 0, 31, 5), fill=shadow)
+    draw.line((0, 0, 31, 0), fill=edge)
+    draw.line((0, 1, 31, 1), fill=base)
+    draw.line((0, 5, 31, 5), fill=INK)
+    for x in (15, 31):
+        draw.line((x, 1, x, 5), fill=INK)
+    save("low_front", image)
+
+    image, draw = canvas(32, 32)
+    draw.rectangle((0, 0, 31, 31), fill=INK)
+    for x in (0, 16):
+        for y in (0, 16):
+            draw.rectangle((x, y, x + 14, y + 14), fill=light)
+            draw.line((x, y, x + 14, y), fill=edge)
+            draw.line((x, y, x, y + 14), fill=edge)
+            draw.rectangle((x + 4, y + 4, x + 10, y + 10), fill=base)
+            draw.line((x + 4, y + 4, x + 10, y + 4), fill=shadow)
+    save("low_top", image)
+
+    # Drei Zeichen für die Fronten, weiß wie alles Leuchtende
+    sheet, draw = canvas(9 * 3, 9)
+    for index, strokes in enumerate((
+            ((4, 0, 4, 8), (4, 2, 7, 5), (4, 2, 1, 5)),
+            ((4, 0, 8, 4), (8, 4, 4, 8), (4, 8, 0, 4), (0, 4, 4, 0), (4, 4, 4, 4)),
+            ((0, 2, 4, 6), (4, 6, 8, 2), (4, 0, 4, 2), (2, 8, 6, 8)))):
+        for x0, y0, x1, y1 in strokes:
+            draw.line((x0 + 9 * index, y0, x1 + 9 * index, y1), fill="white")
+    save("wall_rune", sheet)
+
+
+def shaft():
+    """Schacht im Boden: gemauerter Rand 32x16, der im Dunkel verschwindet, und Tiefe
+    32x32 mit Rohren. Das Glühen in den Rohren ist weiß und liegt extra."""
+    rng = random.Random(9)
+    fade = lambda color, share: tuple(round(a + (b - a) * share) for a, b in zip(rgb(color), rgb("#0b0c15")))
+    image, draw = canvas(32, 16)
+    for y in range(16):
+        draw.line((0, y, 31, y), fill=fade("#1c1d2c", y / 15))
+    for row, y in enumerate((0, 5, 10)):
+        for x in range(-8 * (row % 2), 32, 16):
+            for step in range(4):
+                draw.line((x, y + step, x + 14, y + step), fill=fade(RUIN[1 if step else 2], 0.25 + (y + step) / 18))
+    save("shaft_wall", image)
+    image, draw = canvas(32, 32)
+    draw.rectangle((0, 0, 31, 31), fill="#0b0c15")
+    for y, width in ((5, 5), (21, 7)):
+        draw.rectangle((0, y, 31, y + width), fill="#171a2a")
+        draw.line((0, y, 31, y), fill="#262b42")
+        draw.rectangle((12, y - 1, 16, y + width + 1), fill="#1f2337")
+        draw.line((12, y - 1, 16, y - 1), fill="#343a55")
+    draw.rectangle((23, 0, 26, 31), fill="#131522")
+    draw.line((23, 0, 23, 31), fill="#1f2337")
+    save("shaft_deep", image)
+    image, draw = canvas(32, 32)
+    draw.line((0, 8, 11, 8), fill=white(0.75))
+    draw.line((17, 8, 31, 8), fill=white(0.75))
+    draw.line((0, 9, 11, 9), fill=white(0.25))
+    draw.line((17, 9, 31, 9), fill=white(0.25))
+    for x in range(1, 32, 6):
+        if not 11 <= x <= 17:
+            draw.rectangle((x, 24, x + 1, 25), fill=white(0.6))
+    for _ in range(3):
+        draw.point((rng.randint(0, 31), rng.choice((2, 14, 17, 30))), white(0.4))
+    save("shaft_glow", image)
+
+
+def crystal():
+    """Kristallgruppe auf Felsbrocken. Der Fels ist aus Stein, die Kristalle sind in
+    Graustufen und bekommen ihre Farbe im Spiel. Beide Bilder sind gleich groß."""
+    size = (26, 36)
+    shadow, base, light, edge = RUIN
+    image, draw = canvas(*size)
+    for x0, y0, x1, y1 in ((2, 23, 12, 32), (13, 24, 23, 32), (6, 26, 19, 34)):
+        draw.ellipse((x0, y0, x1, y1), fill=INK)
+        draw.ellipse((x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=shadow)
+        draw.ellipse((x0 + 1, y0 + 1, x1 - 2, y1 - 3), fill=base)
+        draw.line((x0 + 4, y0 + 1, x1 - 5, y0 + 1), fill=edge)
+    save("crystal_base", image)
+    image, draw = canvas(*size)
+    # Fuß, Spitze und halbe Breite je Kristall, die hinteren zuerst
+    for foot, tip, half in (((8, 28), (3, 12), 3), ((18, 28), (22, 9), 3), ((13, 30), (12, 1), 4)):
+        shoulder = tip[1] + half * 2
+        lean = foot[0] + (tip[0] - foot[0]) * 0.8
+        outline = [(foot[0] - half, foot[1]), (lean - half, shoulder), tip, (lean + half, shoulder),
+                   (foot[0] + half, foot[1])]
+        draw.polygon(outline, fill="#8c8c8c", outline="#4a4a4a")
+        draw.polygon([(foot[0] - half + 1, foot[1] - 1), (lean - half + 1, shoulder), (tip[0], tip[1] + 1),
+                      (lean, shoulder + 1), (foot[0], foot[1] - 1)], fill="#dcdcdc")
+        draw.line((lean - half + 1, shoulder, foot[0] - half + 1, foot[1] - 2), fill="white")
+        draw.point(tip, "white")
+    save("crystal_glow", image)
+
+
 def pillar(radius):
     """Säulenstumpf. Die Standfläche ist der untere Kreis mit dem Radius der
     Trefferfläche, die Oberseite liegt um radius + 2 Pixel höher."""
@@ -633,6 +768,9 @@ if __name__ == "__main__":
     floor()
     floor_decor()
     wall()
+    inner_wall()
+    shaft()
+    crystal()
     for radius in PILLAR_RADII:
         pillar(radius)
     light("light_large", 340)

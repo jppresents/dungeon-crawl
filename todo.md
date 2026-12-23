@@ -5,15 +5,6 @@ Nächstes wichtig ist.
 
 ## Als Nächstes
 
-- **Raumvariationen mit Innenwänden, samt Wegfindung**: Räume sollen sich stärker
-  unterscheiden, auch durch Wände im Raum. Beides gehört zusammen: Ohne Wegfindung
-  bleiben Gegner an den Wänden hängen.
-  - Schon da: elf Vorlagen (`templates/*.tres`), die nur Größe, runde Säulen und
-    Gegnerpunkte kennen. Gegner weichen mit `steer()` in `enemy.gd` nur dem aus, was
-    direkt vor ihnen steht.
-  - Es fehlt: Wände in `RoomTemplate`, im Raum und in der Darstellung, neue Vorlagen
-    und eine Wegfindung innerhalb des Raums. Die Gegnersperre in den Türen kann bleiben.
-  - Zu klären: Was machen Sprünge, Graben, Beschwören und Bosse an Innenwänden?
 - **Verschiedenfarbige Schlüssel und Türen**: Ein Dungeon soll mehrere Schlösser
   haben, jedes mit eigener Farbe für Schlüssel und Tür.
   - Schon da: vier Farben (`KEY_COLORS` in `door.gd`: Gold, Grün, Rosa, Blau). Schlüssel,
@@ -80,6 +71,8 @@ Nächstes wichtig ist.
 
 ### Kampf
 
+- Verhalten an Innenwänden, bisher ein Vorschlag (siehe [combat.md](docs/combat.md#innenwände)):
+  Sollen Wühler unter Wänden hindurch graben? Soll die Rolle über Schächte tragen?
 - Bleibt die Zielhilfe so, oder reine Blickrichtung?
 - Tempo: eher bedächtig oder eher schnell?
 - Ausweichrolle, Schild oder beides?

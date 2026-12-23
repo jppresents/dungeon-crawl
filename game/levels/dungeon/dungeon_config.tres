@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DungeonConfig" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="DungeonConfig" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://levels/dungeon/dungeon_config.gd" id="config"]
 [ext_resource type="Script" path="res://levels/dungeon/room_template.gd" id="template"]
@@ -13,9 +13,22 @@
 [ext_resource type="Resource" path="res://levels/dungeon/templates/item_alcove.tres" id="item_alcove"]
 [ext_resource type="Resource" path="res://levels/dungeon/templates/miniboss.tres" id="miniboss"]
 [ext_resource type="Resource" path="res://levels/dungeon/templates/boss.tres" id="boss"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_bastion.tres" id="combat_bastion"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_pinwheel.tres" id="combat_pinwheel"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_shafts.tres" id="combat_shafts"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_gallery.tres" id="combat_gallery"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_ring.tres" id="combat_ring"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_winding.tres" id="combat_winding"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/travel_zigzag.tres" id="travel_zigzag"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/travel_bridges.tres" id="travel_bridges"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/travel_ruins.tres" id="travel_ruins"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/item_vault.tres" id="item_vault"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/item_shrine.tres" id="item_shrine"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/miniboss_ruin.tres" id="miniboss_ruin"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/boss_shafts.tres" id="boss_shafts"]
 
 [resource]
 script = ExtResource("config")
 min_rooms = 6
 max_rooms = 8
-templates = Array[ExtResource("template")]([ExtResource("start"), ExtResource("travel_hall"), ExtResource("travel_columns"), ExtResource("travel_court"), ExtResource("combat_four"), ExtResource("combat_diagonal"), ExtResource("combat_wide"), ExtResource("item_chamber"), ExtResource("item_alcove"), ExtResource("miniboss"), ExtResource("boss")])
+templates = Array[ExtResource("template")]([ExtResource("start"), ExtResource("travel_hall"), ExtResource("travel_columns"), ExtResource("travel_court"), ExtResource("combat_four"), ExtResource("combat_diagonal"), ExtResource("combat_wide"), ExtResource("item_chamber"), ExtResource("item_alcove"), ExtResource("miniboss"), ExtResource("boss"), ExtResource("combat_bastion"), ExtResource("combat_pinwheel"), ExtResource("combat_shafts"), ExtResource("combat_gallery"), ExtResource("combat_ring"), ExtResource("combat_winding"), ExtResource("travel_zigzag"), ExtResource("travel_bridges"), ExtResource("travel_ruins"), ExtResource("item_vault"), ExtResource("item_shrine"), ExtResource("miniboss_ruin"), ExtResource("boss_shafts")])
