@@ -375,6 +375,14 @@ func draw_warning(canvas: Node2D) -> void:
 		_: super(canvas)
 
 
+func _on_attack_struck() -> void:
+	match boss.current.id:
+		&"charge", &"dash": pass # Zeichnen ihren Staub selbst, solange er rennt.
+		&"burst": Effect.explosion(actor.get_parent(), actor.position, actor.attack.data.reach, true)
+		&"wave": Effect.dust(actor.get_parent(), actor.position, Vector2.RIGHT, 360.0, 36.0)
+		_: super()
+
+
 func draw_strike(canvas: Node2D) -> void:
 	match boss.current.id:
 		&"beam": draw_beam(canvas, Beamer.length_from(actor), BeamSkill.HALF_WIDTH)

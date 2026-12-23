@@ -30,6 +30,7 @@ func _ready() -> void:
 			_sprites.append(MachineView.sprite(part))
 		_sprites.append_array(BossView.all_sprites())
 		_sprites.append(Spikes.SHEET)
+		_sprites.append_array([Effect.SMALL, Effect.MEDIUM, Effect.LARGE])
 	var player_glow := ShaderMaterial.new()
 	player_glow.shader = WARP_GLOW
 	for mask: int in [UNLIT, LIT]:

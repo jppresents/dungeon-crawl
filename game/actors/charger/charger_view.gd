@@ -38,6 +38,11 @@ func draw_warning(canvas: Node2D) -> void:
 	draw_lane(canvas, LANE, actor.radius)
 
 
+## Den Staub zeichnet [method draw_strike], solange er rennt.
+func _on_attack_struck() -> void:
+	pass
+
+
 ## Staub hinter den Hufen.
 func draw_strike(canvas: Node2D) -> void:
 	draw_dust(canvas, 5.0)

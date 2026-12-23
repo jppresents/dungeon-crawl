@@ -34,17 +34,6 @@ Nächstes wichtig ist.
 - **Waffen-Tiers**: Jede Waffe gibt es in mehreren Stufen, die mehr Schaden machen und
   sichtbar anders aussehen.
 
-### Darstellung
-
-- **Waffen beim Laufen**: Die Position ist noch nicht ideal, besonders ob die Waffe vor oder
-  hinter der Figur gezeichnet wird
-
-### Effekte
-
-- **Explosionen** für Einschläge wie vom Mörser: Explosion und Staub
-- **Staubwolken** bei Nahkampfschlägen der Gegner, klein und passend zur Trefferfläche
-- **Projektile zerplatzen**, wenn sie ein Ziel oder eine Wand treffen
-
 ### Fortschritt
 
 - **Short Term Progression**: Was macht einen innerhalb eines Dungeons stärker?
