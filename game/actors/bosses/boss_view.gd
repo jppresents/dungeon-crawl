@@ -88,7 +88,7 @@ func _ready() -> void:
 	super()
 	# Der Balken steht über dem Kopf, egal wie hoch Körper und Kopf zusammen sind.
 	var head_height := _head_texture(true).get_height() / size
-	pips_height = GROUND - NECK[boss.body.id] - _sink() + head_height + (7.0 if _has_springs() else 3.0)
+	bar_height = GROUND - NECK[boss.body.id] - _sink() + head_height + (7.0 if _has_springs() else 3.0)
 
 
 func _animate(delta: float) -> void:

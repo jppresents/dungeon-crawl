@@ -6,7 +6,7 @@ Nächstes wichtig ist.
 ## Als Nächstes
 
 - **Dungeon-Tiers am Handy abstimmen** (`game/levels/dungeon/tiers/`):
-  - Zu klären: Ein Spieler mit 5 Leben hält auf Schadensstufe 3 kaum zwei Treffer aus.
+  - Zu klären: Ein Spieler mit 50 Leben hält auf Schadensstufe 3 kaum zwei Treffer aus.
     Reicht das Können, oder braucht es vorher Fortschritt (siehe unten)?
   - Zu klären: Bleiben alle Tiers frei wählbar, oder schaltet man sie nacheinander frei?
     Dafür fehlt noch das Speichern.

@@ -52,12 +52,12 @@ func test_boss_type_skills_warn_then_hurt() -> void:
 			var boss := put_with(BossRoster.mini(body), part.id, Vector2(85, 0))
 			var warned := 0
 			for i in 1200:
-				if player.health < 50:
+				if player.health < FULL:
 					break
 				if boss.is_using(part.id) and boss.attack.phase == Phase.WINDUP:
 					warned += 1
 				await physics_frame
-			check(player.health == 49, "%s trifft, wer stehen bleibt" % part.title)
+			check(player.health == FULL - 10, "%s trifft, wer stehen bleibt" % part.title)
 			check(warned >= 28, "%s warnt lange genug, waren %d Ticks" % [part.title, warned])
 
 
@@ -91,8 +91,8 @@ func _check_finals(body: StringName) -> void:
 	for head in BossRoster.heads_for(body):
 		var name := BossRoster.final(body, head)
 		await _open_room()
-		player.max_health = 9999
-		player.health = 9999
+		player.max_health = 99999
+		player.health = 99999
 		var boss := put(name, Vector2(150, 0)) as Boss
 		var wanted := ids(boss).filter(func(id: StringName) -> bool: return id != &"split")
 		var seen: Dictionary[StringName, bool] = {}
@@ -161,7 +161,7 @@ func test_boss_type_charge() -> void:
 	check(await until(func() -> bool: return boss.attack.is_running() and boss.attack.progress() > 0.7), "zielt")
 	player.global_position = CENTER + Vector2(0, 80)
 	check(await until(boss.is_stunned, 250), "Wand macht benommen")
-	check(player.health == 50, "wer zur Seite geht, bleibt heil")
+	check(player.health == FULL, "wer zur Seite geht, bleibt heil")
 
 
 func test_boss_type_beam_hits_again() -> void:
@@ -180,7 +180,7 @@ func test_boss_type_jump_and_burrow() -> void:
 		player.move_input = Vector2.LEFT
 		await until(in_phase(boss, Phase.RECOVERY))
 		player.move_input = Vector2.ZERO
-		check(player.health == 50, "%s: Weglaufen genügt" % pair[1])
+		check(player.health == FULL, "%s: Weglaufen genügt" % pair[1])
 		check(boss.receive_hit(hit(), CENTER), "danach verwundbar")
 
 
@@ -190,7 +190,7 @@ func test_boss_type_burst_can_be_outrun() -> void:
 	await ticks(18)
 	player.move_input = Vector2.LEFT
 	await until(in_phase(boss, Phase.RECOVERY))
-	check(player.health == 50, "nach 0,3 s loslaufen genügt")
+	check(player.health == FULL, "nach 0,3 s loslaufen genügt")
 
 
 func test_boss_type_summon() -> void:
@@ -205,7 +205,7 @@ func test_boss_type_summon() -> void:
 	for mite: Enemy in children(Mite):
 		mite.shatter()
 	check(await until(func() -> bool: return children(Mite).size() == 3, 700), "ruft erneut")
-	boss.receive_hit(hit(99), CENTER)
+	boss.receive_hit(hit(999), CENTER)
 	check(foes().is_empty(), "mit ihm zerfallen alle")
 
 
@@ -273,7 +273,7 @@ func test_boss_type_tiers() -> void:
 		for i in plain.skills.size():
 			var data := plain.skills[i].data
 			if data and data.damage:
-				check(strong.skills[i].data.damage == data.damage + 3, "%s: %s trifft härter" % [name, plain.skills[i].id])
+				check(strong.skills[i].data.damage == data.damage + 30, "%s: %s trifft härter" % [name, plain.skills[i].id])
 			if data:
 				check(is_equal_approx(strong.skills[i].data.windup * 1.3, data.windup)
 					and is_equal_approx(strong.skills[i].cooldown * 1.3, plain.skills[i].cooldown)
@@ -291,5 +291,5 @@ func test_boss_type_halves_inherit_tiers() -> void:
 	var halves := children(Boss).filter(func(one: Boss) -> bool: return not one.is_dead())
 	check(halves.size() == 2, "zwei Hälften")
 	for half: Boss in halves:
-		check(half.max_health == 9 and half.damage_tier == 2, "Hälfte erbt die Stufen")
-		check(half.skill(&"fist").data.damage == 3, "und schlägt damit zu")
+		check(half.max_health == 86 and half.damage_tier == 2, "Hälfte erbt die Stufen")
+		check(half.skill(&"fist").data.damage == 30, "und schlägt damit zu")

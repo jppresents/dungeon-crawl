@@ -428,7 +428,7 @@ def door():
 
 
 def core():
-    """Heilende Kerne und die Lebensanzeige in derselben Form."""
+    """Heilende Kerne."""
     shadow, base, light = GOLD
     for name, size, inner in (("small", 9, 3), ("large", 12, 6)):
         side = 22 if name == "large" else 9
@@ -444,13 +444,6 @@ def core():
         inset = (size - inner) // 2
         draw.rectangle((start + inset, start + inset, end - inset, end - inset), fill=light)
         save(f"core_{name}", image)
-    for name, colors in (("full", GOLD), ("empty", ("#1d1c2b", "#2b2a3d", "#2b2a3d"))):
-        image, draw = canvas(13, 11)
-        draw.rectangle((0, 0, 12, 10), fill=INK)
-        draw.rectangle((1, 1, 11, 9), fill=colors[1])
-        draw.line((1, 1, 11, 1), fill=colors[2])
-        draw.line((1, 9, 11, 9), fill=colors[0])
-        save(f"life_{name}", image)
 
 
 def discs():

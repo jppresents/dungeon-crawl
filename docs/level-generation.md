@@ -131,7 +131,7 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
   finden sie um Hindernisse herum, siehe [combat.md](combat.md#innenwände).
 - Unbekannte Räume bleiben dunkel. Eine kleine Karte zeigt, was bekannt ist.
   Groß zeigt sie auch Bosse und Schlüssel, siehe [map.md](map.md).
-- Kerne heilen: klein nach Kampfräumen, groß im Schatzraum und nach dem Miniboss.
+- Kerne heilen: klein (20 %) nach Kampfräumen, groß (75 %) im Schatzraum und nach dem Miniboss.
 - Der Seed steht als "Level" oben links. `?seed=123` an der Adresse öffnet genau
   diesen Level im gewählten Tier.
 

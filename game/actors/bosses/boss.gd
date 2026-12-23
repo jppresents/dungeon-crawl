@@ -4,8 +4,8 @@ extends Enemy
 ## aus: immer die, die am längsten nicht dran war und gerade passt.
 
 const SCENE := "res://actors/bosses/boss.tscn"
-const MINI_HEALTH := 10
-const FINAL_HEALTH := 18
+const MINI_HEALTH := 96
+const FINAL_HEALTH := 176
 const MINI_RADIUS := 11.0
 const FINAL_RADIUS := 13.0
 ## Endbosse sind größer, also reicht auch jeder Angriff weiter.

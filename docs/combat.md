@@ -20,6 +20,9 @@
 - Stärkere Gegner und Bosse erkennt man an zwei getrennten Stufen von 0 bis 3: Das
   Material zeigt mehr Leben (Basalt, Eisen, Obsidian), Aufsätze zeigen mehr Schaden
   und schnellere Angriffe (Dornen, Hörner, große glühende Hörner). Die Größe bleibt gleich.
+- Spieler und Gegner haben HP-Balken statt einzelner Trefferpunkte. Der Spieler beginnt mit
+  50, krumme Werte bei Gegnern sind in Ordnung.
+- Kerne heilen einen Anteil des vollen Lebens: kleine 20 %, große 75 %.
 
 ## Umgesetzt im Testraum
 
@@ -102,13 +105,13 @@ Umgesetzt.
 
 | Waffe | Schaden | Dauer | Reichweite | Besonderheit |
 |---|---|---|---|---|
-| Schwert | 1 | 0,32 s | 36 | Startwaffe, Bogen 120° |
-| Dolche | 1 | 0,2 s | 24 | schnell, kaum Rückstoß |
-| Speer | 1 | 0,4 s | 60 | schmaler Stich, trifft hintereinander |
-| Kriegshammer | 3 | 0,95 s | 40 | holt lange aus, riesiger Rückstoß |
-| Sense | 2 | 0,75 s | 42 | Rundumschlag |
-| Bogen | 1 | 0,55 s | bis zur Wand | zielt nur bei freier Sicht |
-| Armbrust | 3 | 1,5 s | bis zur Wand | schießt sofort, lädt danach lange nach |
+| Schwert | 10 | 0,32 s | 36 | Startwaffe, Bogen 120° |
+| Dolche | 10 | 0,2 s | 24 | schnell, kaum Rückstoß |
+| Speer | 10 | 0,4 s | 60 | schmaler Stich, trifft hintereinander |
+| Kriegshammer | 30 | 0,95 s | 40 | holt lange aus, riesiger Rückstoß |
+| Sense | 20 | 0,75 s | 42 | Rundumschlag |
+| Bogen | 10 | 0,55 s | bis zur Wand | zielt nur bei freier Sicht |
+| Armbrust | 30 | 1,5 s | bis zur Wand | schießt sofort, lädt danach lange nach |
 
 - Drüberlaufen tauscht. Dieselbe Stelle tauscht erst wieder, wenn man weggegangen ist.
   In Schlag, Rolle und Teleport wird nicht getauscht. In der Nähe steht der Name.
@@ -165,10 +168,26 @@ unter `game/actors/`.
 | Schildträger | `shield_bearer` | von vorn geschützt, dreht sich langsam | umlaufen oder Stoß abwarten |
 | Schläfer | `sleeper` | als Statue unverwundbar, schleicht nur, wenn man wegsieht | Angriff herauslocken |
 | Spalter | `splitter` | zerbricht in zwei schnelle Hälften | Zeitpunkt wählen |
-| Schwarm | `mite` | vier Splitterlinge mit je einem Leben | mehrere auf einmal treffen |
+| Schwarm | `mite` | vier Splitterlinge, die ein Treffer besiegt | mehrere auf einmal treffen |
 | Wächterstein | `warden` | macht bis zu zwei Verbündete unverwundbar, flieht | zuerst besiegen |
 | Beschwörer | `summoner` | ruft Splitterlinge, sie zerfallen mit ihm | unterbrechen, Druck machen |
 | Kernsprenger | `bomber` | zündet neben dem Spieler, trifft auch Gegner | anschlagen und wegstoßen |
+
+Leben auf Stufe 0. Es liegt knapp unter vollen Zehnern: Mit einer Waffe ohne Level braucht
+jeder so viele Treffer wie früher mit einzelnen Punkten (`test_enemy_type_hits_to_kill`), und
+schon die ersten Waffenlevel sparen einen Treffer.
+
+| Gegner | Leben | Gegner | Leben |
+|---|---|---|---|
+| Splitterling | 8 | Beschwörer | 27 |
+| Spalterhälfte | 9 | Mörser | 28 |
+| Kernsprenger | 16 | Wühler | 29 |
+| Geschütz | 17 | Schildträger | 30 |
+| Umkreiser | 18 | Rammbock | 33 |
+| Wächterstein | 19 | Schläfer | 36 |
+| Spalter | 22 | Strahler | 38 |
+| Steinwächter | 24 | Stampfer | 44 |
+| Springer | 26 | | |
 
 Regeln für neue Gegner:
 
@@ -182,12 +201,12 @@ Regeln für neue Gegner:
 `health_tier` und `damage_tier` in `enemy.gd`. Im Dungeon bestimmt sie das
 [Tier](level-generation.md#tiers). Die Werte sind Startwerte zum Abstimmen.
 
-- Leben: je Stufe halb so viel mehr wie auf Stufe 0, aufgerundet und mindestens eins.
+- Leben: je Stufe halb so viel mehr wie auf Stufe 0, aufgerundet.
 - Tempo: je Schadensstufe sind Angriffe 10 % schneller, auf Stufe 3 also 30 %. Das gilt für
   Ausholen, Erholung und die Pausen dazwischen. Trefferphase, Geschosse und Benommenheit
   bleiben gleich, damit Reichweiten und Warnflächen stimmen.
-- Schaden: je Stufe einer mehr. Der Kernsprenger beginnt bei 2, weil er nur einmal trifft.
-  Seine Explosion wächst nur gegen den Spieler.
+- Schaden: 10 auf Stufe 0 und je Stufe 10 mehr. Der Kernsprenger beginnt bei 20, weil er nur einmal trifft.
+  Seine Explosion macht an anderen Gegnern 30 und wächst nur gegen den Spieler.
 - Gerufene Splitterlinge und Hälften erben beide Stufen.
 - Der Wächterstein greift nicht an und trägt deshalb nie Aufsätze.
 
@@ -210,7 +229,7 @@ Umgesetzt in `game/actors/bosses/`.
   Schuss, weil sie dieselbe Reaktion verlangen (`TOO_SIMILAR` in `boss_roster.gd`).
 - Ein Boss wählt die Fähigkeit, die am längsten nicht dran war und gerade passt. Der Kopf
   beginnt. Treffer bringen ihn nicht ins Stocken und unterbrechen nichts.
-- Leben: 10 und 18. Mit Geodenkopf 12, danach zwei Hälften mit je 6.
+- Leben: 96 und 176. Mit Geodenkopf 116, danach zwei Hälften mit je 57.
 - **Vorschlag**: Körper wie der Zwischenboss desselben Dungeons, dann kennt man zwei
   Fähigkeiten schon. 3 Fähigkeiten ab Tier 3, 4 ab Tier 8.
 - Köpfe müssen sichtbar im Körper stecken, nie schweben (Wunsch des Projektinhabers). Wie
