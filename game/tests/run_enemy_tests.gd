@@ -148,7 +148,8 @@ func test_enemy_type_all_warn_then_hurt() -> void:
 			if is_instance_valid(foe) and foe.attack.phase == Phase.WINDUP:
 				warned += 1
 			await physics_frame
-		check(player.health == before - 1, "%s trifft, wer stehen bleibt" % name)
+		var harm := 2 if name == &"bomber" else 1
+		check(player.health == before - harm, "%s trifft, wer stehen bleibt" % name)
 		check(warned >= 24, "%s warnt mindestens 0,4 s, waren %d Ticks" % [name, warned])
 
 
