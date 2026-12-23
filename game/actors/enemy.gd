@@ -5,6 +5,8 @@ extends Actor
 
 ## Ein Treffer ist abgeprallt.
 signal blocked
+## Ist gegen etwas gerannt und benommen.
+signal stunned
 ## Bringt einen weiteren Gegner in den Raum, der mit besiegt werden muss.
 signal spawned(enemy: Enemy)
 
@@ -20,16 +22,20 @@ const STEER_ANGLES: Array[float] = [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1]
 const MAX_TIER := 3
 ## So viel schneller greift er je Schadensstufe an.
 const TIER_PACE := 0.1
+## So viel mehr Schaden macht er je Schadensstufe.
+const TIER_DAMAGE := 10
+## So viel mehr Leben hat er je Lebensstufe, als Anteil von Stufe 0.
+const TIER_HEALTH := 0.5
 
 @export var attack_cooldown := 0.5
 @export var stagger_time := 0.22
 @export var spawn_delay := 0.7
 @export var corpse_time := 0.4
 
-## Härteres Material: je Stufe halb so viel Leben mehr, mindestens eins.
+## Härteres Material: je Stufe halb so viel Leben mehr.
 ## Beide Stufen müssen feststehen, bevor der Gegner in den Raum kommt.
 @export_range(0, MAX_TIER) var health_tier := 0
-## Dornen und Hörner: je Stufe ein Schaden mehr und etwas schnellere Angriffe.
+## Dornen und Hörner: je Stufe mehr Schaden und etwas schnellere Angriffe.
 @export_range(0, MAX_TIER) var damage_tier := 0
 
 ## Fläche des Raums. Wer springt, landet darin. Leer heißt unbegrenzt.
@@ -50,7 +56,7 @@ var _path_left := 0.0
 
 
 func _ready() -> void:
-	max_health = maxi(max_health + health_tier, ceili(max_health * (1.0 + 0.5 * health_tier)))
+	max_health = ceili(max_health * (1.0 + TIER_HEALTH * health_tier))
 	attack_data = sharpened(attack_data)
 	attack_cooldown /= pace()
 	super()
@@ -70,7 +76,7 @@ func sharpened(data: AttackData) -> AttackData:
 		return data
 	var result: AttackData = data.duplicate()
 	if data.damage:
-		result.damage += damage_tier
+		result.damage += TIER_DAMAGE * damage_tier
 	result.windup /= pace()
 	result.recovery /= pace()
 	return result
@@ -89,6 +95,7 @@ func is_stunned() -> bool:
 func stun(time: float) -> void:
 	attack.cancel()
 	_stun_left = time
+	stunned.emit()
 
 
 ## Schützt vor allem Schaden. Muss ständig erneuert werden.

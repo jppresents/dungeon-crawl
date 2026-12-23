@@ -6,7 +6,7 @@ extends Resource
 @export var windup := 0.1
 @export var active := 0.1
 @export var recovery := 0.2
-@export var damage := 1
+@export var damage := 10
 @export var knockback := 150.0
 @export var reach := 30.0
 @export_range(0, 360) var arc_degrees := 90.0

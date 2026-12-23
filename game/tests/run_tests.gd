@@ -102,7 +102,7 @@ func test_player_attack_hits_once() -> void:
 	check(player.attack.phase == AttackRunner.Phase.WINDUP, "beginnt mit Ausholen")
 	check(foe.health == foe.max_health, "Ausholen macht keinen Schaden")
 	await until(func() -> bool: return not player.attack.is_running())
-	check(foe.health == foe.max_health - 1, "genau ein Treffer pro Angriff")
+	check(foe.health == foe.max_health - player.weapon.attack.damage, "genau ein Treffer pro Angriff")
 
 
 ## Jede Waffe trifft bis an ihre Reichweite genau einmal mit ihrem Schaden.
@@ -113,8 +113,8 @@ func test_every_weapon_hits_once() -> void:
 		var reach := 90.0 if weapon.attack.is_ranged() else weapon.attack.reach + 3.0
 		var foe := place_enemy(Vector2(reach, 0))
 		foe.set_physics_process(false)
-		foe.max_health = 9
-		foe.health = 9
+		foe.max_health = 90
+		foe.health = 90
 		player.global_position = Vector2(200, 176)
 		foe.global_position = player.global_position + Vector2(reach, 0)
 		player.press_attack()
@@ -123,7 +123,7 @@ func test_every_weapon_hits_once() -> void:
 			"%s: kein Tausch im Schlag" % weapon.title)
 		await until(func() -> bool:
 			return not player.attack.is_running() and projectiles().is_empty())
-		check(foe.health == 9 - weapon.attack.damage,
+		check(foe.health == 90 - weapon.attack.damage,
 			"%s: ein Treffer, Gegner hat %d" % [weapon.title, foe.health])
 
 
@@ -134,7 +134,7 @@ func test_weapon_shapes() -> void:
 	check(not spear.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(30, 20), 7), "Speer ist schmal")
 	check(weapon_called("Sense").attack.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(-40, 0), 7),
 		"Sense trifft im Rücken")
-	check(weapon_called("Kriegshammer").attack.damage >= 3, "Hammer fällt einen Nahkämpfer")
+	check(weapon_called("Kriegshammer").attack.damage >= enemy().max_health, "Hammer fällt einen Nahkämpfer")
 
 
 func weapon_called(title: String) -> WeaponData:
@@ -242,7 +242,7 @@ func test_enemy_warns_then_hits() -> void:
 		await physics_frame
 	check(warned >= 24, "mindestens 0,4 s Vorwarnung, waren %d Ticks" % warned)
 	await until(func() -> bool: return player.health < player.max_health, 30)
-	check(player.health == player.max_health - 1, "Stehenbleiben kostet ein Leben")
+	check(player.health == player.max_health - 10, "Stehenbleiben kostet 10 Leben")
 
 
 func test_dodge_avoids_hit() -> void:
@@ -322,7 +322,7 @@ func test_hit_right_after_dodge_does_not_stun() -> void:
 	await start_sprint()
 	await ticks(20)
 	player.receive_hit(AttackData.new(), Vector2.ZERO)
-	check(player.health == player.max_health - 1 and not player.is_stunned(),
+	check(player.health == player.max_health - 10 and not player.is_stunned(),
 		"Treffer kurz nach der Rolle schadet, macht aber nicht benommen")
 
 
@@ -333,12 +333,12 @@ func test_touching_enemy_hurts_only_while_sprinting() -> void:
 	check(player.is_sprinting() and player.health == player.max_health,
 		"Berühren kurz nach der Rolle schadet nicht")
 	check(await until(player.is_stunned, 60), "Berühren beim Rennen macht benommen")
-	check(player.health == player.max_health - 1, "Berühren beim Rennen kostet ein Leben")
+	check(player.health == player.max_health - 10, "Berühren beim Rennen kostet 10 Leben")
 	await until(func() -> bool: return not player.is_stunned())
 	foe.global_position = player.global_position + Vector2(20, 0)
 	await ticks(40)
 	check(player.global_position.distance_to(foe.global_position) < 17.0, "läuft gegen den Gegner")
-	check(player.health == player.max_health - 1, "Berühren beim Laufen schadet nicht")
+	check(player.health == player.max_health - 10, "Berühren beim Laufen schadet nicht")
 
 
 func test_dodge_button_says_sprint() -> void:
@@ -419,7 +419,7 @@ func test_shooter_hits_standing_player() -> void:
 	check(await until(func() -> bool: return projectiles().size() == 1), "schießt")
 	check(player.health == player.max_health, "Schaden erst beim Einschlag")
 	await until(func() -> bool: return projectiles().is_empty(), 120)
-	check(player.health == player.max_health - 1, "Stehenbleiben kostet ein Leben")
+	check(player.health == player.max_health - 10, "Stehenbleiben kostet 10 Leben")
 
 
 func test_shooter_misses_moving_player() -> void:
@@ -464,7 +464,7 @@ func test_projectile_stops_at_wall() -> void:
 func test_waves_grow() -> void:
 	take_control()
 	var hit := AttackData.new()
-	hit.damage = 99
+	hit.damage = 999
 	for expected in [1, 2, 3, 3]:
 		check(room._alive == expected, "Welle %d hat %d Gegner" % [room.wave, expected])
 		var wave := room.wave
@@ -498,7 +498,7 @@ func test_enemy_gets_around_pillars() -> void:
 
 func test_boss_buttons() -> void:
 	var hit := AttackData.new()
-	hit.damage = 99
+	hit.damage = 999
 	for index: int in [CombatRoom.Encounter.MINIBOSS, CombatRoom.Encounter.BOSS]:
 		var expected := "Boss" if index == CombatRoom.Encounter.BOSS else "Miniboss"
 		await choose_boss(index)
@@ -515,7 +515,7 @@ func test_boss_buttons() -> void:
 		check(enemy().name == expected, "nach dem Sieg derselbe Kampf")
 		check(room.player.health == room.player.max_health, "mit vollen Leben")
 	await choose_encounter(CombatRoom.Encounter.WAVES)
-	check(room.wave == 1 and enemy() is MeleeEnemy and enemy().max_health == 3, "zurück zu den Wellen")
+	check(room.wave == 1 and enemy() is MeleeEnemy and enemy().max_health == 24, "zurück zu den Wellen")
 
 
 func choose_encounter(index: int) -> void:
@@ -632,7 +632,7 @@ func test_hit_feedback() -> void:
 func test_death_restarts_room() -> void:
 	take_control()
 	var hit := AttackData.new()
-	hit.damage = 99
+	hit.damage = 999
 	var old := room.get_instance_id()
 	player.receive_hit(hit, Vector2.ZERO)
 	check(player.is_dead(), "Spieler ist besiegt")
@@ -640,7 +640,7 @@ func test_death_restarts_room() -> void:
 		return current_scene != null and current_scene.get_instance_id() != old, 240), "Raum startet neu")
 	await ticks(2)
 	check(Engine.time_scale == 1.0, "Zeit läuft wieder normal")
-	check((current_scene as CombatRoom).player.health == 5, "volle Leben")
+	check((current_scene as CombatRoom).player.health == 50, "volle Leben")
 
 
 func test_touch_controls() -> void:
@@ -676,3 +676,162 @@ func touch(finger: int, at: Vector2, pressed: bool) -> void:
 	event.position = at
 	event.pressed = pressed
 	room._controls._unhandled_input(event)
+
+
+func sounds() -> CombatSounds:
+	return room.get_children().filter(func(node: Node) -> bool: return node is CombatSounds)[0]
+
+
+## Wie viele Stimmen spielen einen Klang, dessen Datei so beginnt?
+func count_playing(sound: String) -> int:
+	return sounds().pool._voices.filter(func(voice: AudioStreamPlayer) -> bool:
+		return voice.stream and voice.stream.resource_path.get_file().begins_with(sound)).size()
+
+
+func test_every_combat_sound_exists() -> void:
+	var names := ["kill", "hurt", "crash", "stun", "rush", "roll", "step", "run", "death", "plink",
+		"click", "menu_open", "menu_close", "enemy_spawn", "enemy_wake", "enemy_jump", "enemy_dig",
+		"enemy_ward", "boss_spawn", "boss_jump", "boss_dig"]
+	for event: String in DungeonSoundDemo.EVENTS:
+		names.append("dungeon_" + event)
+	for action: String in EnemySounds.ACTIONS.values() + ["charge"]:
+		if action != "rush":
+			names.append("enemy_" + action)
+	for action: String in EnemySounds.SKILL_ACTIONS.values() + ["charge"]:
+		if action != "rush":
+			names.append("boss_" + action)
+	for weapon in Dungeon.WEAPONS:
+		for kind: String in ["attack_", "hit_", "block_"]:
+			names.append(kind + weapon.resource_path.get_file().get_basename())
+	for sound: String in names:
+		for take in SoundPool.TAKES:
+			check(SoundPool.stream(sound, take + 1) != null, "%s %d ist da" % [sound, take + 1])
+
+
+func test_combat_sounds() -> void:
+	take_control()
+	var foe := enemy()
+	foe.speed = 0.0
+	foe._cooldown_left = 100.0
+	foe.position = player.position + Vector2(24, 0)
+	foe.health = 2 * player.weapon.attack.damage
+	# Der Schutz hält länger als der Schlag, jeder Tick davon meldet einen Abpraller.
+	foe._ward_left = 0.4
+	player.press_attack()
+	await ticks(20)
+	check(count_playing("attack_sword") == 1, "Schwung zu hören")
+	check(count_playing("block_sword") == 1, "ein Schlag prallt nur einmal hörbar ab")
+	check(count_playing("hit_") == 0, "ohne Schaden kein Treffer zu hören")
+	foe._ward_left = 0.0
+	foe.position = player.position + Vector2(24, 0)
+	player.press_attack()
+	check(await until(func() -> bool: return foe.health == player.weapon.attack.damage, 60), "Schlag trifft")
+	check(count_playing("hit_sword") == 1 and count_playing("kill") == 0, "Treffer ohne Trümmer")
+	await until(func() -> bool: return not player.attack.is_running(), 60)
+	foe.position = player.position + Vector2(24, 0)
+	player.press_attack()
+	check(await until(foe.is_dead, 60), "Schlag besiegt")
+	check(count_playing("kill") == 1, "Trümmer erst beim Zerfall")
+
+
+func test_stuns_can_be_heard() -> void:
+	take_control()
+	var foe := enemy()
+	await ticks(2)
+	foe.stun(1.0)
+	check(count_playing("crash") == 1, "Aufprall eines Gegners zu hören")
+	foe.shatter()
+	check(count_playing("kill") == 1, "Zerfall ohne Schlag des Spielers zu hören")
+	await start_sprint()
+	await until(player.is_sprint_risky, 60)
+	check(count_playing("stun") == 0, "noch nicht benommen")
+	player.receive_hit(AttackData.new(), player.global_position + Vector2.RIGHT)
+	check(count_playing("stun") == 1 and count_playing("hurt") == 1, "benommen zu hören")
+
+
+## Ersetzt den Nahkämpfer durch einen Rammbock, der auf den Spieler zurennt.
+func start_charge() -> Charger:
+	take_control()
+	enemy().free()
+	var foe := EnemyRoster.create(&"charger", player.position + Vector2(110, 0))[0] as Charger
+	player.get_parent().add_child(foe)
+	check(await until(func() -> bool: return foe.attack.phase == AttackRunner.Phase.ACTIVE, 200), "Rammbock rennt los")
+	await ticks(3)
+	check(count_playing("rush") == 1, "Ansturm zu hören")
+	return foe
+
+
+func rush_volume() -> float:
+	for voice in sounds().pool._voices:
+		if voice.stream and voice.stream.resource_path.get_file().begins_with("rush"):
+			return voice.volume_db
+	return 0.0
+
+
+func test_charge_falls_silent_on_player() -> void:
+	await start_charge()
+	check(await until(func() -> bool: return player.health < player.max_health, 90), "trifft")
+	check(await until(func() -> bool: return rush_volume() < -40.0, 60), "Ansturm verstummt am Spieler")
+	check(count_playing("crash") == 0, "kein Aufprall an der Wand")
+
+
+func test_charge_falls_silent_on_wall() -> void:
+	var foe := await start_charge()
+	player.position = Vector2(230, 40)
+	check(await until(foe.is_stunned, 200), "prallt gegen die Wand")
+	check(await until(func() -> bool: return rush_volume() < -40.0, 30), "Ansturm verstummt an der Wand")
+	check(count_playing("crash") == 1, "Aufprall zu hören")
+
+
+func test_enemy_attack_can_be_heard() -> void:
+	take_control()
+	var foe := enemy()
+	foe.position = player.position + Vector2(20, 0)
+	check(await until(func() -> bool: return count_playing("enemy_spawn") == 1, 3), "Erscheinen zu hören")
+	check(await until(func() -> bool: return foe.attack.is_running(), 120), "Gegner holt aus")
+	await ticks(3)
+	check(count_playing("enemy_charge") == 1, "Aufladen zu hören")
+	check(count_playing("enemy_swing") == 0, "noch kein Schlag")
+	await until(func() -> bool: return foe.attack.phase == AttackRunner.Phase.ACTIVE, 60)
+	check(count_playing("enemy_swing") == 1, "Schlag zu hören")
+
+
+func test_player_can_be_heard() -> void:
+	take_control()
+	enemy().set_physics_process(false)
+	enemy().position = Vector2(40, 40)
+	player.move_input = Vector2.LEFT
+	await ticks(20)
+	check(count_playing("step") > 0, "Schritte zu hören")
+	player.press_dodge()
+	await ticks(3)
+	check(count_playing("roll") == 1, "Rolle zu hören")
+	player.move_input = Vector2.ZERO
+	player.weapon = load("res://actors/player/weapons/bow.tres")
+	enemy().free()
+	player.facing = Vector2.UP
+	await ticks(20)
+	player.press_attack()
+	check(await until(func() -> bool: return count_playing("plink") == 1, 120), "Pfeil an der Wand zu hören")
+	player.health = 1
+	player._hurt_left = 0.0
+	player.receive_hit(AttackData.new(), Vector2.ZERO)
+	check(count_playing("death") == 1, "Tod zu hören")
+
+
+func test_buttons_click() -> void:
+	var played := func(sound: String) -> int:
+		return UiSounds._pool._voices.filter(func(voice: AudioStreamPlayer) -> bool:
+			return voice.stream and voice.stream.resource_path.get_file().begins_with(sound)).size()
+	# Klänge aus früheren Tests stehen noch in den Stimmen.
+	for voice in UiSounds._pool._voices:
+		voice.stream = null
+	var clicks := 0
+	room._menu._arrow.pressed.emit()
+	check(played.call("menu_open") == 1 and played.call("click") == clicks, "Menü klappt hörbar auf, ohne Klick")
+	room._menu._arrow.pressed.emit()
+	check(played.call("menu_close") == 1, "Menü klappt hörbar zu")
+	var button := Button.new()
+	room.add_child(button)
+	button.pressed.emit()
+	check(played.call("click") == clicks + 1, "Knopf klickt")

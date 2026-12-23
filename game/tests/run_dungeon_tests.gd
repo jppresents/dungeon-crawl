@@ -13,6 +13,8 @@ const TIER := 3
 var _failures := 0
 var _checks := 0
 var dungeon: Dungeon
+## Ereignisse, die in den Leveln zu hören gewesen wären.
+var _heard: Dictionary[String, bool] = {}
 
 
 func _initialize() -> void:
@@ -421,8 +423,9 @@ func open_level(level_seed: int, tier := TIER) -> void:
 	Dungeon.start_new(level_seed, tier)
 	change_scene_to_file(SCENE)
 	await _wait_for_scene(dungeon)
-	dungeon.player.max_health = 99
-	dungeon.player.health = 99
+	dungeon.player.max_health = 990
+	dungeon.player.health = 990
+	dungeon.add_child(DungeonSounds.new(dungeon, func(event: String) -> void: _heard[event] = true))
 
 
 func _wait_for_scene(old: Variant) -> void:
@@ -540,6 +543,8 @@ func test_play_through() -> void:
 		check(await go_to(layout.first_of(Kind.BOSS)), where + "Boss erreichbar")
 		check(dungeon.rooms.all(func(room: DungeonRoom) -> bool: return room.visible), where + "alles sichtbar")
 		check(Dungeon.run.visited.size() == layout.rooms.size(), where + "alles besucht")
+	for event: String in ["gate_close", "gate_open", "unlock", "key", "wave", "cleared", "portal"]:
+		check(event in _heard, "Ereignis zu hören: " + event)
 	# Erst vom Ausgang herunter, dann hinein: Der nächste Level beginnt.
 	var old := dungeon
 	var old_run := Dungeon.run
@@ -560,6 +565,15 @@ func weapons_on_floor() -> Array[WeaponPickup]:
 	return result
 
 
+## Ob das Spiel selbst den Klang abgespielt hat.
+func is_playing(sound: String) -> bool:
+	for node in dungeon.get_children():
+		if node is CombatSounds:
+			return (node as CombatSounds).pool._voices.any(func(voice: AudioStreamPlayer) -> bool:
+				return voice.stream and voice.stream.resource_path.get_file().begins_with(sound))
+	return false
+
+
 func test_weapon_swap() -> void:
 	await open_level(1)
 	var player := dungeon.player
@@ -572,6 +586,7 @@ func test_weapon_swap() -> void:
 	check(await walk(pickup.global_position), "Waffe erreichbar")
 	check(player.weapon == found and pickup.weapon == sword, "getauscht, die alte liegt da")
 	check(player.attack_data == found.attack, "Angriff der neuen Waffe")
+	check(is_playing("dungeon_swap"), "Tausch zu hören")
 	await until(func() -> bool: return false, 60)
 	check(player.weapon == found, "Stehenbleiben tauscht nicht zurück")
 	check(await walk(center) and await walk(pickup.global_position), "weg und wieder hin")
@@ -611,6 +626,33 @@ func test_hit_feedback() -> void:
 	dungeon.player.landed_hit.emit(dungeon.player)
 	check(Engine.time_scale < 1.0, "auch bei eigenen Treffern")
 	await until(func() -> bool: return Engine.time_scale == 1.0, 60)
+
+
+## Anteile vom vollen Leben, und bei vollem Leben bleibt der Kern liegen.
+func test_cores_heal_a_share() -> void:
+	await open_level(1)
+	var player := dungeon.player
+	for case: Array in [[Pickup.SMALL_HEAL, 50, 10, 20], [Pickup.LARGE_HEAL, 50, 10, 48],
+			[Pickup.SMALL_HEAL, 70, 10, 24], [Pickup.LARGE_HEAL, 250, 10, 198],
+			[Pickup.LARGE_HEAL, 50, 40, 50]]:
+		player.max_health = case[1]
+		player.health = player.max_health
+		dungeon._place_heart(dungeon.current, case[0])
+		var core := dungeon.current.get_children().filter(
+			func(node: Node) -> bool: return node is Pickup).back() as Pickup
+		player.global_position = core.global_position
+		await until(func() -> bool: return false, 5)
+		check(is_instance_valid(core), "bei vollem Leben bleibt der Kern liegen")
+		player.health = case[2]
+		await until(func() -> bool: return not is_instance_valid(core), 30)
+		check(player.health == case[3], "%d von %d, Kern %s: danach %d statt %d" % [
+			case[2], case[1], case[0], player.health, case[3]])
+
+
+func test_health_bar_grows() -> void:
+	check(Hud.health_bar(50).size.x == 70, "70 breit bei 50")
+	check(Hud.health_bar(60).size.x == 75, "je 10 Leben 5 mehr")
+	check(Hud.health_bar(250).size.x == 170, "170 breit bei 250")
 
 
 func test_large_map() -> void:
@@ -691,7 +733,7 @@ func test_death_keeps_progress() -> void:
 	dungeon.player.receive_hit(hit, Vector2.ZERO)
 	await _wait_for_scene(old)
 	check(Dungeon.run == run, "gleicher Level nach dem Tod")
-	check(dungeon.player.health == 5, "volle Leben")
+	check(dungeon.player.health == 50, "volle Leben")
 	check(run.keys.size() == 1 and run.opened_locks == opened, "Schlüssel und Schlösser bleiben")
 	check(dungeon.current.plan.kind == Kind.START, "beginnt am Start")
 	for room in dungeon.rooms:
@@ -787,7 +829,7 @@ func test_enemies_find_the_player() -> void:
 				check(await until(func() -> bool:
 					player.global_position = goal
 					# Nur der Weg zählt, nicht der Kampf.
-					player.health = 99
+					player.health = 990
 					return foe.global_position.distance_to(goal) < 45 and foe.can_reach(player), 1000),
 					"%s: %s kommt von %s zu %s" % [template.resource_path.get_file(), name,
 						template.spawns[i], goal - plan.center])

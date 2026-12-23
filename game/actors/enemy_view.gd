@@ -4,8 +4,6 @@ extends ActorView
 ## dem Angriff auf und zerfallen in ihre Teile.
 
 const IDLE_GLOW := 0.35
-## Mehr Leben als das erscheinen als Balken statt einzeln.
-const MAX_PIPS := 5
 const BLOCK_TIME := 0.18
 const MATERIAL := preload("res://actors/enemy_material.gdshader")
 ## So viel höher steht die Lebensanzeige je Schadensstufe, damit Hörner darunter passen.
@@ -15,7 +13,8 @@ const SPIKE_ROOM: Array[float] = [0.0, 3.0, 6.0, 8.0]
 static var _materials: Array[ShaderMaterial] = []
 
 ## Höhe der Lebensanzeige über dem Boden.
-@export var pips_height := 27.0
+@export var bar_height := 27.0
+@export var bar_width := 24.0
 @export var shadow_width := 9.0
 ## Kleine Gegner in Gruppen verzichten auf ein eigenes Licht.
 @export var has_light := true
@@ -114,17 +113,12 @@ func _draw_over(canvas: Node2D) -> void:
 	draw_eyes(canvas)
 	_draw_protection(canvas)
 	if enemy.is_stunned():
-		draw_stars(canvas, (GROUND - pips_height + 5.0) * size, _age)
-	var top := roundf((GROUND - pips_height - spike_room()) * size)
-	if actor.max_health > MAX_PIPS:
-		var bar := Rect2(-12 * size, top, 24 * size, 3)
-		canvas.draw_rect(bar.grow(1), Color(0, 0, 0, 0.6))
-		bar.size.x = ceilf(bar.size.x * actor.health / actor.max_health)
-		canvas.draw_rect(bar, Glow.DANGER)
-		return
-	for i in actor.max_health:
-		var pip := Glow.DANGER if i < actor.health else Color(0, 0, 0, 0.5)
-		canvas.draw_rect(Rect2(roundf(i * 5 - actor.max_health * 2.5), top, 4, 2), pip)
+		draw_stars(canvas, (GROUND - bar_height + 5.0) * size, _age)
+	var top := roundf((GROUND - bar_height - spike_room()) * size)
+	var bar := Rect2(-roundf(bar_width * size / 2.0), top, roundf(bar_width * size), 3)
+	canvas.draw_rect(bar.grow(1), Color(0, 0, 0, 0.6))
+	bar.size.x = ceilf(bar.size.x * actor.health / actor.max_health)
+	canvas.draw_rect(bar, Glow.DANGER)
 
 
 ## Türkise Hülle, solange ein Wächterstein schützt. Abgeprallte Treffer sprühen Funken.
@@ -134,7 +128,7 @@ func _draw_protection(canvas: Node2D) -> void:
 		var shell := PackedVector2Array()
 		for point in circle(1.0):
 			shell.append(Vector2(point.x * (actor.radius + 6.0),
-				point.y * pips_height * size * 0.5 + (GROUND - pips_height * 0.45) * size))
+				point.y * bar_height * size * 0.5 + (GROUND - bar_height * 0.45) * size))
 		canvas.draw_colored_polygon(shell, Color(Glow.RUNE, 0.16 + flash * 0.5))
 		shell.append(shell[0])
 		canvas.draw_polyline(shell, Color(Glow.RUNE, 0.8), 1.0)

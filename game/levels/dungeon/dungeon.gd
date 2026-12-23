@@ -71,6 +71,9 @@ func _ready() -> void:
 	_controls.attack_pressed.connect(player.press_attack)
 	_controls.dodge_pressed.connect(player.press_dodge)
 	add_child(HitFeedback.new(player, camera))
+	var sounds := CombatSounds.new(player)
+	add_child(sounds)
+	add_child(DungeonSounds.new(self, func(event: String) -> void: sounds.pool.play("dungeon_" + event)))
 	var warm_up := WarmUp.new()
 	warm_up.position = player.position
 	$Screen/World.add_child(warm_up)
@@ -213,7 +216,7 @@ func _on_room_cleared(room: DungeonRoom) -> void:
 			_place_reward(room)
 		RoomTemplate.Kind.MINIBOSS:
 			run.miniboss_beaten = true
-			_place_heart(room, player.max_health)
+			_place_heart(room, Pickup.LARGE_HEAL)
 			_link_miniboss()
 		RoomTemplate.Kind.BOSS:
 			var exit := _add_portal(room, Vector2.ZERO)
@@ -230,12 +233,12 @@ func _place_reward(room: DungeonRoom) -> void:
 		key.key = plan.key
 		key.collected.connect(func() -> void: run.keys.append(plan.key))
 	if plan.kind == RoomTemplate.Kind.COMBAT:
-		_place_heart(room, 1)
+		_place_heart(room, Pickup.SMALL_HEAL)
 	elif plan.key == RoomPlan.NONE:
-		_place_heart(room, player.max_health)
+		_place_heart(room, Pickup.LARGE_HEAL)
 
 
-func _place_heart(room: DungeonRoom, heal: int) -> void:
+func _place_heart(room: DungeonRoom, heal: float) -> void:
 	_add_pickup(room, HEART_OFFSET).heal = heal
 
 

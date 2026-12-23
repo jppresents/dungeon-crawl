@@ -12,7 +12,7 @@ const KNOCKBACK_FADE := 900.0
 ## Brüstungen: Niemand läuft darüber, Schüsse und Blicke schon.
 const LOW_OBSTACLES := 1 << 4
 
-@export var max_health := 3
+@export var max_health := 30
 @export var radius := 7.0
 @export var speed := 100.0
 @export var attack_data: AttackData

@@ -5,6 +5,8 @@ extends "res://tests/run_tests.gd"
 
 const Phase := AttackRunner.Phase
 const CENTER := Vector2(288, 176)
+## So viel Leben, dass kein Test am Tod des Spielers scheitert.
+const FULL := 500
 
 
 func _run() -> void:
@@ -36,8 +38,8 @@ func _open_room() -> void:
 	enemy().free()
 	room._alive = 0
 	player.global_position = CENTER
-	player.max_health = 50
-	player.health = 50
+	player.max_health = FULL
+	player.health = FULL
 
 
 func put(name: StringName, offset: Vector2) -> Enemy:
@@ -59,7 +61,7 @@ func build_wall(box: Rect2, is_low := false) -> void:
 	room._nav.add_box(box)
 
 
-func hit(damage := 1) -> AttackData:
+func hit(damage := 10) -> AttackData:
 	var data := AttackData.new()
 	data.damage = damage
 	return data
@@ -148,7 +150,7 @@ func test_enemy_type_all_warn_then_hurt() -> void:
 			if is_instance_valid(foe) and foe.attack.phase == Phase.WINDUP:
 				warned += 1
 			await physics_frame
-		var harm := 2 if name == &"bomber" else 1
+		var harm := 20 if name == &"bomber" else 10
 		check(player.health == before - harm, "%s trifft, wer stehen bleibt" % name)
 		check(warned >= 24, "%s warnt mindestens 0,4 s, waren %d Ticks" % [name, warned])
 
@@ -159,7 +161,7 @@ func test_enemy_type_charger() -> void:
 		return foe.attack.is_running() and foe.attack.progress() > 0.7), "zielt")
 	player.global_position = CENTER + Vector2(0, 70)
 	check(await until(foe.is_stunned, 200), "Wand macht benommen")
-	check(player.health == 50, "wer zur Seite geht, bleibt heil")
+	check(player.health == FULL, "wer zur Seite geht, bleibt heil")
 	check(foe.receive_hit(hit(), CENTER), "benommen verwundbar")
 
 
@@ -175,7 +177,7 @@ func test_enemy_type_jumper() -> void:
 	player.global_position = CENTER + Vector2(100, 0)
 	await until(in_phase(foe, Phase.ACTIVE))
 	check(foe.global_position.distance_to(landing) < 3.0, "landet über die Säule hinweg am Ziel")
-	check(player.health == 50, "wer die Fläche verlässt, bleibt heil")
+	check(player.health == FULL, "wer die Fläche verlässt, bleibt heil")
 	check(foe.receive_hit(hit(), CENTER), "am Boden verwundbar")
 
 
@@ -220,7 +222,7 @@ func test_enemy_type_mortar() -> void:
 	foe.set_physics_process(false)
 	player.global_position += Vector2(0, 60)
 	check(await until(func() -> bool: return children(MortarShell).is_empty()), "schlägt ein")
-	check(player.health == 50, "wer weitergeht, bleibt heil")
+	check(player.health == FULL, "wer weitergeht, bleibt heil")
 
 
 func test_enemy_type_beamer() -> void:
@@ -232,7 +234,7 @@ func test_enemy_type_beamer() -> void:
 		var around := (player.global_position - foe.global_position).orthogonal().normalized()
 		player.move_input = around
 		await physics_frame
-	check(player.health == 50, "wer mitläuft, bleibt heil")
+	check(player.health == FULL, "wer mitläuft, bleibt heil")
 	check(foe.global_position.distance_to(at) < 1.0, "steht fest")
 	player.move_input = Vector2.ZERO
 	foe.free()
@@ -240,11 +242,11 @@ func test_enemy_type_beamer() -> void:
 	second.global_position = CombatRoom.PILLARS[0] + Vector2(60, 0)
 	player.global_position = second.global_position + Vector2(30, 0)
 	check(await until(in_phase(second, Phase.WINDUP)), "lädt wieder")
-	player.health = 50
+	player.health = FULL
 	second.attack.direction = Vector2.LEFT
 	player.global_position = CombatRoom.PILLARS[0] + Vector2(-60, 0)
 	await until(in_phase(second, Phase.RECOVERY))
-	check(player.health == 50, "Säule hält den Strahl auf")
+	check(player.health == FULL, "Säule hält den Strahl auf")
 
 
 ## Wer im Strahl stehen bleibt, wird nach jeder Unverwundbarkeit erneut getroffen.
@@ -275,9 +277,9 @@ func test_enemy_type_stomper() -> void:
 	player.move_input = Vector2.RIGHT
 	player.press_dodge()
 	await until(func() -> bool: return children(Shockwave).is_empty())
-	check(player.health == 50, "Rolle durch die Welle hilft")
+	check(player.health == FULL, "Rolle durch die Welle hilft")
 	player.move_input = Vector2.ZERO
-	check(foe.max_health > 3, "zäh")
+	check(foe.max_health > 30, "zäh")
 
 
 func test_enemy_type_shield_bearer() -> void:
@@ -314,14 +316,14 @@ func test_enemy_type_sleeper() -> void:
 func test_enemy_type_splitter() -> void:
 	var foe := put(&"splitter", Vector2(100, 0))
 	await ticks(5)
-	foe.receive_hit(hit(99), CENTER)
+	foe.receive_hit(hit(999), CENTER)
 	check(foes().size() == 2 and foes().all(func(half: Node) -> bool: return half is SplitterHalf),
 		"zerfällt in zwei Hälften")
 	var wave := room.wave
 	await ticks(60)
 	check(room.wave == wave, "die Welle endet nicht vor den Hälften")
 	for half: Enemy in foes():
-		half.receive_hit(hit(99), CENTER)
+		half.receive_hit(hit(999), CENTER)
 	check(await until(func() -> bool: return room.wave == wave + 1, 120), "danach geht es weiter")
 
 
@@ -373,7 +375,7 @@ func test_enemy_type_arrow_bounces_and_wakes() -> void:
 func test_enemy_type_swarm() -> void:
 	var mites := EnemyRoster.create(&"swarm", CENTER)
 	check(mites.size() == EnemyRoster.SWARM_SIZE, "kommt zu mehreren")
-	check(mites.all(func(mite: Enemy) -> bool: return mite.max_health == 1), "je ein Leben")
+	check(mites.all(func(mite: Enemy) -> bool: return mite.max_health <= 10), "ein Treffer genügt")
 	for mite in mites:
 		mite.free()
 
@@ -403,7 +405,7 @@ func test_enemy_type_summoner() -> void:
 	check(await until(func() -> bool: return children(Mite).size() == foe.max_minions, 1500), "ruft Splitterlinge")
 	await ticks(240)
 	check(children(Mite).size() <= foe.max_minions, "nie mehr als erlaubt")
-	foe.receive_hit(hit(99), CENTER)
+	foe.receive_hit(hit(999), CENTER)
 	check(foes().is_empty(), "mit ihm zerfallen alle")
 
 
@@ -418,7 +420,7 @@ func test_enemy_type_bomber() -> void:
 	await until(func() -> bool: return foe.has_exploded, 120)
 	check(foe.global_position.x > from.x + 15.0, "und stößt ihn weg")
 	check(guard.is_dead(), "die Explosion trifft andere Gegner")
-	check(player.health == 50, "der Spieler steht weit genug weg")
+	check(player.health == FULL, "der Spieler steht weit genug weg")
 
 
 func test_enemy_type_picker() -> void:
@@ -427,6 +429,35 @@ func test_enemy_type_picker() -> void:
 	await until_reloaded(room.get_instance_id())
 	check(foes().size() == 3 and foes()[0] is Warden, "gewählter Gegner erscheint mit Begleitung")
 	check(room._hud.title == "Wächterstein", "Name steht in der Anzeige")
+
+
+## So viele Treffer brauchte jeder auf Stufe 0, als Leben und Schaden noch einzelne
+## Punkte waren. Daran ist das Kampfgefühl abgestimmt.
+func test_enemy_type_hits_to_kill() -> void:
+	var old_health: Dictionary[StringName, int] = {
+		&"melee": 3, &"ranged": 2, &"charger": 4, &"jumper": 3, &"burrower": 3, &"orbiter": 2,
+		&"mortar": 3, &"beamer": 4, &"stomper": 5, &"shield_bearer": 3, &"sleeper": 4,
+		&"splitter": 3, &"swarm": 1, &"warden": 2, &"summoner": 3, &"bomber": 2,
+		&"boss/colossus": 10, &"boss/colossus/bombard": 18, &"boss/colossus/geode": 12}
+	check(EnemyRoster.TITLES.keys().all(func(name: StringName) -> bool: return name in old_health),
+		"alle Gegner sind dabei")
+	for name in old_health:
+		var foe := EnemyRoster.create(name, CENTER)[0]
+		_check_hits(name, foe.max_health, old_health[name])
+		foe.free()
+	var half := Splitter.HALF.instantiate() as Enemy
+	_check_hits("Spalterhälfte", half.max_health, 1)
+	half.free()
+	_check_hits("Hälfte des Endbosses", SplitSkill.new().half_health, 6)
+
+
+func _check_hits(name: String, health: int, old_health: int) -> void:
+	var old_damage: Dictionary[String, int] = {"Schwert": 1, "Dolche": 1, "Speer": 1,
+		"Kriegshammer": 3, "Sense": 2, "Bogen": 1, "Armbrust": 3}
+	for weapon in Dungeon.WEAPONS:
+		var hits := ceili(float(health) / weapon.attack.damage)
+		var wanted := ceili(float(old_health) / old_damage[weapon.title])
+		check(hits == wanted, "%s: %s braucht %d statt %d Treffer" % [name, weapon.title, hits, wanted])
 
 
 ## Je Stufe mehr Leben und mehr Schaden, ohne die gemeinsamen Vorlagen zu verändern.
@@ -438,10 +469,10 @@ func test_enemy_type_tiers_raise_health_and_damage() -> void:
 		for tier in range(1, Enemy.MAX_TIER + 1):
 			for foe in EnemyRoster.create(name, CENTER, tier, tier):
 				player.get_parent().add_child(foe)
-				check(foe.max_health >= health + tier and foe.health == foe.max_health,
+				check(foe.max_health == ceili(health * (1.0 + 0.5 * tier)) and foe.health == foe.max_health,
 					"%s hat auf Stufe %d mehr Leben" % [name, tier])
 				if foe.attack_data:
-					check(foe.attack_data.damage == (harm + tier if harm else 0),
+					check(foe.attack_data.damage == (harm + 10 * tier if harm else 0),
 						"%s macht auf Stufe %d mehr Schaden" % [name, tier])
 				foe.free()
 		for foe in before:
@@ -454,8 +485,8 @@ func test_enemy_type_damage_tier_hurts_more() -> void:
 		var foe := EnemyRoster.create(name, CENTER + Vector2(70, 0), 0, 2)[0]
 		foe.arena = Rect2(Vector2.ZERO, CombatRoom.SIZE)
 		player.get_parent().add_child(foe)
-		await until(func() -> bool: return player.health < 50, 900)
-		check(player.health == 47, "%s trifft mit 3, Leben ist %d" % [name, player.health])
+		await until(func() -> bool: return player.health < FULL, 900)
+		check(player.health == FULL - 30, "%s trifft mit 30, Leben ist %d" % [name, player.health])
 
 
 ## Von einem Angriff zum nächsten, gegen jemanden, der stehen bleibt.
@@ -487,7 +518,7 @@ func test_enemy_type_spawned_inherit_tiers() -> void:
 	check(halves.size() == 2, "zwei Hälften")
 	for half: Enemy in halves:
 		check(half.health_tier == 2 and half.damage_tier == 3, "Hälfte erbt die Stufen")
-		check(half.max_health == 3 and half.attack_data.damage == 4, "und ihre Werte")
+		check(half.max_health == 18 and half.attack_data.damage == 40, "und ihre Werte")
 
 
 ## Sonst fehlt ein Aufsatz, wenn ein Sprite umbenannt wird.

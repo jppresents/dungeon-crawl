@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-damage = 3
+damage = 30
 knockback = 320.0
 reach = 46.0
 arc_degrees = 360.0
