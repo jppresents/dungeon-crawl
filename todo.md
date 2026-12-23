@@ -68,7 +68,7 @@ Nächstes wichtig ist.
   - Spieler: Rolle, Schritte und Rennen, Tod, Waffe tauschen, Pfeil trifft die Wand
   - Gegner: Erscheinen, Erwachen des Schläfers, Absprung, Graben, Schutz des Wächtersteins
   - Dungeon: Gitter schließen und öffnen, Schloss öffnen, Schlüssel und Kern einsammeln,
-    Raum geschafft, Portal erscheint, Teleport
+    neue Welle, Raum geschafft, Portal erscheint, Teleport
   - Oberfläche: Knöpfe, Karte, "Geschafft" und "Besiegt"
 - Musik für Menü, Dungeon und Bosse
 - Zu klären: Quelle und Stil der Musik?

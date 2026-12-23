@@ -23,7 +23,9 @@ const SKILL_ACTIONS: Dictionary[StringName, String] = {
 	&"burst": "slam", &"summon": "summon",
 }
 ## Diese klingen nur, solange der Angriff läuft.
-const SUSTAINED: Array[String] = ["beam", "rush"]
+const SUSTAINED: Array[String] = ["beam"]
+## Ist schon im Spiel, die Demo spielt nur das Aufladen davor.
+const DECIDED: Array[String] = ["rush"]
 ## So viele Sekunden vor dem Schlag beginnen Klänge, die erst anschwellen.
 const LEAD: Dictionary[String, float] = {"swing": 0.09, "bite": 0.035, "dash": 0.03}
 const BOSS_PITCH := 0.85
@@ -129,6 +131,8 @@ func _follow(enemy: Enemy) -> void:
 		_fade(_charging, id)
 	if strikes and not _struck.has(id):
 		_struck[id] = true
+		if action in DECIDED:
+			return
 		var voice := _play(action, pitch)
 		if action in SUSTAINED:
 			_sustained[id] = voice

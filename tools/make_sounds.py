@@ -534,6 +534,29 @@ def stun(rng, p):
     return out
 
 
+# --- Ansturm ---
+
+def rush(rng, p):
+    """Langes Rauschen eines schweren Körpers in vollem Lauf. Länger als jeder Ansturm,
+    das Spiel blendet es beim Aufprall aus."""
+    length = 2.6
+    n = samples(length)
+
+    def speed(t):
+        return 1 - np.exp(-t / .09)
+
+    def picture(t, f):
+        v = speed(t)
+        # Der Luftzug schwankt langsam, sonst klänge er nach Föhn.
+        sway = 1 + .16 * np.sin(2 * np.pi * 1.7 * t + 1) + .09 * np.sin(2 * np.pi * 4.3 * t)
+        center = (170 + 430 * v) * sway / p["size"] ** .5
+        wind = hump(f, center, .38) + .45 * hump(f, center * 2.3, .7)
+        roar = 1.1 * hump(f, 105 / p["size"] ** .3, .6)
+        hiss = .07 * p["bright"] * v ** 3 * hump(f, 4300, .8)
+        return v ** 1.6 * (wind + roar + hiss) * (.85 + .15 * np.minimum(1, t / 1.2)) * (f / 500) ** -.6
+    return norm(paint(rng, n, picture) * flutter(rng, n, .24, 26))
+
+
 # --- Angriffe der Gegner ---
 
 def gust(rng, n, air, active, p, rise=.03):
@@ -645,25 +668,6 @@ def enemy_dash(rng, p):
     return out
 
 
-def enemy_rush(rng, p):
-    """Ansturm des Rammbocks: rollt an, bis er irgendwo dagegenläuft."""
-    length = 2.1
-    n = samples(length)
-
-    def loud(t):
-        return np.minimum(1, t / .12) * (.65 + .35 * np.minimum(1, t / .8))
-    roll = paint(rng, n, lambda t, f: loud(t) * (hump(f, 190 / p["deep"], .9) + .25 * hump(f, 900, 1.2)))
-    out = norm(roll * flutter(rng, n, .5, 18)) * .8 * p["body"]
-    at = 0.0
-    while at < length - .1:
-        place(out, stone(rng, samples(.15), 170 / p["deep"], .8, .001), at, rng.uniform(.3, .5) * p["body"])
-        place(out, thud(rng, samples(.15), 130, 60, .035), at, .4 * p["body"])
-        at += rng.uniform(.095, .12)
-    out += energy(rng, n, p, p["tone"] * 1.1 / p["deep"], loud,
-                  lambda t: .5 * np.minimum(1, t / .6)) * p["glow"] * .5
-    return out
-
-
 def enemy_beam(rng, p):
     """Dauerstrahl. Länger als jeder Angriff, das Spiel blendet ihn aus."""
     length = 3.0
@@ -699,7 +703,7 @@ CHARGE = 1.2
 # Lautstärke gegenüber einem Schwerttreffer, in dB.
 ENEMY = dict(charge=(enemy_charge, -13), swing=(enemy_swing, -4), bite=(enemy_bite, -9),
              shot=(enemy_shot, -4), lob=(enemy_lob, -3), slam=(enemy_slam, 0), blast=(enemy_blast, 2),
-             dash=(enemy_dash, -5), rush=(enemy_rush, -7), beam=(enemy_beam, -10),
+             dash=(enemy_dash, -5), beam=(enemy_beam, -10),
              summon=(enemy_summon, -5))
 
 
@@ -737,7 +741,7 @@ def weapon_sound(kind, name, take):
 
 # Klang, Regler, Lautstärke gegenüber einem Schwerttreffer in dB.
 EVENTS = dict(kill=(kill, HARD, 2), hurt=(hurt, HARD, 2), crash=(crash, HARD, 2),
-              stun=(stun, BASE | dict(room=.14), -4))
+              stun=(stun, BASE | dict(room=.14), -4), rush=(rush, BASE | dict(size=1.2), -6))
 
 
 def event_sound(name, take):

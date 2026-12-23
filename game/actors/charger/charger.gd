@@ -10,6 +10,10 @@ extends Enemy
 @export_range(0, 1) var lock_at := 0.65
 
 
+func is_charging() -> bool:
+	return attack.phase == AttackRunner.Phase.ACTIVE
+
+
 func _physics_process(delta: float) -> void:
 	super(delta)
 	if attack.phase != AttackRunner.Phase.ACTIVE:

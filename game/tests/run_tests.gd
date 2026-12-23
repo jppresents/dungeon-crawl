@@ -631,7 +631,7 @@ func count_playing(sound: String) -> int:
 
 
 func test_every_combat_sound_exists() -> void:
-	var names := ["kill", "hurt", "crash", "stun"]
+	var names := ["kill", "hurt", "crash", "stun", "rush"]
 	for weapon in Dungeon.WEAPONS:
 		for kind: String in ["attack_", "hit_", "block_"]:
 			names.append(kind + weapon.resource_path.get_file().get_basename())
@@ -678,3 +678,37 @@ func test_stuns_can_be_heard() -> void:
 	check(count_playing("stun") == 0, "noch nicht benommen")
 	player.receive_hit(AttackData.new(), player.global_position + Vector2.RIGHT)
 	check(count_playing("stun") == 1 and count_playing("hurt") == 1, "benommen zu hören")
+
+
+## Ersetzt den Nahkämpfer durch einen Rammbock, der auf den Spieler zurennt.
+func start_charge() -> Charger:
+	take_control()
+	enemy().free()
+	var foe := EnemyRoster.create(&"charger", player.position + Vector2(110, 0))[0] as Charger
+	player.get_parent().add_child(foe)
+	check(await until(foe.is_charging, 200), "Rammbock rennt los")
+	await ticks(3)
+	check(count_playing("rush") == 1, "Ansturm zu hören")
+	return foe
+
+
+func rush_volume() -> float:
+	for voice in sounds()._voices:
+		if voice.stream and voice.stream.resource_path.get_file().begins_with("rush"):
+			return voice.volume_db
+	return 0.0
+
+
+func test_charge_falls_silent_on_player() -> void:
+	await start_charge()
+	check(await until(func() -> bool: return player.health < player.max_health, 90), "trifft")
+	check(await until(func() -> bool: return rush_volume() < -40.0, 60), "Ansturm verstummt am Spieler")
+	check(count_playing("crash") == 0, "kein Aufprall an der Wand")
+
+
+func test_charge_falls_silent_on_wall() -> void:
+	var foe := await start_charge()
+	player.position = Vector2(230, 40)
+	check(await until(foe.is_stunned, 200), "prallt gegen die Wand")
+	check(await until(func() -> bool: return rush_volume() < -40.0, 30), "Ansturm verstummt an der Wand")
+	check(count_playing("crash") == 1, "Aufprall zu hören")

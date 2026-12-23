@@ -76,6 +76,11 @@ func corpse_ratio() -> float:
 	return _corpse_left / corpse_time
 
 
+## Rennt gerade im Ansturm.
+func is_charging() -> bool:
+	return false
+
+
 func is_stunned() -> bool:
 	return _stun_left > 0.0
 

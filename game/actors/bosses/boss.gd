@@ -83,6 +83,10 @@ func is_hidden() -> bool:
 	return _forming_left > 0.0 or attack.is_running() and current != null and current.hides(self)
 
 
+func is_charging() -> bool:
+	return is_using(&"charge") and attack.phase == AttackRunner.Phase.ACTIVE
+
+
 func is_facing(target: Actor) -> bool:
 	return absf(facing.angle_to(target.global_position - global_position)) <= TURN_LIMIT
 

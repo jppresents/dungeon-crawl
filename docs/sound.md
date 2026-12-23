@@ -74,6 +74,7 @@ es in drei Fassungen.
 | `kill` | ein Gegner zerfällt, zusätzlich zum Treffer | `kill` | `HARD`, `BREAK` |
 | `hurt` | der Spieler verliert Leben | `hurt` | `HARD`, `CORE` |
 | `crash` | Rammbock oder Boss prallt im Ansturm gegen die Wand | `crash` | `HARD`, `WALL` |
+| `rush` | Ansturm von Rammbock und Bossen, verstummt beim Aufprall | `rush` | `BASE`, in `EVENTS` |
 | `stun` | der Spieler wird beim Rennen benommen, zusätzlich zu `hurt` | `stun` | `BASE`, in `EVENTS` |
 
 `<Waffe>` ist `sword`, `daggers`, `spear`, `hammer`, `scythe`, `bow` oder `crossbow`. Im
@@ -163,10 +164,10 @@ bekommt er in `make_game` einen eigenen Zusatz, etwa `take + 10`.
 
 | Einstellung | Bedeutung |
 |---|---|
-| `VOICES` | so viele Klänge gleichzeitig, danach verstummt der älteste |
+| `VOICES` | so viele Klänge gleichzeitig, danach wird einer abgeschnitten |
 | `HIT_GAP` | Treffer oder Zerfall mehrerer Gegner innerhalb dieser Zeit klingen einmal |
 | `BLOCK_GAP` | Pause, nach der ein Abprallen als neuer Schlag gilt |
-| `FADE` | so schnell verstummt ein abgebrochener Angriff |
+| `FADE` | so schnell verstummen ein abgebrochener Angriff und der Ansturm |
 | `pitch_scale` in `_play` | zufällige Tonhöhe, zurzeit 3 % nach oben und unten |
 
 Rolle und Schaden brechen den Angriff ab, dann verstummt auch sein Klang.
@@ -184,7 +185,7 @@ Energie, 1 bis 4 die Gewichtung, Q und E den Gegner. Die Dateien liegen als WAV 
 | `bite` | Schwarm, Hälften des Spalters |
 | `shot`, `lob`, `beam` | Geschütz, Mörser, Strahler |
 | `blast` | Einschlag des Mörsers, Kernsprenger |
-| `dash`, `rush` | Umkreiser, Rammbock |
+| `dash` | Umkreiser |
 | `slam` | Springer, Stampfer, Wühler |
 | `summon` | Beschwörer |
 

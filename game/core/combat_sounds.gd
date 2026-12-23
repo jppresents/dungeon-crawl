@@ -26,6 +26,8 @@ var _time := 0.0
 var _last_hit := -1.0
 var _last_block := -1.0
 var _last_kill := -1.0
+## Wer gerade anstürmt, nach Instanznummer. Null, sobald er etwas getroffen hat.
+var _rushes: Dictionary[int, AudioStreamPlayer] = {}
 
 
 func _init(player: Player) -> void:
@@ -53,6 +55,15 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	for id: int in _rushes.keys():
+		var charging := instance_from_id(id) as Enemy
+		if charging == null or not charging.is_charging():
+			_end_rush(id)
+			_rushes.erase(id)
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy
+		if enemy and enemy.is_charging() and not _rushes.has(enemy.get_instance_id()):
+			_rushes[enemy.get_instance_id()] = _play("rush")
 
 
 func _listen_to(node: Node) -> void:
@@ -61,6 +72,7 @@ func _listen_to(node: Node) -> void:
 		enemy.blocked.connect(_on_blocked)
 		enemy.stunned.connect(_play.bind("crash"))
 		enemy.died.connect(_on_enemy_died)
+		enemy.landed_hit.connect(func(_target: Actor) -> void: _end_rush(enemy.get_instance_id()))
 
 
 static func stream(sound: String, take: int) -> AudioStream:
@@ -74,8 +86,12 @@ static func stream(sound: String, take: int) -> AudioStream:
 func _play(sound: String) -> AudioStreamPlayer:
 	var take: int = (_last_take.get(sound, 0) + randi_range(1, TAKES - 1)) % TAKES
 	_last_take[sound] = take
+	# Lieber eine freie Stimme, sonst bricht ein langer Klang zu früh ab.
+	for i in VOICES:
+		_next_voice = (_next_voice + 1) % VOICES
+		if not _voices[_next_voice].playing:
+			break
 	var voice := _voices[_next_voice]
-	_next_voice = (_next_voice + 1) % VOICES
 	voice.stream = stream(sound, take + 1)
 	voice.volume_db = 0.0
 	voice.pitch_scale = randf_range(0.97, 1.03)
@@ -111,6 +127,13 @@ func _on_blocked() -> void:
 	_last_block = _time
 
 
+## Der Ansturm verstummt beim Aufprall, auch wenn der Gegner noch weiterläuft.
+func _end_rush(id: int) -> void:
+	if _rushes.get(id):
+		_fade_out(_rushes[id], _rushes[id].stream)
+		_rushes[id] = null
+
+
 func _on_player_hurt() -> void:
 	_stop_attack()
 	_play("hurt")
@@ -118,12 +141,13 @@ func _on_player_hurt() -> void:
 
 ## Rolle und Schaden brechen den Angriff ab, dann verstummt auch sein Klang.
 func _stop_attack() -> void:
-	var voice := _attack_voice
-	var playing := _attack_stream
-	_attack_voice = null
 	# Die Stimme kann inzwischen etwas anderes spielen.
-	if voice == null or not voice.playing or voice.stream != playing:
-		return
+	if _attack_voice and _attack_voice.playing and _attack_voice.stream == _attack_stream:
+		_fade_out(_attack_voice, _attack_stream)
+	_attack_voice = null
+
+
+func _fade_out(voice: AudioStreamPlayer, playing: AudioStream) -> void:
 	var tween := create_tween()
 	tween.tween_property(voice, "volume_db", -50.0, FADE)
 	tween.tween_callback(func() -> void:
