@@ -88,9 +88,13 @@ Umgesetzt nach Vorgaben des Projektinhabers. Die Werte stehen in `player.gd`.
 | Schonfrist nach der Rolle | 0,5 s | `sprint_grace` |
 | Benommen nach einem Treffer | 1,5 s | `sprint_stun_time` |
 | Stehen, ohne dass das Rennen endet | 0,1 s | `sprint_pause` |
+| Winkel zur Wand, ab dem das Rennen endet | 30° | `sprint_wall_angle` |
 
-- Es endet beim Loslassen, beim Angriff, nach einem Treffer und beim Stehenbleiben. Danach
-  braucht es eine neue Rolle. Die kurze Pause erlaubt Richtungswechsel mit der Tastatur.
+- Es endet beim Loslassen, beim Angriff, nach einem Treffer, beim Stehenbleiben und
+  an Hindernissen. Danach braucht es eine neue Rolle. Die kurze Pause erlaubt
+  Richtungswechsel mit der Tastatur.
+- Wer frontal oder schräg gegen Wand, Säule, Brüstung oder geschlossene Tür rennt, läuft
+  mit normalem Tempo weiter und wird nicht benommen. Nur wer sie flach streift, rennt weiter.
 - Nach der Schonfrist zählt schon das Berühren eines Gegners als Treffer, auch bei Bossen.
   Unter der Erde oder in der Luft sind sie nicht zu berühren. Davor kosten nur ihre
   Angriffe Leben, und niemand wird benommen.

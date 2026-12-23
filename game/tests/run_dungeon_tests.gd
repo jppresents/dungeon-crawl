@@ -62,7 +62,6 @@ func test_templates() -> void:
 		var nav := template.build_nav(Vector2.ZERO)
 		# Hier liegen Belohnungen, und hier landet, wer den Raum betritt.
 		check(nav.is_free(Vector2.ZERO, 24), "%s: Mitte ist frei" % what)
-		check(nav.is_free(Dungeon.HEART_OFFSET, WIDEST), "%s: Kern ist frei" % what)
 		for dir: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 			var door := dir * template.size / 2.0
 			for depth: float in [WIDEST + 1.0, 28.0, 42.0]:
@@ -772,6 +771,29 @@ func test_hit_feedback() -> void:
 	dungeon.player.landed_hit.emit(dungeon.player)
 	check(Engine.time_scale < 1.0, "auch bei eigenen Treffern")
 	await until(func() -> bool: return Engine.time_scale == 1.0, 60)
+
+
+## Allein liegt eine Belohnung mitten im Raum, zu zweit links und rechts davon.
+func test_rewards_are_centered() -> void:
+	await open_level(1)
+	var room := dungeon.rooms[0]
+	var pair := [-Dungeon.PAIR_OFFSET, Dungeon.PAIR_OFFSET]
+	for case: Array in [[Kind.COMBAT, RoomPlan.NONE, [Vector2.ZERO]], [Kind.COMBAT, 0, pair],
+			[Kind.ITEM, RoomPlan.NONE, [Vector2.ZERO]], [Kind.ITEM, 0, [Vector2.ZERO]],
+			[Kind.MINIBOSS, RoomPlan.NONE, [Vector2.ZERO]]]:
+		room.plan.kind = case[0]
+		room.plan.key = case[1]
+		Dungeon.run.keys.clear()
+		if case[0] == Kind.MINIBOSS:
+			dungeon._place_heart(room, Pickup.LARGE_HEAL)
+		else:
+			dungeon._place_reward(room)
+		var spots: Array = []
+		for node in room.get_children():
+			if node is Pickup:
+				spots.append((node as Pickup).position)
+				node.free()
+		check(spots == case[2], "Raumart %d, Schlüssel %d: Belohnung bei %s" % [case[0], case[1], spots])
 
 
 ## Anteile vom vollen Leben, und bei vollem Leben bleibt der Kern liegen.

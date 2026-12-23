@@ -18,7 +18,9 @@ const HUB_PORTAL_OFFSET := Vector2(-70, -60)
 ## Anteil der Teleport-Animation, in dem das Bild schwarz wird, bei der Ankunft umgekehrt.
 const FADE_SHARE := 0.25
 const EXIT_COLOR := Color("ffd166")
-const HEART_OFFSET := Vector2(28, 0)
+## Eine einzelne Belohnung liegt mitten auf dem Siegel. Zwei liegen so weit links und rechts
+## davon, dass man in der Mitte noch beide erreicht.
+const PAIR_OFFSET := Vector2(11, 0)
 
 ## Leer heißt: neuer Dungeon.
 static var run: DungeonRun
@@ -237,20 +239,23 @@ func _player_on_screen() -> Vector2:
 ## Schatzräume einen großen.
 func _place_reward(room: DungeonRoom) -> void:
 	var plan := room.plan
-	if plan.key != RoomPlan.NONE and plan.key not in run.keys:
-		var key := _add_pickup(room, Vector2.ZERO)
+	var has_key := plan.key != RoomPlan.NONE and plan.key not in run.keys
+	var is_combat := plan.kind == RoomTemplate.Kind.COMBAT
+	var offset := PAIR_OFFSET if has_key and is_combat else Vector2.ZERO
+	if has_key:
+		var key := _add_pickup(room, -offset)
 		key.key = plan.key
 		key.collected.connect(func() -> void:
 			run.keys.append(plan.key)
 			_save())
-	if plan.kind == RoomTemplate.Kind.COMBAT:
-		_place_heart(room, Pickup.SMALL_HEAL)
+	if is_combat:
+		_place_heart(room, Pickup.SMALL_HEAL, offset)
 	elif plan.key == RoomPlan.NONE:
 		_place_heart(room, Pickup.LARGE_HEAL)
 
 
-func _place_heart(room: DungeonRoom, heal: float) -> void:
-	_add_pickup(room, HEART_OFFSET).heal = heal
+func _place_heart(room: DungeonRoom, heal: float, at := Vector2.ZERO) -> void:
+	_add_pickup(room, at).heal = heal
 
 
 func _add_pickup(room: DungeonRoom, at: Vector2) -> Pickup:

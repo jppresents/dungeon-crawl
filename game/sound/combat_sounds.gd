@@ -76,7 +76,7 @@ func _on_blocked() -> void:
 
 func _on_player_hurt() -> void:
 	_stop_attack()
-	pool.play("hurt")
+	pool.play_urgent("hurt")
 
 
 ## Rolle und Schaden brechen den Angriff ab, dann verstummt auch sein Klang.

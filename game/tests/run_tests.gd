@@ -341,6 +341,43 @@ func test_touching_enemy_hurts_only_while_sprinting() -> void:
 	check(player.health == player.max_health - 10, "Berühren beim Laufen schadet nicht")
 
 
+## Rennt an einer langen Wand über dem Spieler, [param degrees] ist der Winkel zu ihr.
+func sprint_along_wall(degrees: float) -> void:
+	await start_sprint()
+	var shape := CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	shape.shape.size = Vector2(2000, 20)
+	var wall := StaticBody2D.new()
+	wall.add_child(shape)
+	wall.position = player.position + Vector2(0, -30)
+	player.add_sibling(wall)
+	player.move_input = Vector2.RIGHT.rotated(-deg_to_rad(degrees))
+	await until(func() -> bool: return player.get_slide_collision_count() > 0, 60)
+	check(player.get_slide_collision_count() > 0, "erreicht die Wand bei %d Grad" % degrees)
+	await ticks(2)
+
+
+func test_wall_ends_sprint() -> void:
+	await sprint_along_wall(90)
+	check(not player.is_sprinting(), "frontal gegen die Wand endet das Rennen")
+	check(not player.is_stunned() and player.health == player.max_health,
+		"die Wand macht nicht benommen und kostet kein Leben")
+
+
+func test_slanted_wall_ends_sprint() -> void:
+	await sprint_along_wall(45)
+	check(not player.is_sprinting(), "schräg gegen die Wand endet das Rennen")
+	var from := player.global_position
+	await ticks(10)
+	var pace := player.global_position.distance_to(from) * 6.0
+	check(pace > 10.0 and pace <= player.speed, "gleitet höchstens im Lauftempo an der Wand entlang")
+
+
+func test_grazing_wall_keeps_sprint() -> void:
+	await sprint_along_wall(15)
+	check(player.is_sprinting(), "flaches Streifen beendet das Rennen nicht")
+
+
 func test_dodge_button_says_sprint() -> void:
 	var controls := room._controls
 	enemy().set_physics_process(false)
@@ -746,7 +783,26 @@ func test_stuns_can_be_heard() -> void:
 	await until(player.is_sprint_risky, 60)
 	check(count_playing("stun") == 0, "noch nicht benommen")
 	player.receive_hit(AttackData.new(), player.global_position + Vector2.RIGHT)
-	check(count_playing("stun") == 1 and count_playing("hurt") == 1, "benommen zu hören")
+	check(count_playing("stun") == 1 and sounds().pool._urgent.playing, "benommen zu hören")
+
+
+func test_own_damage_drowns_out_the_rest() -> void:
+	take_control()
+	var volume := func() -> float:
+		return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(SoundPool.BUS))
+	var urgent := sounds().pool._urgent
+	for i in 2:
+		player._hurt_left = 0.0
+		player.receive_hit(AttackData.new(), Vector2.ZERO)
+		check(urgent.playing and urgent.stream.resource_path.contains("/hurt_"), "eigener Schaden zu hören")
+		check(urgent.bus == &"Master" and is_equal_approx(volume.call(), SoundPool.DUCK), "alles andere leiser")
+		# Auch wenn danach mehr klingt, als es Stimmen gibt.
+		for j in SoundPool.VOICES + 5:
+			sounds().pool.play("kill")
+		check(urgent.playing, "Ruf wird nicht verdrängt")
+		await ticks(5)
+	await ticks(60)
+	check(is_zero_approx(volume.call()), "danach wieder normal laut")
 
 
 ## Ersetzt den Nahkämpfer durch einen Rammbock, der auf den Spieler zurennt.

@@ -36,6 +36,8 @@ enum Warp { NONE, VANISHING, GONE, APPEARING }
 @export var sprint_grace := 0.5
 ## So lange darf man beim Rennen stehen, etwa für einen Richtungswechsel mit der Tastatur.
 @export var sprint_pause := 0.1
+## Ab diesem Winkel zur Wand endet das Rennen. Flacher gleitet man daran entlang.
+@export_range(0, 90) var sprint_wall_angle := 30.0
 @export var hurt_invulnerability := 0.7
 ## So lange merkt sich das Spiel eine zu frühe Eingabe.
 @export var buffer_time := 0.2
@@ -194,6 +196,17 @@ func _physics_process(delta: float) -> void:
 	advance(_wanted_velocity(), delta)
 	if is_sprint_risky():
 		_bump_into_enemies()
+	if is_sprinting() and _runs_into_wall():
+		_sprinting = false
+
+
+func _runs_into_wall() -> bool:
+	var limit := sin(deg_to_rad(sprint_wall_angle))
+	for i in get_slide_collision_count():
+		var bump := get_slide_collision(i)
+		if not bump.get_collider() is Actor and -bump.get_normal().dot(move_input.normalized()) >= limit:
+			return true
+	return false
 
 
 func _bump_into_enemies() -> void:
