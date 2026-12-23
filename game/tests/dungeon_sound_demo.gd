@@ -11,9 +11,6 @@ const EVENTS: Dictionary[String, String] = {
 	"teleport_in": "Teleport da",
 }
 const TAKES := 3
-## Damit das Gitter zuerst zu hören ist.
-const CLEARED_DELAY := 0.35
-const GAP_MSEC := 60
 const START := Vector2i(0, 1)
 
 var _folder := ProjectSettings.globalize_path("res://").path_join("../build/dungeon_sounds")
@@ -22,11 +19,7 @@ var _styles: Array = []
 var _choices: Dictionary[String, Vector2i] = {}
 var _event := 0
 var _streams: Dictionary[String, AudioStream] = {}
-var _last_played: Dictionary[String, int] = {}
 var _pool := SoundPool.new()
-var _dungeon: Dungeon
-var _doors: Dictionary[Door, bool] = {}
-var _warp := Player.Warp.NONE
 var _panel := Node2D.new()
 
 
@@ -45,37 +38,21 @@ func _ready() -> void:
 	add_child(_pool)
 	_panel.draw.connect(_draw_panel)
 	add_child(_panel)
-	get_tree().node_added.connect(_on_node_added)
 
 
 func _exit_tree() -> void:
 	print("\nDeine Auswahl:\n", summary())
 
 
-## Hängt sich an einen fertig aufgebauten Dungeon.
+## Ersetzt die Klänge des Spiels durch die gewählten Vorschläge.
 func follow(dungeon: Dungeon) -> void:
-	_dungeon = dungeon
-	_warp = Player.Warp.NONE
-	_doors.clear()
-	dungeon.player.weapon_changed.connect(play.bind("swap"))
-	for door: Door in dungeon.find_children("*", "Door", true, false):
-		_doors[door] = door.is_closed()
-	for pickup: Pickup in dungeon.find_children("*", "Pickup", true, false):
-		_follow_pickup(pickup)
-	for room in dungeon.rooms:
-		room.wave_started.connect(func() -> void:
-			if room.wave > 1:
-				play("wave"))
-		room.cleared.connect(func() -> void:
-			if room.plan.locks_in():
-				get_tree().create_timer(CLEARED_DELAY).timeout.connect(play.bind("cleared")))
+	for node in dungeon.get_children():
+		if node is DungeonSounds:
+			node.free()
+	dungeon.add_child(DungeonSounds.new(dungeon, play))
 
 
 func play(event: String) -> void:
-	var now := Time.get_ticks_msec()
-	if now - _last_played.get(event, -GAP_MSEC) < GAP_MSEC:
-		return
-	_last_played[event] = now
 	var choice := _choices[event]
 	var path := "%s/%d/%d/%s_%d.wav" % [_folder, choice.x + 1, choice.y + 1, event, randi_range(1, TAKES)]
 	if not _streams.has(path):
@@ -91,36 +68,8 @@ func summary() -> String:
 			_styles[choice.x].variations[choice.y], choice.x + 1, choice.y + 1]))
 
 
-func _on_node_added(node: Node) -> void:
-	if not is_instance_valid(_dungeon) or not _dungeon.is_node_ready():
-		return
-	if node is Portal:
-		play("portal")
-	elif node is Pickup:
-		_follow_pickup(node)
-
-
-func _follow_pickup(pickup: Pickup) -> void:
-	# Ob Schlüssel oder Kern, steht erst nach dem Hinzufügen fest.
-	pickup.collected.connect(func() -> void: play("heal" if pickup.heal else "key"))
-
-
-func _physics_process(_delta: float) -> void:
+func _process(_delta: float) -> void:
 	_panel.queue_redraw()
-	if not is_instance_valid(_dungeon):
-		return
-	for door in _doors:
-		var is_closed := door.is_closed()
-		if is_closed != _doors[door]:
-			_doors[door] = is_closed
-			play("gate_close" if is_closed else "gate_open" if door.lock == RoomPlan.NONE else "unlock")
-	var warp := _dungeon.player._warp
-	if warp != _warp:
-		_warp = warp
-		if warp == Player.Warp.VANISHING:
-			play("teleport_out")
-		elif warp == Player.Warp.APPEARING:
-			play("teleport_in")
 
 
 func _input(event: InputEvent) -> void:
@@ -141,7 +90,6 @@ func _input(event: InputEvent) -> void:
 			_choices[other] = _choices[current]
 	elif key.keycode != KEY_R:
 		return
-	_last_played.clear()
 	play(EVENTS.keys()[_event])
 
 

@@ -80,7 +80,7 @@ UNDERTOW = dict(tone=95, chord=(1, 1.41, 2, 2.9, 4.3, 6), width=.09, fall=-1.2, 
 FOE = BASE | EMBER | dict(drive=1.6, deep=1, body=.8, glow=.8)
 BOSS = BASE | EMBER | dict(drive=1.6, deep=1.6, body=1, glow=.8, room=.26, rt=1.0)
 
-# Vorschläge für den Dungeon: vier Arten in je vier Stärken.
+# Dungeon: vier Arten in je vier Stärken. Im Spiel ist zurzeit "Stein", "Ausgewogen".
 # mech: Stein und Metall. chime: Glocken, note ist ihr Grundton in Hz.
 STYLES = {
     "Stein": EMBER | dict(mech=1, glow=.2, chime=.12, note=392),
@@ -95,6 +95,8 @@ STRENGTHS = {
     "Kräftig": dict(sub=1.1, bright=1.25, drive=2.4, louder=2),
     "Hallend": dict(room=.36, rt=1.7),
 }
+
+DUNGEON_CHOICE = ("Stein", "Ausgewogen")
 
 
 # --- Werkzeug ---
@@ -1044,6 +1046,12 @@ def enemy_sound(who, name, take):
     return finish(make(rng, p), p, level, 0 if name == "charge" else 1)
 
 
+def dungeon_sound(title, strength, name, take):
+    make, level = DUNGEON[name]
+    p = BASE | dict(drive=1.5, room=.16, rt=.8, louder=0) | STYLES[title] | STRENGTHS[strength]
+    return finish(make(generator(title, name, take), p), p, level + p["louder"])
+
+
 def pick(names, wanted):
     """Alle Namen oder nur die gewünschten."""
     unknown = set(wanted) - set(names)
@@ -1060,6 +1068,7 @@ def make_game(wanted):
     makers |= {name: (event_sound, name) for name in EVENTS}
     makers |= {f"{who}_{name}": (enemy_sound, who, name) for who in ("enemy", "boss") for name in ENEMY
                if who == "enemy" or name not in NEVER_BOSS}
+    makers |= {f"dungeon_{name}": (dungeon_sound, *DUNGEON_CHOICE, name) for name in DUNGEON}
     for name in pick(list(makers), wanted):
         make, *key = makers[name]
         for take in range(1, TAKES + 1):
@@ -1069,15 +1078,13 @@ def make_game(wanted):
 def make_dungeon(wanted):
     chosen = pick(list(DUNGEON), wanted)
     started = time.time()
-    for i, (title, style) in enumerate(STYLES.items(), 1):
-        for j, strength in enumerate(STRENGTHS.values(), 1):
+    for i, title in enumerate(STYLES, 1):
+        for j, strength in enumerate(STRENGTHS, 1):
             folder = PROPOSALS / str(i) / str(j)
             folder.mkdir(parents=True, exist_ok=True)
-            p = BASE | dict(drive=1.5, room=.16, rt=.8, louder=0) | style | strength
             for name in chosen:
-                make, level = DUNGEON[name]
                 for take in range(1, TAKES + 1):
-                    x = finish(make(generator(title, name, take), p), p, level + p["louder"])
+                    x = dungeon_sound(title, strength, name, take)
                     with wave.open(str(folder / f"{name}_{take}.wav"), "wb") as file:
                         file.setnchannels(2)
                         file.setsampwidth(2)

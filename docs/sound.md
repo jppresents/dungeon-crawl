@@ -15,6 +15,7 @@ Wie die Soundeffekte entstehen, was sich einstellen lässt und wie man einen ein
 - **Schritte, Rennen und Rolle** sind dezent, weil sie ständig zu hören sind. Schritte
   sind nur ein flacher, trockener Luftstoß ohne Hall.
 - **Tod**: Der Golem zerfällt wie die Gegner.
+- **Dungeon**: vorerst "Stein", ausgewogen
 - **Menü**: Knöpfe klicken beim Auslösen. Auf- und Zuklappen nutzt den Luftzug des Ansturms.
 - "Geschafft" und "Besiegt" werden kurze Musik-Jingles.
 
@@ -46,7 +47,7 @@ Am schnellsten geht es mit drei Angaben:
 ```
 python3 tools/make_sounds.py spiel                  # alle Sounds im Spiel, etwa 40 s
 python3 tools/make_sounds.py spiel hit_hammer kill  # nur diese
-python3 tools/make_sounds.py dungeon                # Vorschläge für den Dungeon, etwa 2 min
+python3 tools/make_sounds.py dungeon                # Dungeon zum Vergleichen, etwa 2 min
 python3 tools/make_sounds.py dungeon key            # nur diesen Klang, in allen Vorschlägen
 ```
 
@@ -62,7 +63,7 @@ Anhören:
 - Abprallen: `./start.sh enemies Schildträger`
 - Aufprall und Benommenheit: `./start.sh enemies Rammbock`
 - Ein bestimmter Gegner: `./start.sh enemies Stampfer`
-- Vorschläge für den Dungeon: `./start.sh sounds`
+- Dungeon in allen Fassungen: `./start.sh sounds`
 
 Nur die geänderten Namen neu berechnen. Die OGG-Dateien sind bei jedem Lauf Byte für Byte
 anders, auch wenn der Klang gleich bleibt, und stünden sonst alle im Commit.
@@ -211,6 +212,7 @@ Alles liegt in `game/sound/`:
 | `combat_sounds.gd` | Waffen, Treffer, Abprallen, Zerfall. Testraum und Dungeon hängen es ein. |
 | `player_sounds.gd` | Schritte, Rolle, Benommenheit, Tod, Pfeil an der Wand |
 | `enemy_sounds.gd` | alles, was Gegner und Bosse tun |
+| `dungeon_sounds.gd` | Gitter, Schlösser, Fundstücke, Wellen, Portale |
 | `ui_sounds.gd` | Knöpfe, Menü und Karte, läuft immer |
 
 | Einstellung | Bedeutung |
@@ -227,15 +229,27 @@ Alles liegt in `game/sound/`:
 Rolle und Schaden brechen den Angriff ab, dann verstummt auch sein Klang. Der Ansturm
 verstummt beim Aufprall.
 
-## Vorschlag: Dungeon
+## Dungeon
 
-Noch nicht im Spiel. `./start.sh sounds` vergleicht 16 Vorschläge für elf Ereignisse in einem
-echten Dungeon: Q und E wählt das Ereignis, F1 bis F4 die Art, 1 bis 4 die Stärke, R spielt es
-nochmal, T übernimmt die Auswahl für alle. Beim Beenden steht die Auswahl im Terminal.
+Im Spiel ist vorerst "Stein", "Ausgewogen" (`DUNGEON_CHOICE`). `./start.sh sounds` vergleicht
+16 Fassungen der elf Ereignisse in einem echten Dungeon: Q und E wählt das Ereignis, F1 bis F4
+die Art, 1 bis 4 die Stärke, R spielt es nochmal, T übernimmt die Auswahl für alle. Beim
+Beenden steht die Auswahl im Terminal.
 
-Die Arten stehen in `STYLES`, die Stärken in `STRENGTHS`, die Klänge in `DUNGEON`. `mech` ist
-der Anteil von Stein und Metall, `chime` der von Glocken und `note` deren Grundton in Hz. Die
-Dateien liegen als WAV in `build/dungeon_sounds/`, nicht im Repo.
+| Name | Wann |
+|---|---|
+| `dungeon_swap` | Waffe getauscht |
+| `dungeon_gate_close`, `dungeon_gate_open` | Gitter schließen und öffnen sich |
+| `dungeon_unlock` | Schloss geöffnet |
+| `dungeon_key`, `dungeon_heal` | Schlüssel oder Kern eingesammelt |
+| `dungeon_wave` | jede weitere Welle, zur ersten schließen sich die Gitter |
+| `dungeon_cleared` | Raum mit Gittern geschafft |
+| `dungeon_portal` | Portal erscheint |
+| `dungeon_teleport_out`, `dungeon_teleport_in` | Golem löst sich auf und setzt sich zusammen |
+
+Die Arten stehen in `STYLES`, die Stärken in `STRENGTHS`, Funktion und Lautstärke in
+`DUNGEON`. `mech` ist der Anteil von Stein und Metall, `chime` der von Glocken und `note` deren
+Grundton in Hz. Die Dateien zum Vergleichen liegen in `build/dungeon_sounds/`, nicht im Repo.
 
 ## Etwas Neues ergänzen
 

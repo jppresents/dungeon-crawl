@@ -634,6 +634,8 @@ func test_every_combat_sound_exists() -> void:
 	var names := ["kill", "hurt", "crash", "stun", "rush", "roll", "step", "run", "death", "plink",
 		"click", "menu_open", "menu_close", "enemy_spawn", "enemy_wake", "enemy_jump", "enemy_dig",
 		"enemy_ward", "boss_spawn", "boss_jump", "boss_dig"]
+	for event: String in DungeonSoundDemo.EVENTS:
+		names.append("dungeon_" + event)
 	for action: String in EnemySounds.ACTIONS.values() + ["charge"]:
 		if action != "rush":
 			names.append("enemy_" + action)

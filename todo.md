@@ -67,8 +67,6 @@ Nächstes wichtig ist.
 
 ### Sound und Musik
 
-- Sounds im Dungeon: Vorschlag aussuchen (`./start.sh sounds`) und einbauen (Waffe tauschen,
-  Gitter, Schloss, Schlüssel, Kern, neue Welle, Raum geschafft, Portal, Teleport)
 - Sounds am Handy im Browser prüfen
 - **Jingles**: "Geschafft" und "Besiegt" als kurze Musik
 - **Musik** für Menü, Dungeon und Bosse
