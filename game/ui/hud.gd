@@ -20,6 +20,8 @@ var message := ""
 var defeated := false
 ## Neue HP, die schon zählen, aber noch auf dem Weg zum Balken sind, siehe RewardShow.
 var pending_health := 0.0
+## Dasselbe für die Füllung: neue und geheilte HP zusammen.
+var pending_healing := 0.0
 ## Eben angekommene HP, die am Ende der Füllung noch weiß glühen.
 var fresh_health := 0.0
 ## So hell leuchtet der Balken auf, von 0 bis 1.
@@ -74,13 +76,13 @@ static func draw_bar(canvas: CanvasItem, frame: Rect2, share: float, glow := 0.0
 
 func _draw_health(frame: Rect2) -> void:
 	var most := roundi(player.max_health - pending_health)
-	var health := mini(player.health, most)
+	var health := clampi(roundi(player.health - pending_healing), 0, most)
 	if flash > 0.0:
 		draw_rect(frame.grow(2), Color(Glow.GOLD_BRIGHT, flash))
 	var share := float(health) / most
 	draw_bar(self, frame, share, flash * 0.35)
-	var fresh := roundf(fresh_health * BAR_PER_HEALTH)
 	var inner := frame.grow(-1)
+	var fresh := roundf(inner.size.x * fresh_health / most)
 	draw_rect(Rect2(inner.position + Vector2(ceilf(inner.size.x * share) - fresh, 0),
 		Vector2(fresh, inner.size.y)), Color.WHITE)
 	var text := "%d/%d" % [health, most]

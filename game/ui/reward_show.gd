@@ -1,7 +1,7 @@
 class_name RewardShow
 extends Node2D
 ## Zeigt nach dem Endboss nacheinander, was der Sieg gebracht hat: Pixel fliegen vom
-## Spieler zum HP-Balken und lassen ihn wachsen, dann steigen die XP der Waffe, dann
+## Spieler zum HP-Balken, lassen ihn wachsen und füllen ihn ganz auf, dann steigen die XP der Waffe, dann
 ## erscheint die neue Waffe. Was es nicht gab, fällt weg.
 ## Verbucht ist da schon alles, hier wird nur angezeigt.
 
@@ -34,6 +34,8 @@ const RAYS := 12
 enum Page { NONE, XP, WEAPON }
 
 var _reward: Progress.Reward
+## HP, die der Spieler dazubekommen hat: die neuen und alles, was fehlte.
+var _healed := 0
 var _hud: Hud
 ## Gibt die Stelle des Spielers im Bild zurück.
 var _source: Callable
@@ -52,12 +54,14 @@ var _level := 0
 var _level_flash := 0.0
 
 
-func _init(reward: Progress.Reward, hud: Hud, source: Callable) -> void:
+func _init(reward: Progress.Reward, healed: int, hud: Hud, source: Callable) -> void:
 	_reward = reward
+	_healed = healed
 	_hud = hud
 	_source = source
 	# Der Balken wächst erst, wenn die Pixel ankommen.
 	hud.pending_health = reward.health
+	hud.pending_healing = healed
 	_xp = reward.xp_before
 	_level = reward.level_before
 
@@ -85,6 +89,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_hud.pending_health = 0.0
+	_hud.pending_healing = 0.0
 	_hud.fresh_health = 0.0
 	_hud.flash = 0.0
 
@@ -135,8 +140,10 @@ func _move_pixels() -> void:
 		health_arrived.emit()
 	_arrived = arrived
 	_hud.flash = 1.0
-	_hud.fresh_health = _reward.health * float(arrived) / PIXELS
-	_hud.pending_health = _reward.health - _hud.fresh_health
+	var share := float(arrived) / PIXELS
+	_hud.fresh_health = _healed * share
+	_hud.pending_health = _reward.health * (1.0 - share)
+	_hud.pending_healing = _healed * (1.0 - share)
 
 
 func _launch_time(pixel: int) -> float:

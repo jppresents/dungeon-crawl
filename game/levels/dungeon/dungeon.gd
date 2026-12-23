@@ -212,8 +212,12 @@ func _win(room: DungeonRoom) -> void:
 	_is_over = true
 	player.is_safe = true
 	var reward := SaveGame.win(run.layout.tier, player.weapon)
+	var health_before := player.health
 	player.apply_progress(SaveGame.progress)
-	var show := RewardShow.new(reward, _hud, _player_on_screen)
+	if reward.health:
+		# Mit den neuen HP kommt auch alles zurück, was fehlte.
+		player.health = player.max_health
+	var show := RewardShow.new(reward, player.health - health_before, _hud, _player_on_screen)
 	show.finished.connect(_open_exit.bind(room))
 	# Unter Bedienelementen und Karte.
 	_hud.add_sibling(show)
