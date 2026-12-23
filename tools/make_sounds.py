@@ -497,25 +497,28 @@ def kill(rng, p):
 
 
 # Ausruf des Golems: ein sanftes "Au". mouth: Resonanzen des Mundraums vom Anfang zum Ende.
-# glide: Verlauf der Tonhöhe.
-AU = dict(mouth=((800, 1300, 2700), (420, 850, 2500)), glide=(1, 1.22, .85), length=.2)
+# glide: Verlauf der Tonhöhe, at: wann welcher Wert erreicht ist. fade: kleiner klingt
+# früher ab.
+AU = dict(mouth=((800, 1300, 2700), (420, 850, 2500)), glide=(1, 1.22, .85), at=(0, .35, 1),
+          length=.2, fade=1.6)
 CALLS = {
     "Original": AU,
-    "Kürzer": AU | dict(length=.13),
-    "Fallend": AU | dict(glide=(1.28, 1.1, .78)),
-    "Fragend": AU | dict(glide=(1.05, .95, 1.25)),
-    "Offener": AU | dict(mouth=((900, 1450, 2800), (640, 1100, 2600))),
-    "Runder": AU | dict(mouth=((620, 1000, 2500), (380, 760, 2400))),
+    "Knapper": AU | dict(length=.16),
+    "Flacher": AU | dict(glide=(1, 1.08, .93)),
+    "Lebhafter": AU | dict(glide=(.92, 1.38, .8)),
+    "Au-u": AU | dict(glide=(1, 1.22, .92, 1.1, .85), at=(0, .22, .5, .72, 1), length=.25, fade=2.4),
+    "Verschluckt": AU | dict(fade=.8),
 }
 # pitch: Grundton in Hz. small: kleinerer Kopf, hellerer Klang. breath: Hauch.
 # pure: 0 volle Stimme, 1 fast nur der Grundton.
+HIGH = dict(pitch=425, small=1.24, breath=.06, pure=.55)
 VOICES = {
-    "Tiefer": dict(pitch=290, small=1.08, breath=.06, pure=.55),
-    "Original": dict(pitch=350, small=1.15, breath=.06, pure=.55),
-    "Höher": dict(pitch=425, small=1.24, breath=.06, pure=.55),
-    "Hauchig": dict(pitch=350, small=1.15, breath=.2, pure=.75),
+    "Original": HIGH,
+    "Noch höher": HIGH | dict(pitch=485, small=1.3),
+    "Voller": HIGH | dict(pure=.25),
+    "Runder": HIGH | dict(pure=.85),
 }
-HURT_CHOICE = ("Original", "Höher")
+HURT_CHOICE = ("Original", "Original")
 
 
 def voice(rng, n, pitch, vowels, pure):
@@ -541,10 +544,10 @@ def call(rng, c, v):
     t = times(n)
     along = np.clip(t / length, 0, 1)
     turn = along * along * (3 - 2 * along)
-    pitch = v["pitch"] * rng.uniform(.94, 1.07) * np.interp(turn, [0, .35, 1], c["glide"])
+    pitch = v["pitch"] * rng.uniform(.94, 1.07) * np.interp(turn, c["at"], c["glide"])
     vowels = [v["small"] * (a + (b - a) * turn) for a, b in zip(*c["mouth"])]
     # Weich herein und weich hinaus, ohne Knacken.
-    loud = np.sin(np.pi / 2 * np.clip(t / .026, 0, 1)) ** 2 * np.cos(np.pi / 2 * along ** 1.6) ** 1.3
+    loud = np.sin(np.pi / 2 * np.clip(t / .026, 0, 1)) ** 2 * np.cos(np.pi / 2 * along ** c["fade"]) ** 1.3
     x = voice(rng, n, pitch, vowels, v["pure"])
     air = paint(rng, n, lambda t, f: np.exp(-t / .05) * hump(f, 1300 * v["small"], .7), 256)
     return band((x[:, None] + norm(air) * v["breath"]) * loud[:, None], 150, 7000)
