@@ -215,7 +215,7 @@ func test_every_tier_is_harder() -> void:
 		var grew := not tier.new_enemies.is_empty()
 		for value: StringName in [&"rooms", &"branches", &"locks", &"has_travel_rooms", &"has_miniboss",
 				&"waves_before_miniboss", &"waves_after_miniboss", &"upgrades_before_miniboss",
-				&"upgrades_after_miniboss", &"boss_skills"]:
+				&"upgrades_after_miniboss", &"max_wave_size", &"boss_skills"]:
 			check(int(tier.get(value)) >= int(before.get(value)), "Tier %d: %s sinkt nicht" % [i + 1, value])
 			grew = grew or int(tier.get(value)) > int(before.get(value))
 		check(grew, "Tier %d ist schwerer als das davor" % (i + 1))

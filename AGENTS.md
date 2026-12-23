@@ -9,7 +9,7 @@ aus Meilenstein 1 wird parallel weiter gefeilt.
 - **Kampfgefühl** wird im Testraum abgestimmt (`game/levels/combat_room.gd`).
 - **Dungeon-Generierung** ist in der ersten Version abgenommen
   (`game/levels/dungeon/`): zusammenhängende Räume, Schlüssel und Schlösser,
-  Miniboss, Boss, Portal, Karte. Zehn Tiers, 5 bis 14 Räume lang, werden immer schwerer. Überlegungen und Aufbau:
+  Miniboss, Boss, Portal, Karte. Zwanzig Tiers, 5 bis 16 Räume lang, werden immer schwerer. Überlegungen und Aufbau:
   [docs/level-generation.md](docs/level-generation.md).
 - Das Startmenü führt zu beidem.
 

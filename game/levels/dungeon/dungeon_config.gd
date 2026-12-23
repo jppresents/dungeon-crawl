@@ -3,7 +3,6 @@ extends Resource
 ## Stellschrauben der Generierung, die für alle Tiers gelten. Was sich je Tier
 ## unterscheidet, steht in [DungeonTier].
 
-@export var max_wave_size := 3
 ## Weiter liegen Lebens- und Schadensstufe eines Dungeons nie auseinander.
 @export var max_upgrade_gap := 2
 ## So oft liegt jeder Gegner im Beutel, aus dem alle Gruppen gezogen werden. Erst wenn

@@ -19,8 +19,9 @@ liegt auf `main`. Was noch fehlt, steht in [todo.md](../todo.md).
     Zwischenboss.
   - Tier 2: 2 Räume mehr und einige neue Gegner. Tier 3: Zwischenboss, noch ein Raum mehr
     und fast alle Gegner. Bis dahin haben Gegner keine höheren Stufen.
-  - Danach kommt je Tier eine Lebens- oder Schadensstufe dazu. Wie sie sich verteilen,
-    wird je Dungeon ausgewürfelt. Etwa ab Tier 5 und ab Tier 8 gibt es je eine Tür mehr.
+  - Danach kommen nach und nach Lebens- und Schadensstufen dazu. Wie sie sich verteilen,
+    wird je Dungeon ausgewürfelt. Später gibt es auch mehr Türen.
+  - Es sind 20 Tiers. Beim Start eines Dungeons wählt man das Tier.
 - Nach dem Tod bleibt der Level gleich, siehe [progression.md](progression.md).
 
 ## Überlegungen dahinter
@@ -50,21 +51,31 @@ Umgesetzt. Was oben nicht entschieden ist, ist ein Vorschlag. Jedes Tier ist ein
 | Tier | Räume | Türen | Stufen vor / nach dem Miniboss | Neu |
 |---|---|---|---|---|
 | 1 | 5 | 0 | 0 | Steinwächter, Geschütz, am Ende ein Zwischenboss |
-| 2 | 7 | 1 | 0 | Abzweigungen, Durchgangs- und Itemräume, Rammbock, Springer, Schwarm, Schildträger |
+| 2 | 7 | 1 | 0 | erste Tür, Abzweigungen, Durchgangs- und Itemräume, Rammbock, Springer, Schwarm, Schildträger |
 | 3 | 8 | 1 | 0 | Miniboss, Endboss mit 3 Fähigkeiten, Wühler, Umkreiser, Mörser, Stampfer, Spalter, Schläfer, Kernsprenger |
 | 4 | 8 | 1 | 0 / 1 | Strahler |
-| 5 | 10 | 2 | 1 / 2 | Wächterstein |
-| 6 | 10 | 2 | 2 / 3 | Beschwörer |
-| 7 | 10 | 2 | 3 / 4 | Endboss mit 4 Fähigkeiten |
-| 8 | 12 | 3 | 4 / 5 | dritte Tür |
-| 9 | 12 | 3 | 5 / 6 | überall 3 Wellen |
-| 10 | 14 | 4 | 6 / 6 | vierte Tür |
+| 5 | 10 | 2 | 1 / 1 | zweite Tür |
+| 6 | 10 | 2 | 1 / 2 | Wächterstein |
+| 7 | 10 | 2 | 2 / 2 | Beschwörer, damit sind alle 16 Gegner dabei |
+| 8 | 10 | 2 | 2 / 2 | Endboss mit 4 Fähigkeiten |
+| 9 | 10 | 2 | 2 / 3 | nur Stufen |
+| 10 | 12 | 3 | 3 / 3 | dritte Tür |
+| 11 | 12 | 3 | 3 / 4 | nur Stufen |
+| 12 | 12 | 3 | 3 / 4 | überall 3 Wellen |
+| 13 | 12 | 3 | 4 / 4 | nur Stufen |
+| 14 | 12 | 3 | 4 / 5 | nur Stufen |
+| 15 | 14 | 4 | 4 / 5 | vierte Tür |
+| 16 | 14 | 4 | 5 / 5 | nur Stufen |
+| 17 | 14 | 4 | 5 / 6 | nach dem Miniboss höchste Stufen |
+| 18 | 14 | 4 | 6 / 6 | überall höchste Stufen |
+| 19 | 14 | 4 | 6 / 6 | 4 Wellen nach dem Miniboss |
+| 20 | 16 | 4 | 6 / 6 | Gruppen bis 4 Gegner nach dem Miniboss |
 
 - Räume zählen mit Start und Boss.
 - Stufen sind Leben und Schaden zusammen, je höchstens 3 und nie mehr als 2 auseinander
   (`max_upgrade_gap`). Alle Gegner und Bosse eines Abschnitts haben dieselben.
 - Neue Gegner kommen in ihrem Tier sicher vor und in allen späteren wieder.
-- Der Ausgang führt ins nächste Tier, nach dem letzten geht es darin weiter. Im Hauptmenü
+- Der Ausgang führt ins nächste Tier, nach dem letzten geht es darin weiter. Beim Start
   ist vorerst jedes Tier wählbar.
 - Mit 4 Fähigkeiten gibt es keinen Geodenkopf, er bringt nur eine mit.
 
@@ -99,7 +110,7 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
 |---|---|---|
 | Start | offen | leer, später Portal zum Miniboss |
 | Durchgang | offen | 1 bis 2 wartende Gegner |
-| Kampf | zu bis zum Sieg | 2 bis 3 Wellen je nach Tier, dann kleiner Kern |
+| Kampf | zu bis zum Sieg | 2 bis 4 Wellen je nach Tier, dann kleiner Kern |
 | Item | offen | bewachter Schlüssel oder großer Kern |
 | Miniboss | zu bis zum Sieg | großer Kern, Portal zum Start |
 | Boss | zu bis zum Sieg | Ausgang ins nächste Tier |
@@ -108,8 +119,8 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
 
 | Anpassen | Wo |
 |---|---|
-| Raumzahl, Abzweigungen, Schlösser, Wellen, neue Gegner, Stufen | `tiers/*.tres` |
-| Häufigkeit der Gegner, Gruppengröße | `dungeon_config.gd` |
+| Raumzahl, Abzweigungen, Schlösser, Wellen, Gruppengröße, neue Gegner, Stufen | `tiers/*.tres` |
+| Häufigkeit der Gegner | `dungeon_config.gd` |
 | Räume | `templates/*.tres`, eintragen in `dungeon_config.tres` |
 | Miniboss und Boss, siehe [combat.md](combat.md) | `game/actors/bosses/` |
 

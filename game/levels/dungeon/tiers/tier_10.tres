@@ -4,14 +4,15 @@
 
 [resource]
 script = ExtResource("1")
-rooms = 14
-branches = 5
-locks = 4
+rooms = 12
+branches = 4
+locks = 3
 has_travel_rooms = true
 has_miniboss = true
 new_enemies = Array[StringName]([])
-waves_before_miniboss = 3
+waves_before_miniboss = 2
 waves_after_miniboss = 3
-upgrades_before_miniboss = 6
-upgrades_after_miniboss = 6
+max_wave_size = 3
+upgrades_before_miniboss = 3
+upgrades_after_miniboss = 3
 boss_skills = 4

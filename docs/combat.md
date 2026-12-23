@@ -211,7 +211,7 @@ Umgesetzt in `game/actors/bosses/`.
   beginnt. Treffer bringen ihn nicht ins Stocken und unterbrechen nichts.
 - Leben: 10 und 18. Mit Geodenkopf 12, danach zwei Hälften mit je 6.
 - **Vorschlag**: Körper wie der Zwischenboss desselben Dungeons, dann kennt man zwei
-  Fähigkeiten schon. 3 Fähigkeiten ab Tier 3, 4 ab Tier 7.
+  Fähigkeiten schon. 3 Fähigkeiten ab Tier 3, 4 ab Tier 8.
 - Köpfe müssen sichtbar im Körper stecken, nie schweben (Wunsch des Projektinhabers). Wie
   tief, steht je Kopf in `SINK` in `boss_view.gd`. Nur die Kuppel sitzt auf Federn.
 - Beim Eingraben verraten ihn mehrere kleine, wandernde Hügel statt eines großen (ebenso).

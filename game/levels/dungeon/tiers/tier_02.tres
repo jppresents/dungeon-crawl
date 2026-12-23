@@ -12,6 +12,7 @@ has_miniboss = false
 new_enemies = Array[StringName]([&"charger", &"jumper", &"swarm", &"shield_bearer"])
 waves_before_miniboss = 2
 waves_after_miniboss = 2
+max_wave_size = 3
 upgrades_before_miniboss = 0
 upgrades_after_miniboss = 0
 boss_skills = 2

@@ -163,7 +163,7 @@ func _fill() -> void:
 				var late := 1 if room.is_late else 0
 				var waves := _tier.waves_after_miniboss if late else _tier.waves_before_miniboss
 				for i in waves:
-					room.waves.append(_group(mini(1 + i + late, _config.max_wave_size)))
+					room.waves.append(_group(mini(1 + i + late, _tier.max_wave_size)))
 			Kind.TRAVEL:
 				room.waves.append(_group(_rng.randi_range(1, 2)))
 			Kind.ITEM:

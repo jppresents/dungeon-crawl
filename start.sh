@@ -37,7 +37,7 @@ if [[ "${1:-}" == enemies ]]; then
 elif [[ "${1:-}" == map || "${1:-}" == teleport ]]; then
 	mode="$1"
 	numbers=("${@:2}")
-	if [[ ! "${numbers[*]}" =~ ^([0-9]+( ([1-9]|10))?)?$ ]]; then
+	if [[ ! "${numbers[*]}" =~ ^([0-9]+( ([1-9]|1[0-9]|20))?)?$ ]]; then
 		echo "Aufruf: ./start.sh $mode [Levelnummer] [Tier]" >&2
 		exit 1
 	fi

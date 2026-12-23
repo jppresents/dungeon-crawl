@@ -41,15 +41,15 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="Tiers"]
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 20
-text = "Dungeon Tier"
+text = "Welches Tier?"
 horizontal_alignment = 1
 
 [node name="Grid" type="GridContainer" parent="Tiers"]
 unique_name_in_owner = true
 size_flags_horizontal = 4
-theme_override_constants/h_separation = 8
+theme_override_constants/h_separation = 5
 theme_override_constants/v_separation = 8
-columns = 5
+columns = 10
 
 [node name="Back" type="Button" parent="Tiers"]
 unique_name_in_owner = true

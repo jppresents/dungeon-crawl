@@ -2,7 +2,7 @@ extends Control
 ## Auswahl beim Start: Dungeon oder Test Modus. Vor dem Dungeon wählt man sein Tier.
 
 const CONFIG := preload("res://levels/dungeon/dungeon_config.tres")
-const TIER_BUTTON_SIZE := Vector2(56, 48)
+const TIER_BUTTON_SIZE := Vector2(40, 48)
 
 
 func _ready() -> void:

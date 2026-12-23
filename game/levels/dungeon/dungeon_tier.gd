@@ -24,6 +24,8 @@ static var chosen := 1
 ## Ohne Zwischenboss gelten überall die Werte davor.
 @export_range(1, 5) var waves_before_miniboss := 2
 @export_range(1, 5) var waves_after_miniboss := 3
+## Wellen werden eine nach der anderen größer, höchstens so groß.
+@export_range(1, 4) var max_wave_size := 3
 ## Lebens- und Schadensstufen zusammen. Wie sie sich aufteilen, wird je Dungeon
 ## ausgewürfelt. Der Zwischenboss zählt zu den Räumen davor, der Endboss zu denen danach.
 @export_range(0, 6) var upgrades_before_miniboss := 0
