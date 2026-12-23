@@ -144,6 +144,64 @@ func weapon_called(title: String) -> WeaponData:
 	return null
 
 
+## Merkt sich statt zu zeichnen, in welcher Reihenfolge die Teile kommen.
+class RecordingView extends "res://actors/player/player_view.gd":
+	var parts: Array[Texture2D] = []
+
+	func draw_part(texture: Texture2D, _center: Vector2, _tint := Color.WHITE) -> void:
+		parts.append(texture)
+
+	## Von unten nach oben: W Waffe, H Hand, K Körper, - alles andere.
+	func order() -> String:
+		var result := ""
+		for part in parts:
+			if part is AtlasTexture:
+				result += "W"
+			elif part == FIST:
+				result += "H"
+			else:
+				result += "K" if part in [BODY_FRONT, BODY_BACK] else "-"
+		return result
+
+	func _has_bolt() -> bool:
+		return false
+
+
+func test_carried_weapon_layers() -> void:
+	take_control()
+	player.set_physics_process(false)
+	var view := RecordingView.new()
+	player.add_child(view)
+	view.set_process(false)
+	for weapon in Dungeon.WEAPONS:
+		player.weapon = weapon
+		for step in 8:
+			player.facing = Vector2.from_angle(step * TAU / 8.0)
+			var orders := {}
+			for phase in 12:
+				view._walk = phase * TAU / 12.0
+				view._weapon_angle = view._carry_angle(1.0)
+				view.parts.clear()
+				view._draw_figure(Color.WHITE)
+				orders[view.order()] = true
+			var where := "%s, Richtung %d" % [weapon.title, step]
+			check(orders.size() == 1, where + ": Reihenfolge bleibt beim Laufen gleich")
+			var order: String = orders.keys()[0]
+			check(order.count("W") == (2 if weapon.paired else 1), where + ": Waffe wird gezeichnet")
+			for i in order.length():
+				var above := order.substr(i)
+				check(above.count("W") <= above.count("H"), where + ": Hand über der Waffe")
+			if weapon.paired:
+				continue
+			var in_front := order.find("W") > order.find("K")
+			var shoots := weapon.style == WeaponData.Style.SHOT
+			match step:
+				0: check(in_front, where + ": rechts vor dem Körper")
+				4: check(in_front == shoots, where + ": geschultert links hinter dem Körper")
+				6: check(in_front != shoots, where + ": oben auf dem Rücken oder verdeckt")
+	view.free()
+
+
 func test_bow_aims_only_at_reachable_targets() -> void:
 	take_control()
 	player.weapon = weapon_called("Bogen")
