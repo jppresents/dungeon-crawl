@@ -7,13 +7,19 @@ Rechner oder auf dem Handy (im Querformat).
 
 ## So wird gespielt
 
-Wähle ein Tier, kämpfe dich durch die Räume bis zum Boss und nimm danach den Ausgang
-ins nächste, schwerere Tier.
+Du beginnst im Hub. Links liegen deine Waffen, das Portal führt in die Dungeons. Wähle ein
+Tier, kämpfe dich durch die Räume bis zum Boss und nimm danach den Ausgang zurück in den Hub.
 
 - In Kampfräumen schließen sich die Gitter, bis alle Gegner besiegt sind.
 - Verschlossene Türen brauchen den Schlüssel in ihrer Farbe.
 - Glühende Kerne heilen.
-- Im Startraum liegen Waffen. Drüberlaufen tauscht sie gegen deine, die dann dort liegt.
+- Jeder Sieg schaltet eine neue Waffe frei, bis du alle hast, und gibt der benutzten XP.
+  Mit jedem Level macht sie mehr Schaden.
+- Der erste Sieg in einem Tier gibt 10 HP und öffnet das nächste Tier.
+- Die Waffe wechselst du im Hub. Das goldene Portal im Startraum führt dorthin zurück, beendet
+  aber den Dungeon.
+- Der Fortschritt wird auf dem Gerät gespeichert. Einen laufenden Dungeon kannst du am Portal
+  im Hub fortsetzen.
 - Ab Tier 3 wartet auf halbem Weg ein Miniboss. Ist er besiegt, verbindet ein Portal
   seinen Raum mit dem Start.
 - Nach dem Tod geht es am Start desselben Dungeons weiter. Schlüssel, offene

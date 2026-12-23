@@ -7,8 +7,10 @@
   Räume setzen sich zurück und müssen noch einmal geschafft werden.
 - Ist der Miniboss besiegt, führt ein Portal vom Eingang zu ihm.
 - Schlüssel, offene Schlösser und der besiegte Miniboss bleiben nach dem Tod erhalten.
-- Die getragene Waffe bleibt auch im nächsten Dungeon, alle anderen liegen dann wieder
-  im Startraum.
+- Die Waffe wählt man im Hub, sie gilt für den ganzen Dungeon.
+- Nach dem Sieg führt der Ausgang zurück in den Hub.
+- Im Startraum führt ein Portal zurück in den Hub. Es beendet den Dungeon, Schlüssel und
+  offene Schlösser sind dann weg.
 - Mehr kostet der Tod vorerst nicht.
 
 ## Hub-Welt
@@ -38,10 +40,6 @@ von selbst, sie brauchen nur `outline_sprite`.
 
 ## Spielstand
 
-Siege im Dungeon zählen und werden belohnt. Die Hub-Welt ist fertig, das Hauptmenü
-führt aber noch nicht hinein. Bis dahin liegen die Waffen im Startraum, und die beim Sieg
-getragene bekommt die XP.
-
 Entschieden:
 
 - Der erste Sieg in jedem Tier gibt 10 HP mehr, Start sind 50. Er schaltet das nächste Tier frei.
@@ -55,13 +53,12 @@ Vorschlag:
 
 - Reihenfolge der neuen Waffen: wie in `game/core/weapon_roster.gd`. Zum Ändern dort nur
   die Zeilen umsortieren.
-
 - Nach dem Endboss zeigt `RewardShow` nacheinander: Pixel fliegen vom Spieler zum HP-Balken
   und lassen ihn wachsen, dann steigen die XP der Waffe, dann erscheint die neue Waffe.
   Erst danach öffnet sich das Portal. Gezählt und gespeichert ist der Sieg schon vorher.
 - Ab dem Sieg ist der Spieler unverwundbar. Fällt er zugleich mit dem Boss, zählt es nicht.
-- Gespeichert wird der Dungeon bei Schlüssel, Schloss, neuem Raum, Miniboss und Waffentausch.
-  Bis es den Hub gibt, setzt ihn fort, wer im Menü dasselbe Tier wählt.
+- Gespeichert wird der Dungeon bei Schlüssel, Schloss, neuem Raum und Miniboss.
+  Fortsetzen kann man ihn am Portal im Hub.
 - Klänge der Belohnung: vorläufig die von Kern, Schlüssel und Waffentausch.
 
 Aufbau:

@@ -3,9 +3,6 @@ extends Resource
 ## Eine Schwierigkeitsstufe des Dungeons. Alle stehen der Reihe nach in
 ## [member DungeonConfig.tiers], Tier 1 zuerst.
 
-## Tier des nächsten neuen Dungeons, zählt ab 1. Das Hauptmenü stellt es ein.
-static var chosen := 1
-
 @export_group("Aufbau")
 ## Mit Start und Boss.
 @export_range(3, 40) var rooms := 8

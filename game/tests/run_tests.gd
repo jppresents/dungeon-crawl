@@ -108,7 +108,7 @@ func test_player_attack_hits_once() -> void:
 ## Jede Waffe trifft bis an ihre Reichweite genau einmal mit ihrem Schaden.
 func test_every_weapon_hits_once() -> void:
 	take_control()
-	for weapon in Dungeon.WEAPONS:
+	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
 		player.weapon = weapon
 		var reach := 90.0 if weapon.attack.is_ranged() else weapon.attack.reach + 3.0
 		var foe := place_enemy(Vector2(reach, 0))
@@ -138,7 +138,7 @@ func test_weapon_shapes() -> void:
 
 
 func weapon_called(title: String) -> WeaponData:
-	for weapon in Dungeon.WEAPONS:
+	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
 		if weapon.title == title:
 			return weapon
 	return null
@@ -173,7 +173,7 @@ func test_carried_weapon_layers() -> void:
 	var view := RecordingView.new()
 	player.add_child(view)
 	view.set_process(false)
-	for weapon in Dungeon.WEAPONS:
+	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
 		player.weapon = weapon
 		for step in 8:
 			player.facing = Vector2.from_angle(step * TAU / 8.0)
@@ -700,7 +700,7 @@ func test_every_combat_sound_exists() -> void:
 	for action: String in EnemySounds.SKILL_ACTIONS.values() + ["charge"]:
 		if action != "rush":
 			names.append("boss_" + action)
-	for weapon in Dungeon.WEAPONS:
+	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
 		for kind: String in ["attack_", "hit_", "block_"]:
 			names.append(kind + weapon.resource_path.get_file().get_basename())
 	for sound: String in names:

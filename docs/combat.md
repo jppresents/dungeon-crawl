@@ -3,9 +3,9 @@
 ## Entschieden
 
 - Echtzeit, direkte Steuerung
-- Mehrere Hauptwaffen mit eigenem Gefühl, man trägt immer genau eine. Beim Aufheben
-  fällt die alte auf den Boden, so kann man zurücktauschen.
-- Vorerst liegen alle Waffen im Startraum.
+- Mehrere Hauptwaffen mit eigenem Gefühl, man trägt immer genau eine.
+- Die Waffe wählt man in der Hub-Welt, siehe [progression.md](progression.md). Im Dungeon
+  wechselt man sie nicht.
 - Die Kamera folgt dem Spieler, damit nie unter den Bedienelementen gekämpft wird
 - Gegner unterscheiden sich vor allem im Verhalten, jeder verlangt eine andere Reaktion.
   Erst Abwechslung, der Schwierigkeitsgrad kommt später.

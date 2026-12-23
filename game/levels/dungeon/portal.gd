@@ -14,26 +14,38 @@ const REACH := 14.0
 ## Erst ab hier gilt das Portal nach der Ankunft als verlassen: Figur und Scheibe
 ## berühren sich nicht mehr, dazu etwas Luft.
 const LEAVE_DISTANCE := 32.0
+## Ab hier stehen Ziel und Hinweis darüber.
+const TITLE_DISTANCE := 64.0
+const LABEL_Z := 10
 
 var player: Player
 var color := Color("9b8cff")
+## Wohin es führt und was man wissen sollte, bevor man hineingeht. Darf leer sein.
+var title := ""
+var hint := ""
 
 var _armed := false
 var _arm_distance := REACH
 var _time := 0.0
 var _glow: Node2D
+var _label: Node2D
 var _light: PointLight2D
 
 
 func _ready() -> void:
 	_glow = Glow.layer(_draw_glow)
 	add_child(_glow)
+	_label = Glow.layer(_draw_title)
+	# Über Säulen und Figuren.
+	_label.z_index = LABEL_Z
+	add_child(_label)
 	_light = Glow.light(Glow.SMALL, color, 1.1)
 	add_child(_light)
 
 
 func _physics_process(_delta: float) -> void:
 	var distance := global_position.distance_to(player.global_position)
+	_label.visible = distance <= TITLE_DISTANCE
 	if distance > _arm_distance:
 		_armed = true
 	elif _armed and distance <= REACH and not player.is_dead():
@@ -64,3 +76,8 @@ func _draw_glow(canvas: Node2D) -> void:
 		var age := fposmod(_time * 0.6 + i / 6.0, 1.0)
 		var spark := Vector2.from_angle(TAU * i / 6.0 + age * 2.0) * lerpf(24.0, 4.0, age)
 		canvas.draw_rect(Rect2(spark.round(), Vector2.ONE * 2), Color(color, age))
+
+
+func _draw_title(canvas: Node2D) -> void:
+	Fonts.draw_centered(canvas, Fonts.SMALL, Vector2(0, -38), title, Fonts.STONE)
+	Fonts.draw_centered(canvas, Fonts.SMALL, Vector2(0, -27), hint, Fonts.STONE)

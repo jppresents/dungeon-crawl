@@ -20,7 +20,6 @@ func _init(dungeon: Dungeon, play: Callable) -> void:
 
 
 func _enter_tree() -> void:
-	_dungeon.player.weapon_changed.connect(_on_event.bind("swap"))
 	_dungeon.player.warp_started.connect(func(appears: bool) -> void:
 		_on_event("teleport_in" if appears else "teleport_out"))
 	for door: Door in _dungeon.find_children("*", "Door", true, false):

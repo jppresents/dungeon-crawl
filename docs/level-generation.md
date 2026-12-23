@@ -75,8 +75,8 @@ Umgesetzt. Was oben nicht entschieden ist, ist ein Vorschlag. Jedes Tier ist ein
 - Stufen sind Leben und Schaden zusammen, je höchstens 3 und nie mehr als 2 auseinander
   (`max_upgrade_gap`). Alle Gegner und Bosse eines Abschnitts haben dieselben.
 - Neue Gegner kommen in ihrem Tier sicher vor und in allen späteren wieder.
-- Der Ausgang führt ins nächste Tier, nach dem letzten geht es darin weiter. Beim Start
-  ist vorerst jedes Tier wählbar.
+- Der Ausgang führt zurück in die Hub-Welt. Dort wählt man das nächste Tier, siehe
+  [progression.md](progression.md).
 - Mit 4 Fähigkeiten gibt es keinen Geodenkopf, er bringt nur eine mit.
 
 ## Umgesetzt
@@ -96,7 +96,7 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
 | `dungeon_generator.gd` | plant Baum, Schlösser, Platz und Inhalt aus Einstellungen, Tier und Seed |
 | `dungeon_tier.gd`, `tiers/` | was ein Tier ausmacht |
 | `dungeon_layout.gd`, `room_plan.gd` | der fertige Plan als Daten, samt Lage von Türen und Gängen |
-| `dungeon.gd` | baut die Szene, verbindet Räume, Schlösser, Portale, Tod und nächsten Level |
+| `dungeon.gd` | baut die Szene, verbindet Räume, Schlösser, Portale, Tod und Rückweg in den Hub |
 | `dungeon_room.gd` | ein Raum: Wände, Gitter, Wellen |
 | `dungeon_run.gd` | was den Tod übersteht: Schlüssel, offene Schlösser, Karte, Miniboss |
 | `room_template.gd` | eine Vorlage: Größe, Hindernisse, Gegnerpunkte |
@@ -108,12 +108,12 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
 
 | Raumart | Türen | Inhalt |
 |---|---|---|
-| Start | offen | leer, später Portal zum Miniboss |
+| Start | offen | Portal zurück in den Hub, später eines zum Miniboss |
 | Durchgang | offen | 1 bis 2 wartende Gegner |
 | Kampf | zu bis zum Sieg | 2 bis 4 Wellen je nach Tier, dann kleiner Kern |
 | Item | offen | bewachter Schlüssel oder großer Kern |
 | Miniboss | zu bis zum Sieg | großer Kern, Portal zum Start |
-| Boss | zu bis zum Sieg | Ausgang ins nächste Tier |
+| Boss | zu bis zum Sieg | Belohnung, dann Ausgang in den Hub |
 
 Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem Sieg.
 
@@ -132,8 +132,9 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
 - Unbekannte Räume bleiben dunkel. Eine kleine Karte zeigt, was bekannt ist.
   Groß zeigt sie auch Bosse und Schlüssel, siehe [map.md](map.md).
 - Kerne heilen: klein (20 %) nach Kampfräumen, groß (75 %) im Schatzraum und nach dem Miniboss.
-- Der Seed steht als "Level" oben links. `?seed=123` an der Adresse öffnet genau
-  diesen Level im gewählten Tier.
+- Der Seed steht als "Level" oben links. `?seed=123` an der Adresse führt aus dem
+  Hauptmenü am Hub vorbei in diesen Level, `?seed=123&tier=7` in Tier 7. Ein gesperrtes Tier
+  wird zum höchsten freien, `&unlock=1` öffnet zum Testen alle.
 
 ### Hindernisse
 
