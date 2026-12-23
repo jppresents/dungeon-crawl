@@ -186,7 +186,8 @@ Regeln für neue Gegner:
 - Tempo: je Schadensstufe sind Angriffe 10 % schneller, auf Stufe 3 also 30 %. Das gilt für
   Ausholen, Erholung und die Pausen dazwischen. Trefferphase, Geschosse und Benommenheit
   bleiben gleich, damit Reichweiten und Warnflächen stimmen.
-- Schaden: je Stufe einer mehr. Die Explosion des Kernsprengers wächst nur gegen den Spieler.
+- Schaden: je Stufe einer mehr. Der Kernsprenger beginnt bei 2, weil er nur einmal trifft.
+  Seine Explosion wächst nur gegen den Spieler.
 - Gerufene Splitterlinge und Hälften erben beide Stufen.
 - Der Wächterstein greift nicht an und trägt deshalb nie Aufsätze.
 
