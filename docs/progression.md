@@ -36,6 +36,7 @@ Aufbau:
   und gibt zurück, was dazukam.
 - `SaveGame` speichert als JSON unter `user://`. Im Spiel `SaveGame.win()` aufrufen: Das
   verbucht den Sieg, beendet den laufenden Dungeon und speichert in einem Schritt.
+  Der Browser sichert den Stand nach höchstens etwa 0,3 Sekunden dauerhaft.
 - Ein kaputter Stand oder einer aus einer neueren Version wird umbenannt
   (`save-defekt-1.json`, `save-neuer-1.json`), und das Spiel beginnt von vorn.
 - Vom laufenden Dungeon werden nur Tier, Seed und Erreichtes gespeichert. Baut der
