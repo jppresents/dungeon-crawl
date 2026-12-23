@@ -13,8 +13,8 @@ Wie die Soundeffekte entstehen, was sich einstellen lässt und wie man einen ein
 - **Kein Schaden** (Schild, Schutz des Wächtersteins, Statue): Physik "Klingender Stahl"
 - **Gegner**: Energie "Glut", ausgewogen. **Bosse**: "Glut", groß und bedrohlich.
 - **Eigener Schaden**: Der Golem ruft kurz, hell und freundlich, als einzige Stimme im
-  Spiel. Grundlage ist ein sanftes, hohes
-  "Au" ("Original" in `CALLS` und `VOICES`), feine Variationen stehen noch zur Wahl.
+  Spiel. Es ist ein sanftes, hohes "Au",
+  "Original" in `CALLS` und `VOICES`.
 - **Schritte, Rennen und Rolle** sind dezent, weil sie ständig zu hören sind. Schritte
   sind nur ein flacher, trockener Luftstoß ohne Hall.
 - **Tod**: Der Golem zerfällt wie die Gegner.
