@@ -12,7 +12,7 @@ collision_layer = 4
 collision_mask = 7
 script = ExtResource("1")
 radius = 5.0
-max_health = 1
+max_health = 9
 speed = 96.0
 attack_distance = 18.0
 spawn_delay = 0.4
@@ -25,4 +25,4 @@ shape = SubResource("shape")
 [node name="View" type="Node2D" parent="."]
 script = ExtResource("2")
 shadow_width = 6.0
-pips_height = 24.0
+bar_height = 24.0

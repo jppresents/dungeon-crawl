@@ -8,11 +8,14 @@ const KEY := preload("res://assets/key.png")
 const CORE_SMALL := preload("res://assets/core_small.png")
 const CORE_LARGE := preload("res://assets/core_large.png")
 const REACH := 16.0
+## Anteil des vollen Lebens, den ein Kern heilt.
+const SMALL_HEAL := 0.2
+const LARGE_HEAL := 0.75
 
 var player: Player
 var key := RoomPlan.NONE
-## Nur Kerne: so viele Leben kommen zurück.
-var heal := 0
+## Nur Kerne: Anteil des vollen Lebens, der zurückkommt.
+var heal := 0.0
 
 var _time := 0.0
 var _icon: Node2D
@@ -29,9 +32,9 @@ func _physics_process(_delta: float) -> void:
 	if player.is_dead() or global_position.distance_to(player.global_position) > REACH:
 		return
 	# Volle Leben: Der Kern bleibt für später liegen.
-	if heal > 0 and player.health >= player.max_health:
+	if heal > 0.0 and player.health >= player.max_health:
 		return
-	player.health = mini(player.max_health, player.health + heal)
+	player.health = mini(player.max_health, player.health + roundi(player.max_health * heal))
 	collected.emit()
 	queue_free()
 
@@ -49,8 +52,8 @@ func _draw_icon(canvas: Node2D) -> void:
 	if key != RoomPlan.NONE:
 		draw_key(canvas, key)
 		return
-	# Glühender Kern wie in der Brust des Golems, in der Form der Lebensanzeige.
-	PixelArt.draw(canvas, CORE_LARGE if heal > 1 else CORE_SMALL)
+	# Glühender Kern wie in der Brust des Golems.
+	PixelArt.draw(canvas, CORE_LARGE if heal >= LARGE_HEAL else CORE_SMALL)
 
 
 ## Mitte im Ursprung. Auch für Karte und Anzeige.

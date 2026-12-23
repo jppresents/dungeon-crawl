@@ -68,8 +68,8 @@ func _open(name: String, first_seed: int) -> void:
 
 func _photograph(name: String, folder: String) -> void:
 	var dungeon: Dungeon = current_scene
-	dungeon.player.max_health = 99
-	dungeon.player.health = 99
+	dungeon.player.max_health = 990
+	dungeon.player.health = 990
 	var world: SubViewport = dungeon.get_node("Screen/World")
 	await create_timer(SECONDS).timeout
 	paused = true

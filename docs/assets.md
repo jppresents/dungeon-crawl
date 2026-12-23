@@ -69,7 +69,7 @@ Weiter im Code gezeichnet:
 - **Angriffe**: Warnflächen, Schwertspur und Ziellinie. Sie folgen stufenlos Richtung und
   Reichweite aus den Angriffsdaten und zeigen so genau, wo es trifft.
 - **Gerade Rechtecke**: Umrisse, Schatten unter Mauern, Leitungen, Augen, Funken,
-  Lebensbalken der Gegner, Rahmen und Gänge der Karte.
+  Lebensbalken, Rahmen und Gänge der Karte.
 
 ### Schrift
 
