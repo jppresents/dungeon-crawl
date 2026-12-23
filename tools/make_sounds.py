@@ -496,48 +496,67 @@ def kill(rng, p):
     return out
 
 
-def voice(rng, n, pitch, vowels, rough):
+# Rufe des Golems. mouth: Resonanzen des Mundraums vom Anfang zum Ende. glide: Verlauf der
+# Tonhöhe. hiss: Zischlaut am Ende. breath: Hauch am Anfang. pure: fast nur der Grundton.
+CALLS = {
+    "Au": dict(mouth=((800, 1300, 2700), (420, 850, 2500)), glide=(1, 1.22, .85), length=.17),
+    "Autsch": dict(mouth=((800, 1300, 2700), (420, 900, 2500)), glide=(1, 1.2, .95), length=.13, hiss=.16),
+    "Uh": dict(mouth=((480, 950, 2500), (400, 800, 2400)), glide=(1.12, 1.05, .8), length=.11, breath=.3),
+    "Ui": dict(mouth=((400, 850, 2500), (340, 2300, 3000)), glide=(.85, 1, 1.3), length=.16),
+    "Quiek": dict(mouth=((600, 1700, 2900), (450, 2000, 3000)), glide=(1.1, 1.6, 1.2), length=.09, pure=.6),
+    "Pfiff": dict(mouth=((700, 1500, 2800), (500, 1100, 2600)), glide=(1.5, 1.35, .9), length=.13, pure=1),
+}
+# pitch: Grundton in Hz. small: kleinerer Kopf, hellerer Klang.
+VOICES = {
+    "Freundlich": dict(pitch=310, small=1.12),
+    "Niedlich": dict(pitch=410, small=1.25),
+    "Winzig": dict(pitch=540, small=1.4),
+    "Sanft": dict(pitch=350, small=1.15, soft=1),
+}
+HURT_CHOICE = ("Au", "Freundlich")
+
+
+def voice(rng, n, pitch, vowels, pure):
     """Stimme: Obertöne eines Grundtons, geformt von einem Mundraum, der sich bewegt.
 
-    pitch: Grundton in Hz je Sample. vowels: drei Resonanzen in Hz je Sample.
-    rough: wie brüchig die Stimme ist."""
-    wobble = band(rng.standard_normal(n), None, 35)
-    pitch = pitch * (1 + .03 * rough * norm(wobble))
+    pitch: Grundton in Hz je Sample. vowels: drei Resonanzen in Hz je Sample."""
     phase = 2 * np.pi * np.cumsum(pitch) / SR
     x = np.zeros(n)
-    for k in range(1, 40):
+    for k in range(1, 24):
         f = k * pitch
         mouth = sum(gain / (1 + ((f - vowel) / width) ** 2)
-                    for vowel, gain, width in zip(vowels, (1, .7, .25), (90, 110, 170)))
-        x += np.sin(k * phase + rng.uniform(0, 2 * np.pi)) * (mouth + .02) / k ** .6 * (f < 5000)
-    # Jeder zweite Stimmschlag ist schwächer, das knarzt wie Stein.
-    return norm(x * (1 + .35 * rough * np.sin(phase / 2)))
+                    for vowel, gain, width in zip(vowels, (1, .5, .15), (160, 190, 260)))
+        # Der Grundton bleibt immer kräftig, das klingt rund statt quäkend.
+        gain = (mouth + (.5 if k == 1 else .01)) / k ** .8 * (1 if k == 1 else (1 - pure) + .04)
+        x += np.sin(k * phase + rng.uniform(0, 2 * np.pi)) * gain * np.clip((6500 - f) / 1500, 0, 1)
+    return norm(x)
 
 
-def hurt(rng, p):
-    """Der Golem ruft "Autsch": die einzige Stimme im Spiel, daher sofort zu erkennen.
-    Darunter liegt nur ein leiser, dumpfer Stoß."""
-    n = samples(.62)
+def call(rng, c, v):
+    """Kurzer Ausruf, wenn der Golem Schaden nimmt."""
+    c = dict(hiss=0, breath=0, pure=0) | c
+    soft = v.get("soft", 0)
+    length = c["length"] * rng.uniform(.92, 1.1) * (1 + .2 * soft)
+    n = samples(length + .22)
     t = times(n)
     out = np.zeros((n, 2))
-    length = rng.uniform(.25, .3)
     along = np.clip(t / length, 0, 1)
-    # Schnellt vor Schreck hoch und sackt dann ab.
-    pitch = 185 * rng.uniform(.93, 1.08) * np.interp(along, [0, .2, 1], [.9, 1.25, .68])
-    # Der Mund geht vom offenen A zum U.
-    turn = np.clip((along - .35) / .5, 0, 1)
-    turn = turn * turn * (3 - 2 * turn)
-    vowels = [start + (end - start) * turn for start, end in ((760, 380), (1250, 820), (2500, 2250))]
-    loud = np.interp(t, [0, .018, length * .6, length, length + .03], [0, 1, .85, .35, 0])
-    call = voice(rng, n, pitch, vowels, 1) * loud
-    place(out, np.repeat(call[:, None], 2, axis=1), .012, 1)
-    # Das "tsch": kurz Stille, dann ein weicher Zischlaut.
-    m = samples(.16)
-    hiss = paint(rng, m, lambda t, f: np.interp(t, [0, .012, .035, .12], [0, 1, .7, 0])
-                 * hump(f, 2900, .45), 256)
-    place(out, norm(hiss), length + .055, .2)
-    place(out, thud(rng, samples(.2), 130, 60, .05), 0, .35)
-    return band(out, 70, 6500)
+    turn = along * along * (3 - 2 * along)
+    pitch = v["pitch"] * rng.uniform(.94, 1.07) * np.interp(turn, [0, .35, 1], c["glide"])
+    vowels = [v["small"] * (a + (b - a) * turn) for a, b in zip(*c["mouth"])]
+    # Weich herein und weich hinaus, ohne Knacken.
+    rise = .012 + .014 * soft
+    loud = np.sin(np.pi / 2 * np.clip(t / rise, 0, 1)) ** 2 * np.cos(np.pi / 2 * along ** 1.6) ** 1.3
+    x = voice(rng, n, pitch, vowels, max(c["pure"], .55 * soft)) * loud
+    place(out, np.repeat(x[:, None], 2, axis=1), 0)
+    if c["breath"] or soft:
+        air = paint(rng, n, lambda t, f: np.exp(-t / .04) * hump(f, 1300 * v["small"], .7), 256)
+        place(out, norm(air) * loud[:, None], 0, c["breath"] * .4 + .06 * soft)
+    if c["hiss"]:
+        m = samples(.1)
+        air = paint(rng, m, lambda t, f: np.interp(t, [0, .015, .07], [0, 1, 0]) * hump(f, 3400, .4), 256)
+        place(out, norm(air), length + .02, c["hiss"] * (1 - .4 * soft))
+    return band(out, 150, 7000)
 
 
 # --- Benommen ---
@@ -1058,7 +1077,8 @@ def weapon_sound(kind, name, take):
 
 
 # Klang, Regler, Lautstärke gegenüber einem Schwerttreffer in dB.
-EVENTS = dict(kill=(kill, HARD, 2), hurt=(hurt, BASE | dict(room=.07), 0), crash=(crash, HARD, 2),
+CALL = BASE | dict(room=.05, rt=.3, drive=1)
+EVENTS = dict(kill=(kill, HARD, 2), hurt=(lambda rng, p: call(rng, CALLS[HURT_CHOICE[0]], VOICES[HURT_CHOICE[1]]), CALL, -3), crash=(crash, HARD, 2),
               stun=(stun, BASE | dict(room=.14), -4), rush=(rush, BASE | dict(size=1.2), -6),
               roll=(roll, BASE, -14), step=(footstep(1), BASE | dict(room=0), -32), run=(footstep(1.4), BASE | dict(room=0), -30),
               death=(death, HARD, 2), plink=(plink, BASE, -11), click=(click, BASE | dict(room=.05), -9),
@@ -1106,6 +1126,27 @@ def make_game(wanted):
             soundfile.write(GAME / f"{name}_{take}.ogg", make(*key, take), SR, format="OGG", subtype="VORBIS")
 
 
+def write_wav(path, x):
+    with wave.open(str(path), "wb") as file:
+        file.setnchannels(2)
+        file.setsampwidth(2)
+        file.setframerate(SR)
+        file.writeframes((x * 32767).astype("<i2").tobytes())
+
+
+def make_calls(_wanted):
+    """Ausrufe bei Schaden: jede Art in jeder Stimme."""
+    folder = PROPOSALS.parent / "calls"
+    for i, title in enumerate(CALLS, 1):
+        for j, who in enumerate(VOICES, 1):
+            (folder / str(i) / str(j)).mkdir(parents=True, exist_ok=True)
+            for take in range(1, TAKES + 1):
+                x = finish(call(generator(title, who, take), CALLS[title], VOICES[who]), CALL, -3)
+                write_wav(folder / str(i) / str(j) / f"{take}.wav", x)
+    (folder / "index.json").write_text(json.dumps(dict(calls=list(CALLS), voices=list(VOICES)), ensure_ascii=False),
+                                       encoding="utf-8")
+
+
 def make_dungeon(wanted):
     chosen = pick(list(DUNGEON), wanted)
     started = time.time()
@@ -1116,11 +1157,7 @@ def make_dungeon(wanted):
             for name in chosen:
                 for take in range(1, TAKES + 1):
                     x = dungeon_sound(title, strength, name, take)
-                    with wave.open(str(folder / f"{name}_{take}.wav"), "wb") as file:
-                        file.setnchannels(2)
-                        file.setsampwidth(2)
-                        file.setframerate(SR)
-                        file.writeframes((x * 32767).astype("<i2").tobytes())
+                    write_wav(folder / f"{name}_{take}.wav", x)
         print(f"{title} fertig nach {time.time() - started:.0f} s", flush=True)
     if wanted and not (PROPOSALS / "index.json").exists():
         return
@@ -1130,7 +1167,7 @@ def make_dungeon(wanted):
 
 
 def main():
-    jobs = dict(spiel=make_game, dungeon=make_dungeon)
+    jobs = dict(spiel=make_game, dungeon=make_dungeon, ouch=make_calls)
     if len(sys.argv) < 2 or sys.argv[1] not in jobs:
         sys.exit(f"Aufruf: python3 tools/make_sounds.py {'|'.join(jobs)} [Name ...]")
     try:

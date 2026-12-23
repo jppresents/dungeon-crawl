@@ -12,7 +12,8 @@ Wie die Soundeffekte entstehen, was sich einstellen lässt und wie man einen ein
 - **Besiegt**: Nur dann prasseln Trümmer.
 - **Kein Schaden** (Schild, Schutz des Wächtersteins, Statue): Physik "Klingender Stahl"
 - **Gegner**: Energie "Glut", ausgewogen. **Bosse**: "Glut", groß und bedrohlich.
-- **Eigener Schaden**: Der Golem ruft "Autsch", als einzige Stimme im Spiel.
+- **Eigener Schaden**: Der Golem ruft kurz, hell und freundlich, als einzige Stimme im
+  Spiel. Welcher Ruf, ist noch offen.
 - **Schritte, Rennen und Rolle** sind dezent, weil sie ständig zu hören sind. Schritte
   sind nur ein flacher, trockener Luftstoß ohne Hall.
 - **Tod**: Der Golem zerfällt wie die Gegner.
@@ -64,6 +65,7 @@ Anhören:
 - Abprallen: `./start.sh enemies Schildträger`
 - Aufprall und Benommenheit: `./start.sh enemies Rammbock`
 - Ein bestimmter Gegner: `./start.sh enemies Stampfer`
+- Ausrufe bei Schaden, ohne Kampf: `./start.sh ouch`, neu berechnen mit `make_sounds.py ouch`
 - Dungeon in allen Fassungen: `./start.sh sounds`
 
 Nur die geänderten Namen neu berechnen. Die OGG-Dateien sind bei jedem Lauf Byte für Byte
@@ -80,7 +82,7 @@ es in drei Fassungen.
 | `hit_<Waffe>` | Treffer mit Schaden | `hit_kino` | `HARD` |
 | `block_<Waffe>` | Treffer ohne Schaden | `hit_physik` | `RINGING` |
 | `kill` | ein Gegner zerfällt, zusätzlich zum Treffer | `kill` | `HARD`, `BREAK` |
-| `hurt` | der Spieler verliert Leben | `hurt`, `voice` | in `hurt` |
+| `hurt` | der Spieler verliert Leben | `call`, `voice` | `CALLS`, `VOICES`, gewählt in `HURT_CHOICE` |
 | `crash` | Rammbock oder Boss prallt im Ansturm gegen die Wand | `crash` | `HARD`, `WALL` |
 | `rush` | Ansturm von Rammbock und Bossen, verstummt beim Aufprall | `rush` | `BASE`, in `EVENTS` |
 | `stun` | der Spieler wird beim Rennen benommen, zusätzlich zu `hurt` | `stun` | `BASE`, in `EVENTS` |
