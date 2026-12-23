@@ -178,7 +178,7 @@ Gelten für alle Waffen zugleich. `BASE` ist die Grundlage der anderen: Wer dort
 | `level` | Lautstärke in dB gegenüber dem Schwert |
 
 `air`, `blade` und `stone` wirken auf Angriff, Treffer und Abprallen, soweit sie dort
-vorkommen. `BREAK`, `CORE` und `WALL` sind solche Sätze für Zerfall, Golem und Aufprall.
+vorkommen. `BREAK` und `WALL` sind solche Sätze für Zerfall und Aufprall.
 
 ### Übrige Ereignisse (`EVENTS`)
 
