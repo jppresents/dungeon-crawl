@@ -35,7 +35,8 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 | Kampf, Rolle und Rennen, Waffen, Gegner und Bosse | [docs/combat.md](docs/combat.md) |
 | Fähigkeiten | [docs/abilities.md](docs/abilities.md) |
 | Fortschritt, Tod, Beute | [docs/progression.md](docs/progression.md) |
-| Grafik und Sound | [docs/assets.md](docs/assets.md) |
+| Grafik | [docs/assets.md](docs/assets.md) |
+| Sound: Erzeugung, Regler, Überarbeiten | [docs/sound.md](docs/sound.md) |
 | Handy, Web, Veröffentlichung | [docs/platform.md](docs/platform.md) |
 
 ## Entschieden

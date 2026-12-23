@@ -2,9 +2,10 @@
 """Berechnet die Kampfsounds (braucht numpy, scipy und soundfile).
 
 Aufruf im Repo:
-python3 tools/make_sounds.py spiel    die ausgesuchten Sounds nach game/assets/sounds/
-python3 tools/make_sounds.py gegner   Vorschläge für Gegnerangriffe nach build/sounds/,
-                                      anhören mit ./start.sh sounds
+python3 tools/make_sounds.py spiel [Name ...]    die ausgesuchten Sounds nach game/assets/sounds/
+python3 tools/make_sounds.py gegner [Name ...]   Vorschläge für Gegnerangriffe nach build/sounds/,
+                                                 anhören mit ./start.sh sounds
+Mit Namen entstehen nur diese Sounds, etwa hit_hammer. Alle Regler erklärt docs/sound.md.
 
 Alles entsteht hier aus Rauschen und Schwingungen, es gibt keine fremden Aufnahmen.
 
@@ -58,13 +59,16 @@ WEAPONS = {
 }
 
 # size: >1 größer und tiefer. bright: Höhenanteil. ring: Nachklingen der Klinge.
-# sub: Tiefbass. debris: Bruchstücke. room: Hallanteil. drive: Sättigung.
-BASE = dict(size=1, bright=1, ring=1, sub=.5, debris=.4, room=.10, rt=.45, drive=1.2)
+# sub: Tiefbass. room: Hallanteil. drive: Sättigung.
+BASE = dict(size=1, bright=1, ring=1, sub=.5, room=.10, rt=.45, drive=1.2)
 # Vom Projektinhaber ausgesucht.
 BALANCED = BASE
-DULL = BASE | dict(size=1.6, bright=.5, ring=.4, sub=.9, debris=.5)
-RINGING = BASE | dict(size=.9, bright=1.3, ring=2.4, sub=.35, debris=.25, room=.16)
+DULL = BASE | dict(size=1.6, bright=.5, ring=.4, sub=.9)
+RINGING = BASE | dict(size=.9, bright=1.3, ring=2.4, sub=.35, room=.16)
 HARD = BASE | dict(size=.9, sub=.9, drive=3.4, room=.04, bright=1.4)
+# Startwerte für den Zufall. Sie hängen nicht von den Reglern ab, damit ein geänderter
+# Regler nur das ändert, wofür er da ist. Eine andere Zahl würfelt alle Fassungen neu.
+SEEDS = dict(balanced=2463963570, dull=3252410118, ringing=2918807244, hard=933116793)
 
 # Vorschläge für die Angriffe der Gegner: vier Arten Energie in je vier Gewichtungen.
 # tone und chord: Grundton und Vielfache. width: Breite der Bänder in Oktaven.
@@ -465,6 +469,7 @@ def hit_kino(rng, w, p, debris=False):
 # --- Zerfall und eigener Schaden ---
 
 BREAK = dict(WEAPONS["hammer"], stone=170, heft=.75, blade=330, ring=.2, contact=.001)
+WALL = dict(WEAPONS["hammer"], stone=140, heft=.9, blade=260, ring=.08, contact=.0016)
 CORE = dict(WEAPONS["hammer"], stone=230, heft=.6, blade=480, ring=.25, contact=.0012)
 
 
@@ -494,6 +499,39 @@ def hurt(rng, p):
     return band(out, None, 5500)
 
 
+
+
+# --- Benommen ---
+
+def daze(rng, n, low, ring):
+    """Dröhnender Schädel: Metall klingt nach und kreist immer langsamer von Ohr zu Ohr."""
+    t = times(n)
+    turns = 2 * np.pi * np.cumsum(4 + 7 * np.exp(-t / .3)) / SR
+    x = steel(rng, n, low, ring, .0015)
+    x = band(x, None, 3200)
+    return norm(x * (.6 + .4 * np.sin(turns[:, None] + [0, np.pi * .7])))
+
+
+def crash(rng, p):
+    """Gegner prallt im Ansturm gegen Wand oder Säule. Ohne Trümmer, die gehören zum Zerfall."""
+    n = samples(1.2)
+    out = np.zeros((n, 2))
+    place(out, hit_kino(rng, WALL, p), 0, 1)
+    # Der Körper schiebt nach: ein zweiter, dumpferer Stoß.
+    place(out, stone(rng, n, 130, .7, .002), .055, .45)
+    place(out, thud(rng, n, 110, 46, .1), .055, .35)
+    place(out, daze(rng, n, 300, .5), .04, .30)
+    return out
+
+
+def stun(rng, p):
+    """Der Golem selbst ist benommen. Klingt zusätzlich zu hurt."""
+    n = samples(1.3)
+    out = np.zeros((n, 2))
+    place(out, wood(rng, n, 240, .05), 0, .6)
+    place(out, thud(rng, n, 150, 62, .07), 0, .5)
+    place(out, daze(rng, n, 440, .6), .02, .6)
+    return out
 
 
 # --- Angriffe der Gegner ---
@@ -676,14 +714,17 @@ def generator(*key):
     return np.random.default_rng(zlib.crc32(" ".join(map(str, key)).encode()))
 
 
+def seeded(style, name, take):
+    return np.random.default_rng(zlib.crc32(f"{name} {take}".encode(), SEEDS[style]))
+
+
 def weapon_sound(kind, name, take):
     """attack: Schwung oder Schuss. hit: Treffer. block: prallt ab."""
     w = dict(WEAPONS[name])
-    technique, p, make = dict(
-        attack=("physik", DULL if name == "crossbow" else BALANCED, attack_physik),
-        hit=("kino", HARD, hit_kino), block=("physik", RINGING, hit_physik))[kind]
-    seed = "attack" if kind == "attack" else "hit"
-    rng = generator(technique, sorted(p.items()), f"{seed}_{name}", take)
+    swing = ("dull", DULL) if name == "crossbow" else ("balanced", BALANCED)
+    style, p, make = dict(attack=(*swing, attack_physik), hit=("hard", HARD, hit_kino),
+                          block=("ringing", RINGING, hit_physik))[kind]
+    rng = seeded(style, f"{'attack' if kind == 'attack' else 'hit'}_{name}", take)
     # Jede Fassung fällt etwas größer oder kleiner aus.
     for key in ("air", "blade", "stone"):
         w[key] *= rng.uniform(.93, 1.07)
@@ -694,22 +735,36 @@ def weapon_sound(kind, name, take):
     return finish(make(rng, w, p), p, level)
 
 
-def make_game():
+# Klang, Regler, Lautstärke gegenüber einem Schwerttreffer in dB.
+EVENTS = dict(kill=(kill, HARD, 2), hurt=(hurt, HARD, 2), crash=(crash, HARD, 2),
+              stun=(stun, BASE | dict(room=.14), -4))
+
+
+def event_sound(name, take):
+    make, p, level = EVENTS[name]
+    return finish(make(seeded("hard", name, take), p), p, level)
+
+
+def pick(names, wanted):
+    """Alle Namen oder nur die gewünschten."""
+    unknown = set(wanted) - set(names)
+    if unknown:
+        sys.exit(f"Unbekannt: {', '.join(sorted(unknown))}. Möglich: {', '.join(names)}")
+    return [name for name in names if not wanted or name in wanted]
+
+
+def make_game(wanted):
     import soundfile
     GAME.mkdir(parents=True, exist_ok=True)
-
-    def save(name, x):
-        soundfile.write(GAME / f"{name}.ogg", x, SR, format="OGG", subtype="VORBIS")
-    for take in range(1, TAKES + 1):
-        for name in WEAPONS:
-            for kind in ("attack", "hit", "block"):
-                save(f"{kind}_{name}_{take}", weapon_sound(kind, name, take))
-        for name, make in (("kill", kill), ("hurt", hurt)):
-            x = make(generator("kino", sorted(HARD.items()), name, take), HARD)
-            save(f"{name}_{take}", finish(x, HARD, 2))
+    names = [f"{kind}_{weapon}" for weapon in WEAPONS for kind in ("attack", "hit", "block")]
+    for name in pick(names + list(EVENTS), wanted):
+        for take in range(1, TAKES + 1):
+            x = event_sound(name, take) if name in EVENTS else weapon_sound(*name.split("_"), take)
+            soundfile.write(GAME / f"{name}_{take}.ogg", x, SR, format="OGG", subtype="VORBIS")
 
 
-def make_proposals():
+def make_proposals(wanted):
+    chosen = pick(list(ENEMY), wanted)
     started = time.time()
     index = []
     for i, (title, tint) in enumerate(ENERGY.items(), 1):
@@ -717,7 +772,8 @@ def make_proposals():
             folder = PROPOSALS / str(i) / str(j)
             folder.mkdir(parents=True, exist_ok=True)
             p = BASE | dict(deep=1, drive=1.6) | tint | balance
-            for name, (make, level) in ENEMY.items():
+            for name in chosen:
+                make, level = ENEMY[name]
                 for take in range(1, TAKES + 1):
                     x = finish(make(generator(title, j, name, take), p), p, level,
                                0 if name == "charge" else 1)
@@ -728,19 +784,21 @@ def make_proposals():
                         file.writeframes((x * 32767).astype("<i2").tobytes())
         index.append(dict(title=title, variations=list(BALANCE)))
         print(f"{title} fertig nach {time.time() - started:.0f} s", flush=True)
+    if wanted and not (PROPOSALS / "index.json").exists():
+        return
     # Zuletzt, daran erkennt start.sh, dass alles da ist.
     (PROPOSALS / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
 
 
 def main():
     jobs = dict(spiel=make_game, gegner=make_proposals)
-    if len(sys.argv) != 2 or sys.argv[1] not in jobs:
-        sys.exit(f"Aufruf: python3 tools/make_sounds.py {'|'.join(jobs)}")
+    if len(sys.argv) < 2 or sys.argv[1] not in jobs:
+        sys.exit(f"Aufruf: python3 tools/make_sounds.py {'|'.join(jobs)} [Name ...]")
     try:
         os.nice(10)
     except OSError:
         pass
-    jobs[sys.argv[1]]()
+    jobs[sys.argv[1]](sys.argv[2:])
 
 
 if __name__ == "__main__":

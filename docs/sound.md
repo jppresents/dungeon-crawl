@@ -1,0 +1,214 @@
+# Sound
+
+Wie die Soundeffekte entstehen, was sich einstellen lässt und wie man einen einzelnen
+überarbeitet.
+
+## Entschieden
+
+- Wir bauen alle Soundeffekte selbst, auch keine freien Aufnahmen (CC0). Sie sollen modern
+  klingen, nicht nach PC-Speaker.
+- **Angriff**: Physik "Ausgewogen", die Armbrust "Schwer und dumpf"
+- **Treffer**: Kino "Hart und eng", nur der erste Schlag ohne Nachklappern
+- **Besiegt**: Nur dann prasseln Trümmer.
+- **Kein Schaden** (Schild, Schutz des Wächtersteins, Statue): Physik "Klingender Stahl"
+- Für die Angriffe der Gegner dient die Technik "Energie", die Auswahl steht noch aus.
+
+## Einen Sound ändern lassen
+
+Am schnellsten geht es mit drei Angaben:
+
+1. **Welcher**: Name aus der Tabelle unten oder die Situation ("Hammer trifft Schild")
+2. **Was stört**: zu dumpf, zu schrill, zu lang, zu leise, zu künstlich, zu wenig Wucht
+3. **Wie weit**: ein bisschen oder deutlich, gern mit Vergleich ("mehr wie der Speer")
+
+| Eindruck | Regler |
+|---|---|
+| zu dumpf | `bright` höher, `sub` niedriger |
+| zu schrill, zu spitz | `bright` niedriger, `drive` niedriger |
+| zu wenig Wucht | `sub` und `heft` höher, `stone` niedriger |
+| klingt zu klein oder zu groß | `size` höher oder niedriger, bei Gegnern `deep` |
+| klingelt zu lang | `ring` niedriger |
+| zu viel Hall | `room` niedriger, `rt` kürzer |
+| zu brav, zu sauber | `drive` höher |
+| zu verzerrt, matschig | `drive` niedriger |
+| zu laut oder zu leise | `level` des Klangs, in dB |
+| Schwung kommt zu früh oder zu spät | `windup` und `active` in `WEAPONS` |
+| nur eine Fassung gefällt nicht | Startwert in `SEEDS` ändern, würfelt neu |
+| zu künstlich, piepsig | mehr Teiltöne oder breitere Bänder, also die Funktion selbst |
+
+## Berechnen und anhören
+
+```
+python3 tools/make_sounds.py spiel                  # alle Sounds im Spiel, etwa 15 s
+python3 tools/make_sounds.py spiel hit_hammer kill  # nur diese
+python3 tools/make_sounds.py gegner                 # Vorschläge für Gegner, etwa 2 min
+python3 tools/make_sounds.py gegner swing           # nur diesen Klang, in allen Vorschlägen
+```
+
+Es braucht `numpy`, `scipy` und für `spiel` auch `soundfile`, am besten in einer eigenen
+Umgebung: `python3 -m venv build/venv`, dann `build/venv/bin/pip install numpy scipy
+soundfile` und `build/venv/bin/python` statt `python3`. Fehlt dem System `ensurepip`, legt
+`python3 -m venv --without-pip` die Umgebung an, `pip` kommt dann über `get-pip.py` hinein.
+
+Anhören:
+
+- Eine Datei: `pw-play game/assets/sounds/hit_hammer_1.ogg`
+- Waffen und Treffer: `./start.sh weapons`
+- Abprallen: `./start.sh enemies Schildträger`
+- Aufprall und Benommenheit: `./start.sh enemies Rammbock`
+- Vorschläge für Gegnerangriffe: `./start.sh sounds`
+
+Nur die geänderten Namen neu berechnen. Die OGG-Dateien sind bei jedem Lauf Byte für Byte
+anders, auch wenn der Klang gleich bleibt, und stünden sonst alle im Commit.
+
+## Welcher Klang wann spielt
+
+Dateien liegen in `game/assets/sounds/` und heißen `<Name>_<Fassung>.ogg`. Jeden Klang gibt
+es in drei Fassungen.
+
+| Name | Wann | Funktion | Regler |
+|---|---|---|---|
+| `attack_<Waffe>` | Angriff beginnt | `attack_physik` | `BALANCED`, Armbrust `DULL` |
+| `hit_<Waffe>` | Treffer mit Schaden | `hit_kino` | `HARD` |
+| `block_<Waffe>` | Treffer ohne Schaden | `hit_physik` | `RINGING` |
+| `kill` | ein Gegner zerfällt, zusätzlich zum Treffer | `kill` | `HARD`, `BREAK` |
+| `hurt` | der Spieler verliert Leben | `hurt` | `HARD`, `CORE` |
+| `crash` | Rammbock oder Boss prallt im Ansturm gegen die Wand | `crash` | `HARD`, `WALL` |
+| `stun` | der Spieler wird beim Rennen benommen, zusätzlich zu `hurt` | `stun` | `BASE`, in `EVENTS` |
+
+`<Waffe>` ist `sword`, `daggers`, `spear`, `hammer`, `scythe`, `bow` oder `crossbow`. Im
+Angriff der Armbrust steckt das Nachladen, in dem des Bogens das Spannen.
+
+## Wie ein Klang entsteht
+
+Alles steht in `tools/make_sounds.py`. Es gibt nur zwei Rohstoffe: Rauschen und gedämpfte
+Schwingungen. Der Weg ist immer derselbe:
+
+1. **Zufall festlegen** (`seeded`): Name und Fassung bestimmen den Zufall, ein erneuter Lauf
+   klingt also gleich. Bei Waffen weichen `air`, `blade` und `stone` je Fassung bis zu 7 % ab.
+2. **Schichten mischen**: Die Funktion aus der Tabelle legt Bausteine übereinander.
+3. **Raum** (`room`): Hall einer Steinkammer, ebenfalls berechnet. Schwünge bekommen die Hälfte.
+4. **Endstufe** (`master`): Sättigung für Bass und Rest getrennt, etwas mehr Höhen, dann
+   dieselbe empfundene Lautstärke für alle Klänge plus `level`, zuletzt ein Begrenzer.
+
+Weil die Endstufe die Lautstärke angleicht, ändert mehr `sub` den Charakter und nicht, wie
+laut etwas ist. Lauter und leiser geht nur über `level`.
+
+### Bausteine
+
+| Baustein | Klingt nach | Wie |
+|---|---|---|
+| `stone` | Stein | 46 dichte Schwingungen, die fast sofort verklingen |
+| `steel` | Klinge | Obertöne eines freien Stabs, dazu schwache Zwischentöne, leicht verstimmt |
+| `wood` | Holz | wenige tiefe Schwingungen, kurz |
+| `crack` | Knall | wenige Millisekunden Rauschen, der allererste Moment |
+| `thud` | Tiefbass | Ton, der schnell nach unten fällt, mit dumpfem Stoß |
+| `crumble` | Trümmer | viele kleine Steine in zufälliger Größe und Zeit |
+| `air_physical` | Schwung | Luftwirbel entlang der Klinge, außen schnell und hell |
+| `string` | Sehne | Schnarren, Holz, Knarzen, Klicken beim Nachladen |
+| `energy` | Glühen | Rauschen durch sehr schmale, wandernde Bänder |
+| `arcs` | Funken | winzige zufällige Entladungen |
+| `daze` | dröhnender Schädel | Metall, das immer langsamer von Ohr zu Ohr kreist |
+| `paint` | beliebiges Rauschen | Spektrum frei über die Zeit gezeichnet |
+
+Kein Baustein nutzt nackte Dauertöne. Sie klängen sofort nach PC-Speaker.
+
+## Regler
+
+### Charakter (`BASE`, `BALANCED`, `DULL`, `RINGING`, `HARD`)
+
+Gelten für alle Waffen zugleich. `BASE` ist die Grundlage der anderen: Wer dort etwas ändert,
+ändert vieles auf einmal.
+
+| Regler | Bedeutung | Sinnvoll |
+|---|---|---|
+| `size` | größer und tiefer | 0,7 bis 2 |
+| `bright` | Höhen und Schärfe des Knalls | 0,5 bis 1,6 |
+| `ring` | wie lang und laut die Klinge nachklingt | 0,2 bis 3 |
+| `sub` | Tiefbass, wirkt stark bei schweren Waffen | 0 bis 1,5 |
+| `room` | Hallanteil | 0 bis 0,4 |
+| `rt` | Länge des Halls in Sekunden | 0,3 bis 1,5 |
+| `drive` | Sättigung: dichter und aggressiver | 1 bis 3,5 |
+
+### Je Waffe (`WEAPONS`)
+
+| Regler | Bedeutung |
+|---|---|
+| `windup`, `active` | wie in der `.tres` der Waffe, der Schwung gipfelt danach |
+| `air` | Tonlage des Schwungs in Hz |
+| `heft` | Gewicht von 0 bis 1: Bass, Länge, Wucht |
+| `blade` | Grundton der Klinge in Hz, 0 bei Schusswaffen |
+| `ring` | Nachklang der Klinge in Sekunden |
+| `stone` | tiefste Schwingung des getroffenen Steins in Hz, tiefer klingt massiver |
+| `contact` | Dauer der Berührung in Sekunden, länger klingt weicher |
+| `level` | Lautstärke in dB gegenüber dem Schwert |
+
+`air`, `blade` und `stone` wirken auf Angriff, Treffer und Abprallen, soweit sie dort
+vorkommen. `BREAK`, `CORE` und `WALL` sind solche Sätze für Zerfall, Golem und Aufprall.
+
+### Übrige Ereignisse (`EVENTS`)
+
+Je Zeile Funktion, Charakter und Lautstärke. Feinheiten wie die Zahl der Trümmer stehen
+direkt in der Funktion.
+
+### Zufall (`SEEDS`)
+
+Ein geänderter Regler würfelt nicht neu, man hört also nur ihn. Eine andere Zahl in `SEEDS`
+würfelt neu, aber für alle Klänge dieses Charakters. Soll nur ein Name neu gewürfelt werden,
+bekommt er in `make_game` einen eigenen Zusatz, etwa `take + 10`.
+
+## Im Spiel
+
+`game/core/combat_sounds.gd` spielt alles ab, Testraum und Dungeon hängen es ein.
+
+| Einstellung | Bedeutung |
+|---|---|
+| `VOICES` | so viele Klänge gleichzeitig, danach verstummt der älteste |
+| `HIT_GAP` | Treffer oder Zerfall mehrerer Gegner innerhalb dieser Zeit klingen einmal |
+| `BLOCK_GAP` | Pause, nach der ein Abprallen als neuer Schlag gilt |
+| `FADE` | so schnell verstummt ein abgebrochener Angriff |
+| `pitch_scale` in `_play` | zufällige Tonhöhe, zurzeit 3 % nach oben und unten |
+
+Rolle und Schaden brechen den Angriff ab, dann verstummt auch sein Klang.
+
+## Vorschlag: Angriffe der Gegner
+
+Noch nicht im Spiel. `./start.sh sounds` vergleicht 16 Vorschläge: F1 bis F4 wählt die
+Energie, 1 bis 4 die Gewichtung, Q und E den Gegner. Die Dateien liegen als WAV in
+`build/sounds/<Energie>/<Gewichtung>/`, nicht im Repo.
+
+| Name | Wer |
+|---|---|
+| `charge` | Aufladen vor jedem Angriff, endet genau beim Schlag |
+| `swing` | Steinwächter, Schildträger, Schläfer, Spalter |
+| `bite` | Schwarm, Hälften des Spalters |
+| `shot`, `lob`, `beam` | Geschütz, Mörser, Strahler |
+| `blast` | Einschlag des Mörsers, Kernsprenger |
+| `dash`, `rush` | Umkreiser, Rammbock |
+| `slam` | Springer, Stampfer, Wühler |
+| `summon` | Beschwörer |
+
+Welche Fähigkeit eines Bosses wie klingt, steht in `SKILL_ACTIONS` in
+`game/tests/enemy_sound_demo.gd`. Dort beginnt `LEAD` anschwellende Klänge etwas vor dem Schlag.
+
+| Regler | Bedeutung |
+|---|---|
+| `tone` | Grundton des Leuchtens in Hz |
+| `chord` | Vielfache davon, krumme Zahlen klingen unheimlicher |
+| `width` | Breite der Bänder in Oktaven: schmal klingt nach Glas, breit nach Hauch |
+| `fall` | Tonhöhe beim Ausklingen in Oktaven, negativ fällt |
+| `arcs` | Knistern |
+| `body`, `glow` | Anteil von Stein und Energie |
+| `deep` | größer und tiefer |
+
+Die Lautstärken stehen in `ENEMY`.
+
+## Etwas Neues ergänzen
+
+- **Neue Waffe**: Zeile in `WEAPONS` unter dem Dateinamen ihrer `.tres`, dann
+  `spiel attack_<Name> hit_<Name> block_<Name>`. Ein Test prüft, dass keine Datei fehlt.
+- **Neues Ereignis**: Funktion schreiben, Zeile in `EVENTS`, berechnen, in
+  `combat_sounds.gd` mit einem Signal verbinden und im Test ergänzen.
+- Danach einmal `godot --headless --path game --import`, `start.sh` macht das selbst.
+
+Was noch keinen Sound hat, steht in [todo.md](../todo.md).

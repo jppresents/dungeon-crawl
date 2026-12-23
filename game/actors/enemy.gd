@@ -5,6 +5,8 @@ extends Actor
 
 ## Ein Treffer ist abgeprallt.
 signal blocked
+## Ist gegen etwas gerannt und benommen.
+signal stunned
 ## Bringt einen weiteren Gegner in den Raum, der mit besiegt werden muss.
 signal spawned(enemy: Enemy)
 
@@ -82,6 +84,7 @@ func is_stunned() -> bool:
 func stun(time: float) -> void:
 	attack.cancel()
 	_stun_left = time
+	stunned.emit()
 
 
 ## Schützt vor allem Schaden. Muss ständig erneuert werden.

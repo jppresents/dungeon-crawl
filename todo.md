@@ -64,7 +64,12 @@ Nächstes wichtig ist.
 
 - Sounds der Gegnerangriffe: Vorschlag aussuchen (`./start.sh sounds`) und einbauen
 - Kampfsounds am Handy im Browser prüfen
-- Weitere Soundeffekte: Rolle, Türen, Schlüssel, Portal, Menü
+- Noch ohne Sound:
+  - Spieler: Rolle, Schritte und Rennen, Tod, Waffe tauschen, Pfeil trifft die Wand
+  - Gegner: Erscheinen, Erwachen des Schläfers, Absprung, Graben, Schutz des Wächtersteins
+  - Dungeon: Gitter schließen und öffnen, Schloss öffnen, Schlüssel und Kern einsammeln,
+    Raum geschafft, Portal erscheint, Teleport
+  - Oberfläche: Knöpfe, Karte, "Geschafft" und "Besiegt"
 - Musik für Menü, Dungeon und Bosse
 - Zu klären: Quelle und Stil der Musik?
 

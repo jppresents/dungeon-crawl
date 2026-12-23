@@ -3,6 +3,7 @@ extends Actor
 ## Wird von außen gesteuert: move_input, attack_held, dodge_held, press_attack(), press_dodge().
 
 signal dodged
+signal stunned
 ## Ganz im Portal verschwunden. Bleibt so bis [method appear].
 signal vanished
 signal weapon_changed
@@ -261,5 +262,6 @@ func _on_hurt() -> void:
 	_hurt_left = hurt_invulnerability
 	if is_sprint_risky():
 		_stun_left = sprint_stun_time
+		stunned.emit()
 	_sprinting = false
 	attack.cancel()

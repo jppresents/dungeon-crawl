@@ -631,7 +631,7 @@ func count_playing(sound: String) -> int:
 
 
 func test_every_combat_sound_exists() -> void:
-	var names := ["kill", "hurt"]
+	var names := ["kill", "hurt", "crash", "stun"]
 	for weapon in Dungeon.WEAPONS:
 		for kind: String in ["attack_", "hit_", "block_"]:
 			names.append(kind + weapon.resource_path.get_file().get_basename())
@@ -664,3 +664,17 @@ func test_combat_sounds() -> void:
 	player.press_attack()
 	check(await until(foe.is_dead, 60), "Schlag besiegt")
 	check(count_playing("kill") == 1, "Trümmer erst beim Zerfall")
+
+
+func test_stuns_can_be_heard() -> void:
+	take_control()
+	var foe := enemy()
+	foe.stun(1.0)
+	check(count_playing("crash") == 1, "Aufprall eines Gegners zu hören")
+	foe.shatter()
+	check(count_playing("kill") == 1, "Zerfall ohne Schlag des Spielers zu hören")
+	await start_sprint()
+	await until(player.is_sprint_risky, 60)
+	check(count_playing("stun") == 0, "noch nicht benommen")
+	player.receive_hit(AttackData.new(), player.global_position + Vector2.RIGHT)
+	check(count_playing("stun") == 1 and count_playing("hurt") == 1, "benommen zu hören")

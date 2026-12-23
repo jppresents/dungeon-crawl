@@ -1,12 +1,12 @@
 class_name CombatSounds
 extends Node
-## Spielt die Sounds der Waffen, der Treffer und des Abprallens. Gemeinsam für alle Level.
-## Die Dateien macht tools/make_sounds.py, sie heißen <Ereignis>_<Waffe>_<Fassung>.ogg.
+## Spielt die Sounds des Kampfes. Gemeinsam für alle Level. Wie sie entstehen und wie
+## man sie ändert, steht in docs/sound.md. Dateien: <Ereignis>[_<Waffe>]_<Fassung>.ogg.
 
 const FOLDER := "res://assets/sounds/"
 const TAKES := 3
 const VOICES := 12
-## Trifft ein Schlag mehrere Gegner zugleich, klingt er nur einmal.
+## Trifft oder besiegt ein Schlag mehrere Gegner zugleich, klingt es nur einmal.
 const HIT_GAP := 0.04
 ## Ein Schild wehrt denselben Schlag in jedem Tick ab. Erst nach so einer Pause ist es ein neuer.
 const BLOCK_GAP := 0.08
@@ -25,6 +25,7 @@ var _attack_stream: AudioStream
 var _time := 0.0
 var _last_hit := -1.0
 var _last_block := -1.0
+var _last_kill := -1.0
 
 
 func _init(player: Player) -> void:
@@ -32,6 +33,7 @@ func _init(player: Player) -> void:
 	player.attack_started.connect(_on_attack_started)
 	player.landed_hit.connect(_on_landed_hit)
 	player.hurt.connect(_on_player_hurt)
+	player.stunned.connect(_play.bind("stun"))
 	player.dodged.connect(_stop_attack)
 	for i in VOICES:
 		var voice := AudioStreamPlayer.new()
@@ -57,6 +59,8 @@ func _listen_to(node: Node) -> void:
 	var enemy := node as Enemy
 	if enemy and not enemy.blocked.is_connected(_on_blocked):
 		enemy.blocked.connect(_on_blocked)
+		enemy.stunned.connect(_play.bind("crash"))
+		enemy.died.connect(_on_enemy_died)
 
 
 static func stream(sound: String, take: int) -> AudioStream:
@@ -88,12 +92,17 @@ func _on_attack_started() -> void:
 	_attack_stream = _attack_voice.stream
 
 
-func _on_landed_hit(target: Actor) -> void:
-	if target.is_dead():
-		_play("kill")
+func _on_landed_hit(_target: Actor) -> void:
 	if _time - _last_hit >= HIT_GAP:
 		_last_hit = _time
 		_play("hit_" + _weapon())
+
+
+## Auch wer ohne den Spieler zerfällt, etwa durch einen Kernsprenger.
+func _on_enemy_died() -> void:
+	if _time - _last_kill >= HIT_GAP:
+		_last_kill = _time
+		_play("kill")
 
 
 func _on_blocked() -> void:

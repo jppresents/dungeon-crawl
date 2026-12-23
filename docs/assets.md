@@ -1,4 +1,6 @@
-# Grafik und Sound
+# Grafik
+
+Sound steht in [sound.md](sound.md).
 
 ## Entschieden
 
@@ -7,8 +9,6 @@
 - Der Spieler trägt seine Hauptwaffe sichtbar und schlägt damit zu
 - Weiches Licht ohne sichtbare Ringe
 - Alles Sichtbare kommt aus Sprites, Ausnahmen siehe unten
-- Soundeffekte bauen wir selbst, auch keine freien Aufnahmen (CC0). Sie sollen modern
-  klingen, nicht nach PC-Speaker.
 
 ## Lebendige Ruine
 
@@ -77,27 +77,6 @@ Zwei selbst gezeichnete Pixelschriften, `python3 tools/make_fonts.py` erzeugt si
 Knöpfe bekommen ihre Schrift aus `game/ui/theme.tres`, selbst gezeichnete Texte aus
 `game/ui/fonts.gd`. Jede Schrift hat genau eine Größe. Andere Größen und fehlende
 Zeichen ergänzt man im Skript.
-
-## Kampfsounds
-
-Ausgesucht vom Projektinhaber und im Spiel. `game/core/combat_sounds.gd` spielt sie:
-
-- **Angriff**: schwingende Klingen und Luftwirbel, die Armbrust schwerer und dumpfer
-- **Treffer**: ein harter, enger Schlag ohne Nachklappern
-- **Kein Schaden** (Schild, Wächterstein, Statue): klingender Stahl
-- **Besiegt**: Nur dann prasseln Trümmer.
-
-`python3 tools/make_sounds.py spiel` berechnet sie aus Rauschen und Schwingungen nach
-`game/assets/sounds/`, jeden in drei Fassungen. Es braucht numpy, scipy und soundfile.
-Der Schwung gipfelt passend zu den Zeiten in den `.tres` der Waffen. Ändern die sich
-oder kommt eine Waffe dazu, muss `WEAPONS` im Skript mitziehen.
-
-### Vorschlag: Angriffe der Gegner
-
-Noch nicht im Spiel, erst zur Auswahl: Aufladen und Zuschlagen aus Stein und Energie.
-`./start.sh sounds` vergleicht sie im Test Modus: F1 bis F4 wählt die Energie, 1 bis 4
-die Gewichtung, Q und E den Gegner. Welcher Gegner wie klingt, steht in
-`game/tests/enemy_sound_demo.gd`.
 
 ## Vorschlag: Vorgaben
 
