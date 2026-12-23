@@ -626,18 +626,26 @@ func sounds() -> CombatSounds:
 
 ## Wie viele Stimmen spielen einen Klang, dessen Datei so beginnt?
 func count_playing(sound: String) -> int:
-	return sounds()._voices.filter(func(voice: AudioStreamPlayer) -> bool:
+	return sounds().pool._voices.filter(func(voice: AudioStreamPlayer) -> bool:
 		return voice.stream and voice.stream.resource_path.get_file().begins_with(sound)).size()
 
 
 func test_every_combat_sound_exists() -> void:
-	var names := ["kill", "hurt", "crash", "stun", "rush"]
+	var names := ["kill", "hurt", "crash", "stun", "rush", "roll", "step", "run", "death", "plink",
+		"click", "menu_open", "menu_close", "enemy_spawn", "enemy_wake", "enemy_jump", "enemy_dig",
+		"enemy_ward", "boss_spawn", "boss_jump", "boss_dig"]
+	for action: String in EnemySounds.ACTIONS.values() + ["charge"]:
+		if action != "rush":
+			names.append("enemy_" + action)
+	for action: String in EnemySounds.SKILL_ACTIONS.values() + ["charge"]:
+		if action != "rush":
+			names.append("boss_" + action)
 	for weapon in Dungeon.WEAPONS:
 		for kind: String in ["attack_", "hit_", "block_"]:
 			names.append(kind + weapon.resource_path.get_file().get_basename())
 	for sound: String in names:
-		for take in CombatSounds.TAKES:
-			check(CombatSounds.stream(sound, take + 1) != null, "%s %d ist da" % [sound, take + 1])
+		for take in SoundPool.TAKES:
+			check(SoundPool.stream(sound, take + 1) != null, "%s %d ist da" % [sound, take + 1])
 
 
 func test_combat_sounds() -> void:
@@ -669,6 +677,7 @@ func test_combat_sounds() -> void:
 func test_stuns_can_be_heard() -> void:
 	take_control()
 	var foe := enemy()
+	await ticks(2)
 	foe.stun(1.0)
 	check(count_playing("crash") == 1, "Aufprall eines Gegners zu hören")
 	foe.shatter()
@@ -686,14 +695,14 @@ func start_charge() -> Charger:
 	enemy().free()
 	var foe := EnemyRoster.create(&"charger", player.position + Vector2(110, 0))[0] as Charger
 	player.get_parent().add_child(foe)
-	check(await until(foe.is_charging, 200), "Rammbock rennt los")
+	check(await until(func() -> bool: return foe.attack.phase == AttackRunner.Phase.ACTIVE, 200), "Rammbock rennt los")
 	await ticks(3)
 	check(count_playing("rush") == 1, "Ansturm zu hören")
 	return foe
 
 
 func rush_volume() -> float:
-	for voice in sounds()._voices:
+	for voice in sounds().pool._voices:
 		if voice.stream and voice.stream.resource_path.get_file().begins_with("rush"):
 			return voice.volume_db
 	return 0.0
@@ -712,3 +721,57 @@ func test_charge_falls_silent_on_wall() -> void:
 	check(await until(foe.is_stunned, 200), "prallt gegen die Wand")
 	check(await until(func() -> bool: return rush_volume() < -40.0, 30), "Ansturm verstummt an der Wand")
 	check(count_playing("crash") == 1, "Aufprall zu hören")
+
+
+func test_enemy_attack_can_be_heard() -> void:
+	take_control()
+	var foe := enemy()
+	foe.position = player.position + Vector2(20, 0)
+	check(await until(func() -> bool: return count_playing("enemy_spawn") == 1, 3), "Erscheinen zu hören")
+	check(await until(func() -> bool: return foe.attack.is_running(), 120), "Gegner holt aus")
+	await ticks(3)
+	check(count_playing("enemy_charge") == 1, "Aufladen zu hören")
+	check(count_playing("enemy_swing") == 0, "noch kein Schlag")
+	await until(func() -> bool: return foe.attack.phase == AttackRunner.Phase.ACTIVE, 60)
+	check(count_playing("enemy_swing") == 1, "Schlag zu hören")
+
+
+func test_player_can_be_heard() -> void:
+	take_control()
+	enemy().set_physics_process(false)
+	enemy().position = Vector2(40, 40)
+	player.move_input = Vector2.LEFT
+	await ticks(20)
+	check(count_playing("step") > 0, "Schritte zu hören")
+	player.press_dodge()
+	await ticks(3)
+	check(count_playing("roll") == 1, "Rolle zu hören")
+	player.move_input = Vector2.ZERO
+	player.weapon = load("res://actors/player/weapons/bow.tres")
+	enemy().free()
+	player.facing = Vector2.UP
+	await ticks(20)
+	player.press_attack()
+	check(await until(func() -> bool: return count_playing("plink") == 1, 120), "Pfeil an der Wand zu hören")
+	player.health = 1
+	player._hurt_left = 0.0
+	player.receive_hit(AttackData.new(), Vector2.ZERO)
+	check(count_playing("death") == 1, "Tod zu hören")
+
+
+func test_buttons_click() -> void:
+	var played := func(sound: String) -> int:
+		return UiSounds._pool._voices.filter(func(voice: AudioStreamPlayer) -> bool:
+			return voice.stream and voice.stream.resource_path.get_file().begins_with(sound)).size()
+	# Klänge aus früheren Tests stehen noch in den Stimmen.
+	for voice in UiSounds._pool._voices:
+		voice.stream = null
+	var clicks := 0
+	room._menu._arrow.pressed.emit()
+	check(played.call("menu_open") == 1 and played.call("click") == clicks, "Menü klappt hörbar auf, ohne Klick")
+	room._menu._arrow.pressed.emit()
+	check(played.call("menu_close") == 1, "Menü klappt hörbar zu")
+	var button := Button.new()
+	room.add_child(button)
+	button.pressed.emit()
+	check(played.call("click") == clicks + 1, "Knopf klickt")

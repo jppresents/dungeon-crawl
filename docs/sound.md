@@ -11,7 +11,11 @@ Wie die Soundeffekte entstehen, was sich einstellen lässt und wie man einen ein
 - **Treffer**: Kino "Hart und eng", nur der erste Schlag ohne Nachklappern
 - **Besiegt**: Nur dann prasseln Trümmer.
 - **Kein Schaden** (Schild, Schutz des Wächtersteins, Statue): Physik "Klingender Stahl"
-- Für die Angriffe der Gegner dient die Technik "Energie", die Auswahl steht noch aus.
+- **Gegner**: Energie "Glut", ausgewogen. **Bosse**: "Glut", groß und bedrohlich.
+- **Schritte, Rennen und Rolle** sind dezent, weil sie ständig zu hören sind.
+- **Tod**: Der Golem zerfällt wie die Gegner.
+- **Menü**: Knöpfe klicken beim Auslösen. Auf- und Zuklappen nutzt den Luftzug des Ansturms.
+- "Geschafft" und "Besiegt" werden kurze Musik-Jingles.
 
 ## Einen Sound ändern lassen
 
@@ -39,10 +43,10 @@ Am schnellsten geht es mit drei Angaben:
 ## Berechnen und anhören
 
 ```
-python3 tools/make_sounds.py spiel                  # alle Sounds im Spiel, etwa 15 s
+python3 tools/make_sounds.py spiel                  # alle Sounds im Spiel, etwa 40 s
 python3 tools/make_sounds.py spiel hit_hammer kill  # nur diese
-python3 tools/make_sounds.py gegner                 # Vorschläge für Gegner, etwa 2 min
-python3 tools/make_sounds.py gegner swing           # nur diesen Klang, in allen Vorschlägen
+python3 tools/make_sounds.py dungeon                # Vorschläge für den Dungeon, etwa 2 min
+python3 tools/make_sounds.py dungeon key            # nur diesen Klang, in allen Vorschlägen
 ```
 
 Es braucht `numpy`, `scipy` und für `spiel` auch `soundfile`, am besten in einer eigenen
@@ -56,7 +60,8 @@ Anhören:
 - Waffen und Treffer: `./start.sh weapons`
 - Abprallen: `./start.sh enemies Schildträger`
 - Aufprall und Benommenheit: `./start.sh enemies Rammbock`
-- Vorschläge für Gegnerangriffe: `./start.sh sounds`
+- Ein bestimmter Gegner: `./start.sh enemies Stampfer`
+- Vorschläge für den Dungeon: `./start.sh sounds`
 
 Nur die geänderten Namen neu berechnen. Die OGG-Dateien sind bei jedem Lauf Byte für Byte
 anders, auch wenn der Klang gleich bleibt, und stünden sonst alle im Commit.
@@ -76,6 +81,12 @@ es in drei Fassungen.
 | `crash` | Rammbock oder Boss prallt im Ansturm gegen die Wand | `crash` | `HARD`, `WALL` |
 | `rush` | Ansturm von Rammbock und Bossen, verstummt beim Aufprall | `rush` | `BASE`, in `EVENTS` |
 | `stun` | der Spieler wird beim Rennen benommen, zusätzlich zu `hurt` | `stun` | `BASE`, in `EVENTS` |
+| `roll`, `step`, `run`, `death` | Rolle, Schritt, Schritt beim Rennen, Tod | `roll`, `footstep`, `death` | in `EVENTS` |
+| `plink` | Pfeil oder Bolzen trifft die Wand | `plink` | in `EVENTS` |
+| `click` | Knopf ausgelöst | `click` | in `EVENTS` |
+| `menu_open`, `menu_close` | Menü im Test Modus und Karte klappen auf oder zu | `fold` | in `EVENTS` |
+| `enemy_<Aktion>` | siehe unten | `enemy_<Aktion>` | `FOE`, Lautstärke in `ENEMY` |
+| `boss_<Aktion>` | dasselbe bei Bossen | `enemy_<Aktion>` | `BOSS`, Lautstärke in `ENEMY` |
 
 `<Waffe>` ist `sword`, `daggers`, `spear`, `hammer`, `scythe`, `bow` oder `crossbow`. Im
 Angriff der Armbrust steckt das Nachladen, in dem des Bogens das Spannen.
@@ -95,6 +106,24 @@ Schwingungen. Der Weg ist immer derselbe:
 Weil die Endstufe die Lautstärke angleicht, ändert mehr `sub` den Charakter und nicht, wie
 laut etwas ist. Lauter und leiser geht nur über `level`.
 
+### Aktionen der Gegner
+
+| Name | Wer |
+|---|---|
+| `charge` | Aufladen vor jedem Angriff, endet genau beim Schlag |
+| `swing` | Steinwächter, Schildträger, Schläfer, Spalter |
+| `bite` | Schwarm, Hälften des Spalters |
+| `shot`, `lob`, `beam` | Geschütz, Mörser, Strahler |
+| `blast` | Einschlag des Mörsers, Kernsprenger |
+| `dash` | Umkreiser |
+| `slam` | Springer, Stampfer, Wühler |
+| `summon` | Beschwörer |
+| `spawn` | jeder beim Erscheinen |
+| `wake`, `jump`, `dig`, `ward` | Schläfer erwacht, Springer springt ab, Wühler gräbt sich ein, Wächterstein schützt |
+
+Welche Fähigkeit eines Bosses wie klingt, steht in `SKILL_ACTIONS` in
+`game/sound/enemy_sounds.gd`.
+
 ### Bausteine
 
 | Baustein | Klingt nach | Wie |
@@ -110,6 +139,7 @@ laut etwas ist. Lauter und leiser geht nur über `level`.
 | `energy` | Glühen | Rauschen durch sehr schmale, wandernde Bänder |
 | `arcs` | Funken | winzige zufällige Entladungen |
 | `daze` | dröhnender Schädel | Metall, das immer langsamer von Ohr zu Ohr kreist |
+| `bell` | Glocke | weiche, leicht verstimmte Teiltöne |
 | `paint` | beliebiges Rauschen | Spektrum frei über die Zeit gezeichnet |
 
 Kein Baustein nutzt nackte Dauertöne. Sie klängen sofort nach PC-Speaker.
@@ -158,39 +188,7 @@ Ein geänderter Regler würfelt nicht neu, man hört also nur ihn. Eine andere Z
 würfelt neu, aber für alle Klänge dieses Charakters. Soll nur ein Name neu gewürfelt werden,
 bekommt er in `make_game` einen eigenen Zusatz, etwa `take + 10`.
 
-## Im Spiel
-
-`game/core/combat_sounds.gd` spielt alles ab, Testraum und Dungeon hängen es ein.
-
-| Einstellung | Bedeutung |
-|---|---|
-| `VOICES` | so viele Klänge gleichzeitig, danach wird einer abgeschnitten |
-| `HIT_GAP` | Treffer oder Zerfall mehrerer Gegner innerhalb dieser Zeit klingen einmal |
-| `BLOCK_GAP` | Pause, nach der ein Abprallen als neuer Schlag gilt |
-| `FADE` | so schnell verstummen ein abgebrochener Angriff und der Ansturm |
-| `pitch_scale` in `_play` | zufällige Tonhöhe, zurzeit 3 % nach oben und unten |
-
-Rolle und Schaden brechen den Angriff ab, dann verstummt auch sein Klang.
-
-## Vorschlag: Angriffe der Gegner
-
-Noch nicht im Spiel. `./start.sh sounds` vergleicht 16 Vorschläge: F1 bis F4 wählt die
-Energie, 1 bis 4 die Gewichtung, Q und E den Gegner. Die Dateien liegen als WAV in
-`build/sounds/<Energie>/<Gewichtung>/`, nicht im Repo.
-
-| Name | Wer |
-|---|---|
-| `charge` | Aufladen vor jedem Angriff, endet genau beim Schlag |
-| `swing` | Steinwächter, Schildträger, Schläfer, Spalter |
-| `bite` | Schwarm, Hälften des Spalters |
-| `shot`, `lob`, `beam` | Geschütz, Mörser, Strahler |
-| `blast` | Einschlag des Mörsers, Kernsprenger |
-| `dash` | Umkreiser |
-| `slam` | Springer, Stampfer, Wühler |
-| `summon` | Beschwörer |
-
-Welche Fähigkeit eines Bosses wie klingt, steht in `SKILL_ACTIONS` in
-`game/tests/enemy_sound_demo.gd`. Dort beginnt `LEAD` anschwellende Klänge etwas vor dem Schlag.
+### Gegner und Bosse (`FOE`, `BOSS`)
 
 | Regler | Bedeutung |
 |---|---|
@@ -199,17 +197,51 @@ Welche Fähigkeit eines Bosses wie klingt, steht in `SKILL_ACTIONS` in
 | `width` | Breite der Bänder in Oktaven: schmal klingt nach Glas, breit nach Hauch |
 | `fall` | Tonhöhe beim Ausklingen in Oktaven, negativ fällt |
 | `arcs` | Knistern |
-| `body`, `glow` | Anteil von Stein und Energie |
+| `body`, `glow` | Anteil von Stein und Leuchten |
 | `deep` | größer und tiefer |
 
-Die Lautstärken stehen in `ENEMY`.
+## Im Spiel
+
+Alles liegt in `game/sound/`:
+
+| Skript | Aufgabe |
+|---|---|
+| `sound_pool.gd` | spielt Dateien ab, wählt die Fassung, blendet aus |
+| `combat_sounds.gd` | Waffen, Treffer, Abprallen, Zerfall. Testraum und Dungeon hängen es ein. |
+| `player_sounds.gd` | Schritte, Rolle, Benommenheit, Tod, Pfeil an der Wand |
+| `enemy_sounds.gd` | alles, was Gegner und Bosse tun |
+| `ui_sounds.gd` | Knöpfe, Menü und Karte, läuft immer |
+
+| Einstellung | Bedeutung |
+|---|---|
+| `VOICES` | so viele Klänge gleichzeitig, danach wird einer abgeschnitten |
+| `FADE` | so schnell verstummen abgebrochene Klänge |
+| `spread` in `play` | zufällige Tonhöhe, meist 3 % nach oben und unten, bei Schritten mehr |
+| `HIT_GAP`, `GAP` | Gleiches innerhalb dieser Zeit klingt nur einmal |
+| `BLOCK_GAP` | Pause, nach der ein Abprallen als neuer Schlag gilt |
+| `STEP_DISTANCE` | Abstand der Schritte, folgt der Laufbewegung |
+| `LEAD` | so früh vor dem Schlag beginnen anschwellende Klänge |
+| `BOSS_PITCH` | Bosse spielen zusätzlich tiefer |
+
+Rolle und Schaden brechen den Angriff ab, dann verstummt auch sein Klang. Der Ansturm
+verstummt beim Aufprall.
+
+## Vorschlag: Dungeon
+
+Noch nicht im Spiel. `./start.sh sounds` vergleicht 16 Vorschläge für elf Ereignisse in einem
+echten Dungeon: Q und E wählt das Ereignis, F1 bis F4 die Art, 1 bis 4 die Stärke, R spielt es
+nochmal, T übernimmt die Auswahl für alle. Beim Beenden steht die Auswahl im Terminal.
+
+Die Arten stehen in `STYLES`, die Stärken in `STRENGTHS`, die Klänge in `DUNGEON`. `mech` ist
+der Anteil von Stein und Metall, `chime` der von Glocken und `note` deren Grundton in Hz. Die
+Dateien liegen als WAV in `build/dungeon_sounds/`, nicht im Repo.
 
 ## Etwas Neues ergänzen
 
 - **Neue Waffe**: Zeile in `WEAPONS` unter dem Dateinamen ihrer `.tres`, dann
   `spiel attack_<Name> hit_<Name> block_<Name>`. Ein Test prüft, dass keine Datei fehlt.
 - **Neues Ereignis**: Funktion schreiben, Zeile in `EVENTS`, berechnen, in
-  `combat_sounds.gd` mit einem Signal verbinden und im Test ergänzen.
+  `game/sound/` mit einem Signal verbinden und im Test ergänzen.
 - Danach einmal `godot --headless --path game --import`, `start.sh` macht das selbst.
 
 Was noch keinen Sound hat, steht in [todo.md](../todo.md).

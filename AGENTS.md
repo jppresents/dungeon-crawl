@@ -72,6 +72,7 @@ game/
   actors/     Spieler, Gegner
   abilities/  Fähigkeiten und Effekte
   levels/     Testraum, in dungeon/ Generator und Räume
+  sound/      Spielt Klänge zu Kampf, Figuren und Menü
   ui/
   web/        Browser-Anbindung
   assets/     Sprites, Tilesets, Sound

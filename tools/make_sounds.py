@@ -3,7 +3,7 @@
 
 Aufruf im Repo:
 python3 tools/make_sounds.py spiel [Name ...]    die ausgesuchten Sounds nach game/assets/sounds/
-python3 tools/make_sounds.py gegner [Name ...]   Vorschläge für Gegnerangriffe nach build/sounds/,
+python3 tools/make_sounds.py dungeon [Name ...]  Vorschläge für den Dungeon nach build/dungeon_sounds/,
                                                  anhören mit ./start.sh sounds
 Mit Namen entstehen nur diese Sounds, etwa hit_hammer. Alle Regler erklärt docs/sound.md.
 
@@ -35,7 +35,7 @@ from scipy.signal import butter, fftconvolve, istft, sosfilt, stft
 SR = 44100
 ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT / "game" / "assets" / "sounds"
-PROPOSALS = ROOT / "build" / "sounds"
+PROPOSALS = ROOT / "build" / "dungeon_sounds"
 TAKES = 3
 
 # windup und active wie in game/actors/player/weapons/*.tres.
@@ -70,23 +70,30 @@ HARD = BASE | dict(size=.9, sub=.9, drive=3.4, room=.04, bright=1.4)
 # Regler nur das ändert, wofür er da ist. Eine andere Zahl würfelt alle Fassungen neu.
 SEEDS = dict(balanced=2463963570, dull=3252410118, ringing=2918807244, hard=933116793)
 
-# Vorschläge für die Angriffe der Gegner: vier Arten Energie in je vier Gewichtungen.
-# tone und chord: Grundton und Vielfache. width: Breite der Bänder in Oktaven.
+# Leuchten. tone und chord: Grundton und Vielfache. width: Breite der Bänder in Oktaven.
 # fall: Tonhöhe beim Ausklingen. arcs: Knistern.
-ENERGY = {
-    "Glut": dict(tone=170, chord=(1, 1.5, 2, 3, 4), width=.05, fall=-.5, arcs=.15),
-    "Funken": dict(tone=420, chord=(1, 2.1, 3.3, 5.2), width=.12, fall=-.9, arcs=1.0),
-    "Kristall": dict(tone=740, chord=(1, 1.5, 2.25, 3.4, 5.1), width=.012, fall=-.05,
-                     arcs=.1, room=.22, rt=.9),
-    "Sog": dict(tone=95, chord=(1, 1.41, 2, 2.9, 4.3, 6), width=.09, fall=-1.2, arcs=.2,
-                size=1.3, room=.16, rt=.8),
+EMBER = dict(tone=170, chord=(1, 1.5, 2, 3, 4), width=.05, fall=-.5, arcs=.15)
+CRYSTAL = dict(tone=740, chord=(1, 1.5, 2.25, 3.4, 5.1), width=.012, fall=-.05, arcs=.1)
+UNDERTOW = dict(tone=95, chord=(1, 1.41, 2, 2.9, 4.3, 6), width=.09, fall=-1.2, arcs=.2)
+# Gegner und Bosse, vom Projektinhaber ausgesucht. body: Anteil des Steinkörpers.
+# glow: Anteil des Leuchtens. deep: größer und tiefer.
+FOE = BASE | EMBER | dict(drive=1.6, deep=1, body=.8, glow=.8)
+BOSS = BASE | EMBER | dict(drive=1.6, deep=1.6, body=1, glow=.8, room=.26, rt=1.0)
+
+# Vorschläge für den Dungeon: vier Arten in je vier Stärken.
+# mech: Stein und Metall. chime: Glocken, note ist ihr Grundton in Hz.
+STYLES = {
+    "Stein": EMBER | dict(mech=1, glow=.2, chime=.12, note=392),
+    "Glut": EMBER | dict(mech=.55, glow=1, chime=.25, note=330),
+    "Kristall": CRYSTAL | dict(mech=.35, glow=.6, chime=.8, note=587),
+    "Runen": UNDERTOW | dict(mech=.55, glow=.9, chime=.5, note=220),
 }
-# body: Anteil des Steinkörpers. glow: Anteil der Energie.
-BALANCE = {
-    "Mehr Stein": dict(body=1, glow=.4),
-    "Ausgewogen": dict(body=.8, glow=.8),
-    "Mehr Energie": dict(body=.4, glow=1.1),
-    "Groß und bedrohlich": dict(body=1, glow=.8, deep=1.6, room=.26, rt=1.0),
+# louder: Lautstärke in dB.
+STRENGTHS = {
+    "Dezent": dict(sub=.2, bright=.7, louder=-5),
+    "Ausgewogen": {},
+    "Kräftig": dict(sub=1.1, bright=1.25, drive=2.4, louder=2),
+    "Hallend": dict(room=.36, rt=1.7),
 }
 
 
@@ -500,7 +507,6 @@ def hurt(rng, p):
 
 
 
-
 # --- Benommen ---
 
 def daze(rng, n, low, ring):
@@ -699,12 +705,292 @@ def enemy_summon(rng, p):
     return out
 
 
+def enemy_spawn(rng, p):
+    """Teile fliegen zusammen und rasten ein."""
+    n = samples(.95)
+    out = crumble(rng, n, 45, lambda r: .62 * r.power(2.2), 350 / p["deep"], 2600 / p["deep"],
+                  False, .9) * .6 * p["body"]
+    out += energy(rng, n, p, p["tone"] / p["deep"], lambda t: np.minimum(1, t / .5) ** 2 * np.exp(
+        -np.maximum(0, t - .6) / .08), lambda t: -.6 + t) * p["glow"] * .5
+    place(out, stone(rng, samples(.3), 210 / p["deep"], .8, .001), .64, .7 * p["body"])
+    place(out, thud(rng, samples(.3), 120, 60, .05), .64, .3)
+    return out
+
+
+def enemy_wake(rng, p):
+    """Eine Statue bricht auf."""
+    n = samples(.8)
+    out = crumble(rng, n, 32, lambda r: .02 + r.exponential(.13), 500, 3400, False, .7) * .45
+    for at in (0, .07, .16):
+        place(out, stone(rng, samples(.3), rng.uniform(260, 420), 1, .0005), at, .5)
+    out += energy(rng, n, p, p["tone"] * .8, lambda t: np.minimum(1, t / .2) * np.exp(-t / .3),
+                  lambda t: -.5 + .9 * t) * p["glow"] * .6
+    return out
+
+
+def enemy_jump(rng, p):
+    """Abstoßen vom Boden, dann Luft."""
+    n = samples(.7)
+    out = np.zeros((n, 2))
+    place(out, stone(rng, samples(.3), 190 / p["deep"], .8, .001), 0, .5 * p["body"])
+    place(out, thud(rng, samples(.3), 130, 60 / p["deep"] ** .3, .05), 0, .5)
+    lift = paint(rng, n, lambda t, f: np.minimum(1, t / .06) * np.exp(-t / .2)
+                 * hump(f, (300 + 900 * t) / p["deep"] ** .5, .5))
+    out += norm(lift) * .7
+    return out
+
+
+def enemy_dig(rng, p):
+    """Verschwindet im Boden: Mahlen und Rieseln."""
+    n = samples(1.0)
+    grind = paint(rng, n, lambda t, f: np.minimum(1, t / .08) * np.exp(-t / .35)
+                  * (hump(f, 210 / p["deep"], .7) + .2 * hump(f, 1100, .8)))
+    out = norm(grind * flutter(rng, n, .6, 16)) * .8
+    out += crumble(rng, n, 70, lambda r: r.exponential(.25), 500, 3800, False, .8) * .45
+    return out
+
+
+def enemy_ward(rng, p):
+    """Ein Schutzband spannt sich."""
+    n = samples(.9)
+    out = energy(rng, n, p, p["tone"] * 1.8, lambda t: np.minimum(1, t / .12) * np.exp(-t / .28),
+                 lambda t: .5 * np.minimum(1, t / .25)) * p["glow"]
+    place(out, bell(rng, samples(.8), 520, .16), .1, .12)
+    return out
+
+
 CHARGE = 1.2
 # Lautstärke gegenüber einem Schwerttreffer, in dB.
 ENEMY = dict(charge=(enemy_charge, -13), swing=(enemy_swing, -4), bite=(enemy_bite, -9),
              shot=(enemy_shot, -4), lob=(enemy_lob, -3), slam=(enemy_slam, 0), blast=(enemy_blast, 2),
              dash=(enemy_dash, -5), beam=(enemy_beam, -10),
-             summon=(enemy_summon, -5))
+             summon=(enemy_summon, -5), spawn=(enemy_spawn, -13), wake=(enemy_wake, -8),
+             jump=(enemy_jump, -9), dig=(enemy_dig, -12), ward=(enemy_ward, -14))
+# Das macht kein Boss.
+NEVER_BOSS = ("bite", "wake", "ward")
+
+
+# --- Spieler ---
+
+def roll(rng, p):
+    """Steinkörper rollt sich ab, leise und weich."""
+    n = samples(.45)
+    out = norm(paint(rng, n, lambda t, f: np.exp(-((t - .09) / .075) ** 2)
+                     * hump(f, 330 + 500 * np.exp(-((t - .09) / .06) ** 2), .55))) * .6
+    for at, gain in ((.03, .3), (.1, .22), (.19, .4)):
+        place(out, stone(rng, samples(.2), rng.uniform(230, 330), .5, .0014), at, gain)
+    return out
+
+
+def footstep(weight):
+    def make(rng, p):
+        """Kleiner Steinfuß auf Steinboden."""
+        n = samples(.16)
+        out = stone(rng, n, rng.uniform(300, 380) / weight ** .5, .5, .0012) * .7
+        out += thud(rng, n, 140, 85, .02) * .3 * weight
+        grit = paint(rng, n, lambda t, f: np.exp(-((t - .012) / .014) ** 2) * hump(f, 2400, .8), 512)
+        return out + norm(grit) * .16
+    return make
+
+
+def death(rng, p):
+    """Der Golem zerfällt, zuletzt verlischt sein Kern."""
+    n = samples(1.9)
+    out = np.zeros((n, 2))
+    place(out, kill(rng, p | dict(size=1.15)), 0, .9)
+    out += energy(rng, n, FOE, 260, lambda t: np.minimum(1, t / .05) * np.exp(-t / .5),
+                  lambda t: -1.6 * t) * .5
+    at = .55
+    for i in range(4):
+        place(out, stone(rng, samples(.2), rng.uniform(260, 520), .7, .0008), at, .3 * .7 ** i)
+        at += rng.uniform(.09, .2)
+    return out
+
+
+def plink(rng, p):
+    """Pfeilspitze an der Mauer, der Schaft fällt."""
+    n = samples(.5)
+    out = np.zeros((n, 2))
+    place(out, steel(rng, n, 2300, .06, .0002), 0, .5)
+    place(out, stone(rng, n, 900, 1, .0003), 0, .45)
+    place(out, wood(rng, n, 520, .03), .004, .4)
+    place(out, wood(rng, n, 640, .02), rng.uniform(.17, .22), .16)
+    return out
+
+
+# --- Menü ---
+
+def click(rng, p):
+    """Eine kleine Steintaste rastet ein."""
+    n = samples(.25)
+    out = stone(rng, n, 520, .7, .0007) * .6
+    place(out, thud(rng, n, 190, 95, .025), 0, .5)
+    place(out, stone(rng, n, 760, .8, .0004), .035, .3)
+    place(out, bell(rng, n, 660, .05), .03, .12)
+    return out
+
+
+def fold(opening):
+    def make(rng, p):
+        """Der Luftzug des Ansturms, kurz: aufwärts beim Ausklappen, abwärts beim Einklappen."""
+        n = samples(.5)
+
+        def picture(t, f):
+            v = np.exp(-.5 * ((t - .15) / np.where(t < .15, .055, .085)) ** 2)
+            way = np.clip(t / .32, 0, 1)
+            center = 230 * 2 ** (1.5 * (way if opening else 1 - way))
+            return v * (hump(f, center, .38) + .45 * hump(f, center * 2.3, .7)) * (f / 500) ** -.6
+        return norm(paint(rng, n, picture) * flutter(rng, n, .15, 26))
+    return make
+
+
+# --- Dungeon ---
+
+def bell(rng, n, note, decay):
+    """Weiche Glocke aus Glas und Metall, leicht verstimmt."""
+    k = np.arange(1, 7)
+    x = modes(rng, n, note * np.array([1, 2.003, 3.01, 4.12, 5.43, 6.79]),
+              decay / k ** .8, np.array([1, .5, .32, .2, .12, .07]), .001)
+    return norm(x * np.minimum(1, times(n) / .004)[:, None])
+
+
+def chimes(rng, n, p, notes, decay):
+    """notes: Paare aus Sekunde und Halbtönen über dem Grundton."""
+    out = np.zeros((n, 2))
+    for at, step in notes:
+        place(out, bell(rng, n, p["note"] * 2 ** (step / 12), decay), at)
+    return norm(out) * p["chime"]
+
+
+def glowing(rng, n, p, pitch, loud, glide):
+    return energy(rng, n, p, p["tone"] * pitch, loud, glide) * p["glow"]
+
+
+def slab(rng, n, p, low, at, gain):
+    """Schwerer Stein setzt auf."""
+    out = np.zeros((n, 2))
+    place(out, stone(rng, n, low, p["bright"], .0014), at, gain * p["mech"])
+    place(out, thud(rng, n, 130, 52, .09), at, gain * p["sub"])
+    return out
+
+
+def scrape(rng, n, p, start, length, center):
+    """Stein schleift über Stein."""
+    x = paint(rng, n, lambda t, f: np.clip((t - start) / .04, 0, 1) * np.clip((start + length - t) / .05, 0, 1)
+              * (hump(f, center, .8) + .25 * hump(f, center * 5, .8)))
+    return norm(x * flutter(rng, n, .5, 30)) * p["mech"]
+
+
+def dungeon_swap(rng, p):
+    n = samples(.8)
+    out = np.zeros((n, 2))
+    place(out, wood(rng, n, 260, .03), 0, .4 * p["mech"])
+    draw = steel(rng, n, 1500, .16, .0006) * np.minimum(1, times(n) / .05)[:, None]
+    place(out, draw, .05, .3)
+    out += scrape(rng, n, p, .02, .12, 1900) * .25
+    out += glowing(rng, n, p, 2, lambda t: np.minimum(1, t / .08) * np.exp(-t / .14), lambda t: t) * .5
+    return out + chimes(rng, n, p, [(.1, 12)], .25) * .5
+
+
+def dungeon_gate_close(rng, p):
+    n = samples(1.1)
+    out = scrape(rng, n, p, 0, .2, 420) * .4
+    out += slab(rng, n, p, 150, .2, 1)
+    place(out, steel(rng, n, 520, .12), .2, .22 * p["mech"])
+    out += glowing(rng, n, p, 1.4, lambda t: np.minimum(1, t / .2) ** 2 * np.exp(-np.maximum(0, t - .2) / .2),
+                   lambda t: .7 - 1.2 * np.minimum(1, t / .3)) * .8
+    return out + chimes(rng, n, p, [(.2, -5), (.2, -12)], .3) * .7
+
+
+def dungeon_gate_open(rng, p):
+    n = samples(1.1)
+    out = slab(rng, n, p, 240, 0, .45)
+    out += scrape(rng, n, p, .04, .38, 520) * .4
+    out += glowing(rng, n, p, 1.2, lambda t: np.minimum(1, t / .03) * np.exp(-t / .3), lambda t: 1.3 * t) * .8
+    return out + chimes(rng, n, p, [(.04, 0), (.15, 7)], .35) * .7
+
+
+def dungeon_unlock(rng, p):
+    n = samples(1.4)
+    out = np.zeros((n, 2))
+    for at, low in ((0, 1300), (.11, 1050)):
+        place(out, steel(rng, n, low, .03), at, .3)
+        place(out, wood(rng, n, low / 3, .012), at, .3)
+    out += slab(rng, n, p, 180, .26, .9)
+    out += scrape(rng, n, p, .34, .4, 380) * .35
+    out += glowing(rng, n, p, 1.5, lambda t: np.clip((t - .24) / .04, 0, 1) * np.exp(-np.maximum(0, t - .28) / .35),
+                   lambda t: np.maximum(0, t - .26)) * .8
+    return out + chimes(rng, n, p, [(.28, 0), (.4, 7), (.52, 12)], .5) * .9
+
+
+def dungeon_key(rng, p):
+    n = samples(1.2)
+    out = crumble(rng, n, 9, lambda r: r.uniform(0, .16), 1800, 5200, True, .5) * .3
+    out += glowing(rng, n, p, 2.5, lambda t: np.minimum(1, t / .03) * np.exp(-t / .25), lambda t: .8 * t) * .5
+    # Auch die steinerne Fassung braucht hier etwas Klang.
+    return out + chimes(rng, n, p | dict(chime=max(.4, p["chime"])), [(.02, 7), (.12, 12), (.22, 19)], .45)
+
+
+def dungeon_heal(rng, p):
+    n = samples(1.4)
+    out = glowing(rng, n, p, 1.5, lambda t: np.minimum(1, t / .15) * np.exp(-t / .4), lambda t: .6 * np.minimum(1, t / .5))
+    out += norm(paint(rng, n, lambda t, f: np.exp(-((t - .18) / .13) ** 2) * hump(f, 300 + 700 * t, .6))) * .4
+    return out + chimes(rng, n, p | dict(chime=max(.3, p["chime"])), [(.05, 0), (.13, 4), (.21, 7)], .6) * .8
+
+
+def dungeon_wave(rng, p):
+    n = samples(1.5)
+    out = glowing(rng, n, p, .8, lambda t: np.minimum(1, t / .4) ** 2 * np.exp(-np.maximum(0, t - .4) / .3),
+                  lambda t: -.7 + 1.2 * np.minimum(1, t / .4))
+    out += slab(rng, n, p, 110, .4, .9)
+    out += crumble(rng, n, 18, lambda r: .42 + r.exponential(.12), 350, 2200) * .25 * p["mech"]
+    return out + chimes(rng, n, p, [(.4, -12), (.4, -11)], .6) * .7
+
+
+def dungeon_cleared(rng, p):
+    n = samples(2.0)
+    out = slab(rng, n, p, 170, 0, .6)
+    out += glowing(rng, n, p, 1.2, lambda t: np.minimum(1, t / .1) * np.exp(-t / .6), lambda t: .25 * np.minimum(1, t)) * .8
+    return out + chimes(rng, n, p | dict(chime=max(.35, p["chime"])), [(.05, 0), (.17, 7), (.29, 12), (.29, 16)], .9)
+
+
+def dungeon_portal(rng, p):
+    n = samples(2.4)
+    out = glowing(rng, n, p, 1, lambda t: np.minimum(1, t / .9) ** 1.6 * np.exp(-np.maximum(0, t - .9) / .45),
+                  lambda t: -1 + 1.3 * np.minimum(1, t / .9))
+    whirl = paint(rng, n, lambda t, f: np.minimum(1, t / .9) * np.exp(-np.maximum(0, t - .9) / .4)
+                  * hump(f, 420 * 2 ** (.4 * np.sin(2 * np.pi * 2.2 * t)), .4))
+    out += norm(whirl) * .5
+    out += slab(rng, n, p, 140, .9, .5)
+    return out + chimes(rng, n, p, [(.9, 0), (.98, 7), (1.06, 14)], .9) * .8
+
+
+def dungeon_teleport_out(rng, p):
+    """Der Golem löst sich in 0,7 Sekunden auf."""
+    n = samples(1.1)
+    out = glowing(rng, n, p, 1.3, lambda t: np.minimum(1, t / .5) ** 1.3 * np.exp(-np.maximum(0, t - .55) / .1),
+                  lambda t: 2.2 * np.minimum(1, t / .7) ** 1.5)
+    out += norm(paint(rng, n, lambda t, f: np.minimum(1, t / .55) ** 2 * np.exp(-np.maximum(0, t - .6) / .07)
+                      * hump(f, 300 * 2 ** (3 * np.minimum(1, t / .7)), .5))) * .5
+    out += crumble(rng, n, 50, lambda r: .7 * r.random(), 1500, 6500, p["chime"] > .4, .9) * .22
+    return out + chimes(rng, n, p, [(.1 * i, 5 * i) for i in range(6)], .2) * .4
+
+
+def dungeon_teleport_in(rng, p):
+    """Und setzt sich wieder zusammen."""
+    n = samples(1.3)
+    out = glowing(rng, n, p, 1.3, lambda t: np.minimum(1, t / .04) * np.exp(-t / .35),
+                  lambda t: 2 * np.exp(-t / .22))
+    out += crumble(rng, n, 45, lambda r: .62 * r.power(1.6), 900, 4500, p["chime"] > .4, .9) * .25
+    out += slab(rng, n, p, 260, .66, .6)
+    return out + chimes(rng, n, p, [(.12 * i, 24 - 6 * i) for i in range(5)], .25) * .4
+
+
+DUNGEON = dict(swap=(dungeon_swap, -10), gate_close=(dungeon_gate_close, -4),
+               gate_open=(dungeon_gate_open, -7), unlock=(dungeon_unlock, -5), key=(dungeon_key, -8),
+               heal=(dungeon_heal, -8), wave=(dungeon_wave, -5), cleared=(dungeon_cleared, -5),
+               portal=(dungeon_portal, -6), teleport_out=(dungeon_teleport_out, -6),
+               teleport_in=(dungeon_teleport_in, -6))
 
 
 # --- Alles zusammen ---
@@ -741,12 +1027,22 @@ def weapon_sound(kind, name, take):
 
 # Klang, Regler, Lautstärke gegenüber einem Schwerttreffer in dB.
 EVENTS = dict(kill=(kill, HARD, 2), hurt=(hurt, HARD, 2), crash=(crash, HARD, 2),
-              stun=(stun, BASE | dict(room=.14), -4), rush=(rush, BASE | dict(size=1.2), -6))
+              stun=(stun, BASE | dict(room=.14), -4), rush=(rush, BASE | dict(size=1.2), -6),
+              roll=(roll, BASE, -14), step=(footstep(1), BASE, -20), run=(footstep(1.5), BASE, -17),
+              death=(death, HARD, 2), plink=(plink, BASE, -11), click=(click, BASE | dict(room=.05), -9),
+              menu_open=(fold(True), BASE, -11), menu_close=(fold(False), BASE, -11))
 
 
 def event_sound(name, take):
     make, p, level = EVENTS[name]
     return finish(make(seeded("hard", name, take), p), p, level)
+
+
+def enemy_sound(who, name, take):
+    make, level = ENEMY[name]
+    p = dict(enemy=FOE, boss=BOSS)[who]
+    rng = generator("Glut", dict(enemy=2, boss=4)[who], name, take)
+    return finish(make(rng, p), p, level, 0 if name == "charge" else 1)
 
 
 def pick(names, wanted):
@@ -760,42 +1056,44 @@ def pick(names, wanted):
 def make_game(wanted):
     import soundfile
     GAME.mkdir(parents=True, exist_ok=True)
-    names = [f"{kind}_{weapon}" for weapon in WEAPONS for kind in ("attack", "hit", "block")]
-    for name in pick(names + list(EVENTS), wanted):
+    makers = {f"{kind}_{weapon}": (weapon_sound, kind, weapon)
+              for weapon in WEAPONS for kind in ("attack", "hit", "block")}
+    makers |= {name: (event_sound, name) for name in EVENTS}
+    makers |= {f"{who}_{name}": (enemy_sound, who, name) for who in ("enemy", "boss") for name in ENEMY
+               if who == "enemy" or name not in NEVER_BOSS}
+    for name in pick(list(makers), wanted):
+        make, *key = makers[name]
         for take in range(1, TAKES + 1):
-            x = event_sound(name, take) if name in EVENTS else weapon_sound(*name.split("_"), take)
-            soundfile.write(GAME / f"{name}_{take}.ogg", x, SR, format="OGG", subtype="VORBIS")
+            soundfile.write(GAME / f"{name}_{take}.ogg", make(*key, take), SR, format="OGG", subtype="VORBIS")
 
 
-def make_proposals(wanted):
-    chosen = pick(list(ENEMY), wanted)
+def make_dungeon(wanted):
+    chosen = pick(list(DUNGEON), wanted)
     started = time.time()
-    index = []
-    for i, (title, tint) in enumerate(ENERGY.items(), 1):
-        for j, balance in enumerate(BALANCE.values(), 1):
+    for i, (title, style) in enumerate(STYLES.items(), 1):
+        for j, strength in enumerate(STRENGTHS.values(), 1):
             folder = PROPOSALS / str(i) / str(j)
             folder.mkdir(parents=True, exist_ok=True)
-            p = BASE | dict(deep=1, drive=1.6) | tint | balance
+            p = BASE | dict(drive=1.5, room=.16, rt=.8, louder=0) | style | strength
             for name in chosen:
-                make, level = ENEMY[name]
+                make, level = DUNGEON[name]
                 for take in range(1, TAKES + 1):
-                    x = finish(make(generator(title, j, name, take), p), p, level,
-                               0 if name == "charge" else 1)
+                    x = finish(make(generator(title, name, take), p), p, level + p["louder"])
                     with wave.open(str(folder / f"{name}_{take}.wav"), "wb") as file:
                         file.setnchannels(2)
                         file.setsampwidth(2)
                         file.setframerate(SR)
                         file.writeframes((x * 32767).astype("<i2").tobytes())
-        index.append(dict(title=title, variations=list(BALANCE)))
         print(f"{title} fertig nach {time.time() - started:.0f} s", flush=True)
     if wanted and not (PROPOSALS / "index.json").exists():
         return
     # Zuletzt, daran erkennt start.sh, dass alles da ist.
+    index = [dict(title=title, variations=list(STRENGTHS)) for title in STYLES]
     (PROPOSALS / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
 
 
 def main():
-    jobs = dict(spiel=make_game, gegner=make_proposals)
+    jobs = dict(spiel=make_game, dungeon=make_dungeon)
     if len(sys.argv) < 2 or sys.argv[1] not in jobs:
         sys.exit(f"Aufruf: python3 tools/make_sounds.py {'|'.join(jobs)} [Name ...]")
     try:

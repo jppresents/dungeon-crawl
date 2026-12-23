@@ -62,21 +62,18 @@ Nächstes wichtig ist.
 
 ### Sound und Musik
 
-- Sounds der Gegnerangriffe: Vorschlag aussuchen (`./start.sh sounds`) und einbauen
-- Kampfsounds am Handy im Browser prüfen
-- Noch ohne Sound:
-  - Spieler: Rolle, Schritte und Rennen, Tod, Waffe tauschen, Pfeil trifft die Wand
-  - Gegner: Erscheinen, Erwachen des Schläfers, Absprung, Graben, Schutz des Wächtersteins
-  - Dungeon: Gitter schließen und öffnen, Schloss öffnen, Schlüssel und Kern einsammeln,
-    neue Welle, Raum geschafft, Portal erscheint, Teleport
-  - Oberfläche: Knöpfe, Karte, "Geschafft" und "Besiegt"
-- Musik für Menü, Dungeon und Bosse
+- Sounds im Dungeon: Vorschlag aussuchen (`./start.sh sounds`) und einbauen (Waffe tauschen,
+  Gitter, Schloss, Schlüssel, Kern, neue Welle, Raum geschafft, Portal, Teleport)
+- Sounds am Handy im Browser prüfen
+- **Jingles**: "Geschafft" und "Besiegt" als kurze Musik
+- **Musik** für Menü, Dungeon und Bosse
 - Zu klären: Quelle und Stil der Musik?
 
 ### Technik
 
 - Speichern: Ein Neuladen der Seite verliert den Fortschritt. Vorschlag: nach
   jedem Raum automatisch speichern, nur Daten und Seed, mit Versionsnummer.
+- **Zurück zum Hauptmenü** aus dem laufenden Spiel. Wie, ist noch offen.
 - Menü, um Kamerawackeln und Blitzen abzuschalten (Schalter in `game_feel.gd`)
 - Auf dem iPhone testen
 - Bildrate auf dem Handy über längere Zeit prüfen, vor allem mit Licht

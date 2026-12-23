@@ -1,53 +1,37 @@
 extends SceneTree
-## Aufruf: ./start.sh sounds
-## Vergleicht die Vorschläge für Gegnerangriffe aus tools/make_sounds.py im Test Modus.
-## F1 bis F4 wählt die Energie, 1 bis 4 die Gewichtung, Q und E den Gegner.
-## Der Spieler verliert dabei kein Leben.
+## Aufruf: ./start.sh sounds [Levelnummer]
+## Vergleicht die Vorschläge für Dungeon-Sounds aus tools/make_sounds.py in einem echten
+## Dungeon. Q und E wählt das Ereignis, F1 bis F4 die Art, 1 bis 4 die Stärke. Jeder Wechsel
+## ist gleich zu hören. Beim Beenden steht die Auswahl im Terminal.
+## Der Miniboss ist besiegt, damit neben dem Start schon ein Portal steht. Der Spieler
+## verliert kein Leben.
 
-## Greift nicht an.
-const SILENT: Array[StringName] = [&"warden"]
-
-var _demo := EnemySoundDemo.new()
-var _names: Array[StringName] = []
-var _chosen := 0
+var _demo := DungeonSoundDemo.new()
 
 
 func _initialize() -> void:
 	if not _demo.load_index():
-		printerr("Keine Sounds gefunden. Erst python3 tools/make_sounds.py gegner aufrufen.")
+		printerr("Keine Sounds gefunden. Erst python3 tools/make_sounds.py dungeon aufrufen.")
 		quit(1)
 		return
-	for name in EnemyRoster.TITLES:
-		if name not in SILENT:
-			_names.append(name)
-	for boss in BossRoster.bodies():
-		_names.append(BossRoster.mini(boss))
-	_demo.enemy_step.connect(_step)
 	root.add_child.call_deferred(_demo)
 	scene_changed.connect(_set_up)
-	_choose()
-	change_scene_to_file.call_deferred("res://levels/combat_room.tscn")
+	_start.call_deferred()
 
 
-func _choose() -> void:
-	var name := _names[_chosen]
-	CombatRoom.is_choosing = false
-	if BossRoster.has(name):
-		CombatRoom.encounter = CombatRoom.Encounter.MINIBOSS
-		CombatRoom.boss = name
-	else:
-		CombatRoom.encounter = CombatRoom.Encounter.SINGLE
-		CombatRoom.single = name
-	_demo.title = EnemyRoster.title(name)
-
-
-func _step(step: int) -> void:
-	_chosen = posmod(_chosen + step, _names.size())
-	_choose()
-	reload_current_scene()
+func _start() -> void:
+	var args := OS.get_cmdline_user_args()
+	Dungeon.start_new(args[0].to_int() if args else randi_range(1, Dungeon.MAX_SEED))
+	Dungeon.run.miniboss_beaten = true
+	change_scene_to_file("res://levels/dungeon/dungeon.tscn")
 
 
 func _set_up() -> void:
-	var room := current_scene as CombatRoom
-	if room:
-		room.player.hurt.connect(func() -> void: room.player.health = room.player.max_health)
+	var dungeon := current_scene as Dungeon
+	if dungeon == null:
+		return
+	_demo.follow(dungeon)
+	var player := dungeon.player
+	# Ein Leben fehlt immer, sonst ließen sich die Kerne nicht einsammeln.
+	player.health = player.max_health - 1
+	player.hurt.connect(func() -> void: player.health = player.max_health - 1)

@@ -62,12 +62,14 @@ func _input(event: InputEvent) -> void:
 func open() -> void:
 	is_open = true
 	get_tree().paused = true
+	UiSounds.fold(true)
 	_animate(1.0, OPEN_TIME, Tween.TRANS_BACK)
 
 
 ## Das Spiel läuft erst weiter, wenn die Karte die Sicht wieder freigibt.
 func close() -> void:
 	is_open = false
+	UiSounds.fold(false)
 	_animate(0.0, CLOSE_TIME, Tween.TRANS_CUBIC)
 	_tween.tween_callback(func() -> void: get_tree().paused = false)
 
