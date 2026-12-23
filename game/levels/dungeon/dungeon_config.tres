@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DungeonConfig" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="DungeonConfig" load_steps=48 format=3]
 
 [ext_resource type="Script" path="res://levels/dungeon/dungeon_config.gd" id="config"]
 [ext_resource type="Script" path="res://levels/dungeon/room_template.gd" id="template"]
@@ -13,9 +13,42 @@
 [ext_resource type="Resource" path="res://levels/dungeon/templates/item_alcove.tres" id="item_alcove"]
 [ext_resource type="Resource" path="res://levels/dungeon/templates/miniboss.tres" id="miniboss"]
 [ext_resource type="Resource" path="res://levels/dungeon/templates/boss.tres" id="boss"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_bastion.tres" id="combat_bastion"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_pinwheel.tres" id="combat_pinwheel"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_blocks.tres" id="combat_blocks"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_gallery.tres" id="combat_gallery"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_ring.tres" id="combat_ring"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/combat_winding.tres" id="combat_winding"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/travel_zigzag.tres" id="travel_zigzag"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/travel_alleys.tres" id="travel_alleys"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/travel_ruins.tres" id="travel_ruins"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/item_vault.tres" id="item_vault"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/item_shrine.tres" id="item_shrine"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/miniboss_ruin.tres" id="miniboss_ruin"]
+[ext_resource type="Resource" path="res://levels/dungeon/templates/boss_hall.tres" id="boss_hall"]
+[ext_resource type="Script" path="res://levels/dungeon/dungeon_tier.gd" id="tier"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_01.tres" id="tier_01"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_02.tres" id="tier_02"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_03.tres" id="tier_03"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_04.tres" id="tier_04"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_05.tres" id="tier_05"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_06.tres" id="tier_06"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_07.tres" id="tier_07"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_08.tres" id="tier_08"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_09.tres" id="tier_09"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_10.tres" id="tier_10"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_11.tres" id="tier_11"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_12.tres" id="tier_12"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_13.tres" id="tier_13"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_14.tres" id="tier_14"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_15.tres" id="tier_15"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_16.tres" id="tier_16"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_17.tres" id="tier_17"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_18.tres" id="tier_18"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_19.tres" id="tier_19"]
+[ext_resource type="Resource" path="res://levels/dungeon/tiers/tier_20.tres" id="tier_20"]
 
 [resource]
 script = ExtResource("config")
-min_rooms = 6
-max_rooms = 8
-templates = Array[ExtResource("template")]([ExtResource("start"), ExtResource("travel_hall"), ExtResource("travel_columns"), ExtResource("travel_court"), ExtResource("combat_four"), ExtResource("combat_diagonal"), ExtResource("combat_wide"), ExtResource("item_chamber"), ExtResource("item_alcove"), ExtResource("miniboss"), ExtResource("boss")])
+templates = Array[ExtResource("template")]([ExtResource("start"), ExtResource("travel_hall"), ExtResource("travel_columns"), ExtResource("travel_court"), ExtResource("combat_four"), ExtResource("combat_diagonal"), ExtResource("combat_wide"), ExtResource("item_chamber"), ExtResource("item_alcove"), ExtResource("miniboss"), ExtResource("boss"), ExtResource("combat_bastion"), ExtResource("combat_pinwheel"), ExtResource("combat_blocks"), ExtResource("combat_gallery"), ExtResource("combat_ring"), ExtResource("combat_winding"), ExtResource("travel_zigzag"), ExtResource("travel_alleys"), ExtResource("travel_ruins"), ExtResource("item_vault"), ExtResource("item_shrine"), ExtResource("miniboss_ruin"), ExtResource("boss_hall")])
+tiers = Array[ExtResource("tier")]([ExtResource("tier_01"), ExtResource("tier_02"), ExtResource("tier_03"), ExtResource("tier_04"), ExtResource("tier_05"), ExtResource("tier_06"), ExtResource("tier_07"), ExtResource("tier_08"), ExtResource("tier_09"), ExtResource("tier_10"), ExtResource("tier_11"), ExtResource("tier_12"), ExtResource("tier_13"), ExtResource("tier_14"), ExtResource("tier_15"), ExtResource("tier_16"), ExtResource("tier_17"), ExtResource("tier_18"), ExtResource("tier_19"), ExtResource("tier_20")])

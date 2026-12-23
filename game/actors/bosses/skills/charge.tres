@@ -20,4 +20,4 @@ data = SubResource("attack")
 cooldown = 3.5
 distance = 210.0
 needs_aim = true
-needs_sight = true
+needs_path = true

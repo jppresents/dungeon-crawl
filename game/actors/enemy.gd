@@ -14,6 +14,8 @@ const ACTOR_LAYERS := 0b110
 const WARD_TIME := 0.12
 ## So weit schaut [method steer] nach Hindernissen.
 const FEELER := 20.0
+## So oft sucht [method approach] einen neuen Weg.
+const PATH_TIME := 0.2
 const STEER_ANGLES: Array[float] = [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1]
 
 ## Höchste Lebens- und Schadensstufe.
@@ -34,6 +36,8 @@ const TIER_PACE := 0.1
 
 ## Fläche des Raums. Wer springt, landet darin. Leer heißt unbegrenzt.
 var arena := Rect2()
+## Hindernisse des Raums. Ohne sie weicht der Gegner nur aus, was direkt vor ihm steht.
+var nav: RoomNav
 
 var _cooldown_left := 0.0
 var _stagger_left := 0.0
@@ -42,6 +46,9 @@ var _stun_left := 0.0
 var _ward_left := 0.0
 ## Drehsinn beim Umkreisen.
 var _side := 1.0
+## Nächste Ecke auf dem Weg um Hindernisse herum.
+var _corner := Vector2.ZERO
+var _path_left := 0.0
 
 
 func _ready() -> void:
@@ -134,6 +141,7 @@ func _physics_process(delta: float) -> void:
 	_stagger_left = maxf(0.0, _stagger_left - delta)
 	_stun_left = maxf(0.0, _stun_left - delta)
 	_ward_left = maxf(0.0, _ward_left - delta)
+	_path_left = maxf(0.0, _path_left - delta)
 	var was_attacking := attack.is_running()
 	advance(_wanted_velocity(), delta)
 	if was_attacking and not attack.is_running():
@@ -176,6 +184,27 @@ func _blocks(_from: Vector2) -> bool:
 	return false
 
 
+## Richtung zu [param point], um alle Hindernisse des Raums herum.
+func approach(point: Vector2) -> Vector2:
+	if nav == null:
+		return steer(point - global_position)
+	if nav.is_straight_free(global_position, point, radius):
+		_path_left = 0.0
+		return global_position.direction_to(point)
+	if _path_left <= 0.0 or global_position.distance_to(_corner) < 3.0:
+		_path_left = PATH_TIME
+		_corner = nav.next_corner(global_position, point, radius)
+	return global_position.direction_to(_corner)
+
+
+## Lässt sich [param point] geradeaus anlaufen? Anders als bei
+## [method Actor.has_clear_line] zählen auch Brüstungen.
+func has_clear_path(point: Vector2) -> bool:
+	var ray := PhysicsRayQueryParameters2D.create(
+		global_position, point, Projectile.WALL_MASK | LOW_OBSTACLES)
+	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+
+
 ## Weicht Wänden und Säulen aus, die [param direction] im Weg stehen.
 func steer(direction: Vector2) -> Vector2:
 	var space := get_world_2d().direct_space_state
@@ -189,8 +218,11 @@ func steer(direction: Vector2) -> Vector2:
 	return direction.normalized()
 
 
-## Richtung einer Bahn um [param target] im Abstand [param orbit]. Kehrt an Wänden um.
+## Richtung einer Bahn um [param target] im Abstand [param orbit]. Kehrt an Wänden um
+## und kommt erst heran, wenn etwas dazwischen steht.
 func circle_around(target: Actor, orbit: float) -> Vector2:
+	if not has_clear_path(target.global_position):
+		return approach(target.global_position)
 	var distance := global_position.distance_to(target.global_position)
 	var around := facing.orthogonal() * _side + facing * clampf((distance - orbit) / 20.0, -1.5, 1.5)
 	var way := steer(around)
@@ -199,12 +231,17 @@ func circle_around(target: Actor, orbit: float) -> Vector2:
 	return way
 
 
-## Nächster Punkt, der ganz im Raum liegt.
+## Nächster Punkt, der im Raum liegt. Hindernisse zählen nicht.
 func inside(point: Vector2) -> Vector2:
 	if not arena.has_area():
 		return point
 	var room := arena.grow(-radius)
 	return point.clamp(room.position, room.end)
+
+
+## Nächster Punkt, an dem dieser Gegner stehen kann, auch neben Hindernissen.
+func standing_spot(point: Vector2) -> Vector2:
+	return nav.free_spot(inside(point), radius) if nav else inside(point)
 
 
 func spawn(scene: PackedScene, at: Vector2) -> Enemy:
@@ -213,8 +250,9 @@ func spawn(scene: PackedScene, at: Vector2) -> Enemy:
 
 ## Setzt einen fertigen Gegner in den Raum. Er erbt die Stufen.
 func bring(enemy: Enemy, at: Vector2) -> Enemy:
-	enemy.position = inside(at)
 	enemy.arena = arena
+	enemy.nav = nav
+	enemy.position = enemy.standing_spot(at)
 	enemy.health_tier = health_tier
 	enemy.damage_tier = damage_tier
 	enemy.collision_mask |= collision_mask & ~ACTOR_LAYERS

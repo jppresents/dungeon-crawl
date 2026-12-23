@@ -9,12 +9,12 @@ var landing := Vector2.ZERO
 
 
 func begin(boss: Boss, target: Actor) -> void:
-	landing = boss.inside(target.global_position)
+	landing = boss.standing_spot(target.global_position)
 
 
 func while_attacking(boss: Boss, target: Actor) -> void:
 	if boss.attack.phase == AttackRunner.Phase.WINDUP and not hides(boss):
-		landing = boss.inside(target.global_position)
+		landing = boss.standing_spot(target.global_position)
 
 
 func hides(boss: Boss) -> bool:

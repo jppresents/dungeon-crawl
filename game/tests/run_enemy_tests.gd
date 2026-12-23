@@ -43,9 +43,20 @@ func _open_room() -> void:
 func put(name: StringName, offset: Vector2) -> Enemy:
 	var foe := EnemyRoster.create(name, CENTER + offset)[0]
 	foe.arena = Rect2(Vector2.ZERO, CombatRoom.SIZE)
+	foe.nav = room._nav
 	room._register(foe)
 	player.get_parent().add_child(foe)
 	return foe
+
+
+## Stellt eine Wand oder Brüstung in den Raum und in die Wegfindung.
+func build_wall(box: Rect2, is_low := false) -> void:
+	var body := StaticBody2D.new()
+	if is_low:
+		body.collision_layer = Actor.LOW_OBSTACLES
+	DungeonRoom.add_box(body, box)
+	player.get_parent().add_child(body)
+	room._nav.add_box(box)
 
 
 func hit(damage := 1) -> AttackData:
@@ -66,6 +77,60 @@ func children(type: Variant) -> Array[Node]:
 func foes() -> Array[Node]:
 	return get_nodes_in_group("enemies").filter(
 		func(foe: Enemy) -> bool: return not foe.is_dead())
+
+
+## Zwischen beiden steht eine lange Wand. Wer angreift, muss einen Weg herum finden.
+func test_enemy_type_all_get_around_walls() -> void:
+	for name in EnemyRoster.TITLES:
+		# Der Wächterstein greift nicht an, der Strahler steht fest.
+		if name in [&"warden", &"beamer"]:
+			continue
+		await _open_room()
+		build_wall(Rect2(CENTER.x + 40, CENTER.y - 90, 16, 180))
+		put(name, Vector2(100, 0))
+		var before := player.health
+		check(await until(func() -> bool:
+			player.global_position = CENTER
+			player.facing = Vector2.LEFT
+			return player.health < before, 1500), "%s kommt um die Wand herum" % name)
+
+
+## Durch eine Wand trifft niemand, über eine Brüstung schon.
+func test_enemy_type_walls_stop_hits() -> void:
+	for is_low: bool in [false, true]:
+		await _open_room()
+		build_wall(Rect2(CENTER.x + 7, CENTER.y - 90, 8, 180), is_low)
+		var foe := put(&"melee", Vector2(23, 0))
+		foe.set_physics_process(false)
+		player.press_attack()
+		player.facing = Vector2.RIGHT
+		await until(func() -> bool: return false, 40)
+		check((foe.health < foe.max_health) == is_low, "Schwert %s" % ("über Brüstung" if is_low else "an Wand"))
+		check(foe.can_reach(player) == is_low, "Gegner ebenso")
+		check(not foe.has_clear_path(player.global_position), "beide versperren den Weg")
+
+
+func test_enemy_type_wall_stops_shockwave() -> void:
+	for blocked: bool in [true, false]:
+		await _open_room()
+		if blocked:
+			build_wall(Rect2(CENTER.x + 20, CENTER.y - 90, 16, 180))
+		var wave := Shockwave.new()
+		wave.data = load("res://actors/stomper/stomp.tres")
+		wave.target_group = &"player"
+		wave.position = CENTER + Vector2(60, 0)
+		player.get_parent().add_child(wave)
+		var before := player.health
+		await until(func() -> bool: return not is_instance_valid(wave), 300)
+		check((player.health == before) == blocked, "Welle %s" % ("endet an der Wand" if blocked else "trifft"))
+
+
+func test_enemy_type_jumper_lands_beside_walls() -> void:
+	build_wall(Rect2(CENTER.x + 8, CENTER.y - 40, 16, 80))
+	var foe := put(&"jumper", Vector2(100, 0)) as Jumper
+	check(await until(func() -> bool: return foe.is_airborne(), 300), "springt über die Wand")
+	check(await until(func() -> bool: return not foe.is_airborne(), 300), "landet")
+	check(room._nav.is_free(foe.global_position, foe.radius - 1.5), "steht nicht in der Wand")
 
 
 ## Jeder kündigt seinen Angriff an und trifft jemanden, der einfach stehen bleibt.
@@ -179,6 +244,26 @@ func test_enemy_type_beamer() -> void:
 	player.global_position = CombatRoom.PILLARS[0] + Vector2(-60, 0)
 	await until(in_phase(second, Phase.RECOVERY))
 	check(player.health == 50, "Säule hält den Strahl auf")
+
+
+## Wer im Strahl stehen bleibt, wird nach jeder Unverwundbarkeit erneut getroffen.
+func check_beam_hits_again(foe: Enemy) -> void:
+	check(await until(in_phase(foe, Phase.ACTIVE)), "strahlt")
+	var hits: Array[int] = []
+	var tick := 0
+	while foe.attack.phase == Phase.ACTIVE:
+		var before := player.health
+		await physics_frame
+		tick += 1
+		if player.health < before:
+			hits.append(tick)
+	check(hits.size() >= 2, "derselbe Strahl trifft mehrmals: %s" % [hits])
+	for i in range(1, hits.size()):
+		check(hits[i] - hits[i - 1] >= roundi(player.hurt_invulnerability * 60), "nicht während der Unverwundbarkeit")
+
+
+func test_enemy_type_beamer_hits_again() -> void:
+	await check_beam_hits_again(put(&"beamer", Vector2(100, 0)))
 
 
 func test_enemy_type_stomper() -> void:

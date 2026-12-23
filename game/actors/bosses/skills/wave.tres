@@ -20,3 +20,4 @@ title = "Ringwelle"
 data = SubResource("attack")
 cooldown = 3.0
 distance = 105.0
+needs_sight = true

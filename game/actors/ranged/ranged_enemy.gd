@@ -21,13 +21,10 @@ func _decide(target: Actor) -> Vector2:
 	if clear and distance <= max_distance and _cooldown_left <= 0.0:
 		start_attack(facing)
 		return Vector2.ZERO
-	if not clear:
-		# Schräg gehen, um hinter der Säule hervorzukommen.
-		return facing.rotated(PI / 4) * speed
-	if distance > max_distance:
-		return facing * speed
+	if not clear or distance > max_distance:
+		return approach(target.global_position) * speed
 	if distance < min_distance:
-		return -facing * speed
+		return steer(-facing) * speed
 	return Vector2.ZERO
 
 

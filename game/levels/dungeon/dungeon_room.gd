@@ -6,8 +6,8 @@ extends Node2D
 signal cleared
 signal wave_started
 
-## Hält nur Gegner auf. So bleiben sie im Raum und brauchen keine Wegfindung
-## durch Türen, während Spieler und Schüsse durchkommen.
+## Hält nur Gegner auf. So bleiben sie im Raum und ihre Wegfindung muss keine
+## Türen kennen, während Spieler und Schüsse durchkommen.
 const ENEMY_BARRIER := 1 << 3
 const WAVE_PAUSE := 0.8
 
@@ -20,6 +20,8 @@ var actors: Node2D
 var is_cleared := false
 var is_fighting := false
 var wave := 0
+## Wegfindung, gemeinsam für alle Gegner im Raum.
+var nav: RoomNav
 
 var _gates: Array[Door] = []
 var _enemies: Array[Enemy] = []
@@ -29,7 +31,9 @@ var _alive := 0
 func _ready() -> void:
 	position = plan.center
 	visible = false
+	nav = plan.template.build_nav(plan.center)
 	_build_walls()
+	_build_low_obstacles()
 	_build_doorways()
 	add_child(DungeonRoomView.new())
 	if plan.waves.is_empty():
@@ -85,9 +89,11 @@ func _spawn(group: Array, awake: bool) -> void:
 	_enemies.clear()
 	_alive = 0
 	for i in group.size():
-		for enemy in EnemyRoster.create(group[i], plan.center + spawns[i]):
+		for enemy in EnemyRoster.create(group[i], plan.center + spawns[i],
+				plan.health_tier, plan.damage_tier):
 			enemy.collision_mask |= ENEMY_BARRIER
 			enemy.arena = plan.rect()
+			enemy.nav = nav
 			_register(enemy)
 			actors.add_child(enemy)
 			enemy.set_physics_process(awake)
@@ -132,12 +138,19 @@ func _build_walls() -> void:
 			var center := middle + along * side * (reach + gap) / 2.0
 			add_box(body, Rect2(center - size / 2.0, size))
 	for pillar in plan.template.pillars:
-		var circle := CircleShape2D.new()
-		circle.radius = plan.template.pillar_radius
-		var node := CollisionShape2D.new()
-		node.shape = circle
-		node.position = pillar
-		body.add_child(node)
+		_add_circle(body, pillar, plan.template.pillar_radius)
+	for lantern in plan.template.lanterns:
+		_add_circle(body, lantern, RoomTemplate.LANTERN_RADIUS)
+	for wall in plan.template.walls:
+		add_box(body, wall)
+	add_child(body)
+
+
+func _build_low_obstacles() -> void:
+	var body := StaticBody2D.new()
+	body.collision_layer = Actor.LOW_OBSTACLES
+	for box in plan.template.low_walls:
+		add_box(body, box)
 	add_child(body)
 
 
@@ -156,6 +169,15 @@ func _build_doorways() -> void:
 			_gates.append(gate)
 			add_child(gate)
 	add_child(barrier)
+
+
+func _add_circle(body: StaticBody2D, at: Vector2, radius: float) -> void:
+	var circle := CircleShape2D.new()
+	circle.radius = radius
+	var node := CollisionShape2D.new()
+	node.shape = circle
+	node.position = at
+	body.add_child(node)
 
 
 static func add_box(body: StaticBody2D, box: Rect2) -> void:

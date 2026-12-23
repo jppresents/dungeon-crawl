@@ -41,15 +41,15 @@ func _physics_process(delta: float) -> void:
 func _decide(target: Actor) -> Vector2:
 	if _cooldown_left <= 0.0 \
 			and global_position.distance_to(target.global_position) <= jump_range:
-		landing = inside(target.global_position)
+		landing = standing_spot(target.global_position)
 		start_attack(facing)
 		return Vector2.ZERO
-	return steer(facing) * speed
+	return approach(target.global_position) * speed
 
 
 func _while_attacking(target: Actor) -> void:
 	if attack.phase == AttackRunner.Phase.WINDUP and not is_airborne():
-		landing = inside(target.global_position)
+		landing = standing_spot(target.global_position)
 
 
 func _attack_velocity() -> Vector2:

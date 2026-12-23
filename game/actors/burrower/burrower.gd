@@ -32,4 +32,4 @@ func _decide(target: Actor) -> Vector2:
 	if global_position.distance_to(target.global_position) <= emerge_distance:
 		start_attack(facing)
 		return Vector2.ZERO
-	return steer(facing) * speed
+	return approach(target.global_position) * speed

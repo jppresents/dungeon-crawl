@@ -19,10 +19,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _decide(target: Actor) -> Vector2:
-	if global_position.distance_to(target.global_position) <= ignite_distance:
+	if global_position.distance_to(target.global_position) <= ignite_distance and can_reach(target):
 		start_attack(facing)
 		return Vector2.ZERO
-	return steer(facing) * speed
+	return approach(target.global_position) * speed
 
 
 func _on_hurt() -> void:
@@ -36,6 +36,7 @@ func _explode() -> void:
 	for node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy := node as Enemy
 		if enemy != self and enemy.visible and not enemy.is_dead() \
-				and blast.covers(global_position, Vector2.RIGHT, enemy.global_position, enemy.radius):
+				and blast.covers(global_position, Vector2.RIGHT, enemy.global_position, enemy.radius) \
+				and can_reach(enemy):
 			enemy.receive_hit(blast, global_position)
 	shatter()

@@ -12,7 +12,7 @@ import random
 
 from PIL import Image, ImageDraw
 
-from make_fonts import QUADER, parse, stone
+from make_fonts import QUADER, draw_line, parse, stone
 from make_sprites import (BRASS, CLAY, GOLD, INK, MOSS, RUIN, STEEL, WOOD, canvas,
     draw_weapon, rgb, ring, save)
 
@@ -191,19 +191,8 @@ def frame(image):
 
 
 def title(image):
-    glyphs = parse(QUADER, 2)
-    paint = stone(TITLE_SCALE, GOLD[1:])
-    scale = TITLE_SCALE
-    width = sum(glyphs[char][0] + 1 for char in TITLE) * scale - scale
-    x, y = (SIZE[0] - width) // 2, FRAME[1] + BORDER + 14
-    for index, char in enumerate(TITLE):
-        advance, dots = glyphs[char]
-        big = {(a * scale + i, b * scale + j) for a, b in dots
-            for i in range(scale) for j in range(scale)}
-        # Der Index gibt gleichen Buchstaben verschiedene Risse.
-        for (a, b), color in paint(big, f"{char}{index}").items():
-            image.putpixel((x + a, y + b), color + (255,))
-        x += (advance + 1) * scale
+    draw_line(image, (SIZE[0] // 2, FRAME[1] + BORDER + 14), TITLE, parse(QUADER, 2),
+        stone(TITLE_SCALE, GOLD[1:]), TITLE_SCALE)
 
 
 def splash():

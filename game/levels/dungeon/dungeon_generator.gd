@@ -4,24 +4,27 @@ extends RefCounted
 ## Hauptweg und Abzweigungen, Schlösser und Schlüssel, Platz, Vorlagen, Gegner.
 
 const Kind := RoomTemplate.Kind
-## Start, ein Raum, Miniboss, ein Raum, Boss.
-const MIN_MAIN_PATH := 5
 const MAX_ATTEMPTS := 200
 const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 
 ## Noch nicht gezogene Gegner.
 var _bag: Array[StringName] = []
 var _config: DungeonConfig
+var _tier_number := 1
+var _tier: DungeonTier
 var _rng := RandomNumberGenerator.new()
 var _rooms: Array[RoomPlan] = []
 
 
-static func generate(config: DungeonConfig, level_seed: int) -> DungeonLayout:
-	return DungeonGenerator.new()._generate(config, level_seed)
+## [param tier] zählt ab 1.
+static func generate(config: DungeonConfig, level_seed: int, tier: int) -> DungeonLayout:
+	return DungeonGenerator.new()._generate(config, level_seed, tier)
 
 
-func _generate(config: DungeonConfig, level_seed: int) -> DungeonLayout:
+func _generate(config: DungeonConfig, level_seed: int, tier: int) -> DungeonLayout:
 	_config = config
+	_tier_number = tier
+	_tier = config.tiers[tier - 1]
 	_rng.seed = level_seed
 	# Passt ein Plan nicht aufs Raster, macht derselbe Zufall mit dem nächsten weiter.
 	for attempt in MAX_ATTEMPTS:
@@ -32,22 +35,19 @@ func _generate(config: DungeonConfig, level_seed: int) -> DungeonLayout:
 			_fill()
 			var layout := DungeonLayout.new()
 			layout.level_seed = level_seed
+			layout.tier = tier
 			layout.rooms = _rooms
 			return layout
-	push_error("Kein Level für Seed %d" % level_seed)
+	push_error("Kein Level für Seed %d in Tier %d" % [level_seed, tier])
 	return null
 
 
 func _plan_tree() -> void:
 	_rooms = []
-	var count := _rng.randi_range(_config.min_rooms, _config.max_rooms)
-	var most_branches := count - MIN_MAIN_PATH
-	var locks := clampi(count / _config.rooms_per_lock, 1, most_branches)
-	var branches := clampi(floori(count * _config.branch_share), locks, most_branches)
-	var length := count - branches
+	var length := _tier.rooms - _tier.branches
 	_plan_main_path(length)
-	_plan_locks(length, locks)
-	for i in branches - locks:
+	_plan_locks(length, _tier.locks)
+	for i in _tier.branches - _tier.locks:
 		# Schätze dürfen überall abzweigen, auch hinter einem Schlüsselraum.
 		var host := _rooms[_rng.randi_range(0, _rooms.size() - 1)]
 		if host.kind == Kind.BOSS:
@@ -56,10 +56,11 @@ func _plan_tree() -> void:
 
 
 func _plan_main_path(length: int) -> void:
-	var middle := length / 2
+	# Ohne Zwischenboss gibt es auch kein Danach.
+	var middle := length / 2 if _tier.has_miniboss else length
 	var fillers: Array[Kind] = []
-	for i in length - 3:
-		fillers.append(Kind.COMBAT if i % 2 == 0 else Kind.TRAVEL)
+	for i in length - (3 if _tier.has_miniboss else 2):
+		fillers.append(Kind.TRAVEL if _tier.has_travel_rooms and i % 2 == 1 else Kind.COMBAT)
 	_shuffle(fillers)
 	for i in length:
 		var kind := Kind.START
@@ -120,7 +121,12 @@ func _pick_templates() -> void:
 	for room in _rooms:
 		var fitting := _config.templates.filter(func(template: RoomTemplate) -> bool:
 			return room.kind in template.kinds)
-		room.template = fitting[_rng.randi_range(0, fitting.size() - 1)]
+		var template: RoomTemplate = fitting[_rng.randi_range(0, fitting.size() - 1)]
+		# Im Startraum liegen Waffen und Portal an festen Plätzen.
+		if room.kind != Kind.START:
+			room.flip = Vector2(_rng.randi_range(0, 1), _rng.randi_range(0, 1)) * 2.0 - Vector2.ONE
+		room.template_name = template.resource_path.get_file().get_basename()
+		room.template = template.mirrored(room.flip)
 
 
 ## Spalten und Zeilen sind so groß wie ihr größter Raum. Das hält die Gänge kurz.
@@ -147,13 +153,17 @@ func _axis_centers(axis: int) -> Dictionary[int, float]:
 
 
 func _fill() -> void:
+	_set_upgrades()
+	# Was neu ist, kommt zuerst dran und fehlt deshalb nie.
+	_bag = _tier.new_enemies.duplicate()
+	_shuffle(_bag)
 	for room in _rooms:
 		match room.kind:
 			Kind.COMBAT:
 				var late := 1 if room.is_late else 0
-				var waves := _config.waves_after_miniboss if late else _config.waves_before_miniboss
+				var waves := _tier.waves_after_miniboss if late else _tier.waves_before_miniboss
 				for i in waves:
-					room.waves.append(_group(mini(1 + i + late, _config.max_wave_size)))
+					room.waves.append(_group(mini(1 + i + late, _tier.max_wave_size)))
 			Kind.TRAVEL:
 				room.waves.append(_group(_rng.randi_range(1, 2)))
 			Kind.ITEM:
@@ -163,18 +173,37 @@ func _fill() -> void:
 	_choose_bosses()
 
 
+## Würfelt aus, wie sich die Stufen auf Leben und Schaden verteilen. Vor dem
+## Zwischenboss fehlen einige davon, immer von der höheren Seite.
+func _set_upgrades() -> void:
+	var late := _tier.upgrades_after_miniboss
+	var least := maxi(late - Enemy.MAX_TIER, ceili((late - _config.max_upgrade_gap) / 2.0))
+	least = maxi(least, 0)
+	var health := _rng.randi_range(least, late - least)
+	var early := Vector2i(health, late - health)
+	while early.x + early.y > _tier.upgrades_before_miniboss:
+		var from_health := early.x > early.y or early.x == early.y and _rng.randf() < 0.5
+		early -= Vector2i.RIGHT if from_health else Vector2i.DOWN
+	for room in _rooms:
+		room.health_tier = health if room.is_late else early.x
+		room.damage_tier = late - health if room.is_late else early.y
+
+
 ## Der Endboss hat den Körper des Zwischenbosses. Zwei Fähigkeiten kennt man also
-## schon, der fremde Kopf zeigt, was dazukommt.
+## schon, der fremde Kopf zeigt, was dazukommt. In den ersten Tiers wartet am Ende
+## nur ein Zwischenboss.
 func _choose_bosses() -> void:
 	var bodies := BossRoster.bodies()
 	var body := bodies[_rng.randi_range(0, bodies.size() - 1)]
-	var heads := BossRoster.heads_for(body)
+	var both := _tier.boss_skills == 4
+	var heads := BossRoster.heads_for(body, both)
 	var head := heads[_rng.randi_range(0, heads.size() - 1)]
 	for room in _rooms:
 		if room.kind == Kind.MINIBOSS:
 			room.waves.append([BossRoster.mini(body)])
 		elif room.kind == Kind.BOSS:
-			room.waves.append([BossRoster.final(body, head)])
+			room.waves.append([BossRoster.mini(body) if _tier.boss_skills == 2
+				else BossRoster.final(body, head, both)])
 
 
 func _group(size: int) -> Array[StringName]:
@@ -191,7 +220,7 @@ func _draw_enemy(group: Array[StringName], size: int) -> StringName:
 			if EnemyRoster.fits(_bag[i], group, size):
 				return _bag.pop_at(i)
 		var refill: Array[StringName] = []
-		for enemy in _config.enemy_counts:
+		for enemy in _config.enemies_until(_tier_number):
 			for i in _config.enemy_counts[enemy]:
 				refill.append(enemy)
 		_shuffle(refill)

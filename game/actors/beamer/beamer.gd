@@ -10,8 +10,6 @@ const MAX_LENGTH := 600.0
 ## Bogenmaß pro Sekunde. Wer läuft, ist schneller.
 @export var turn_speed := 0.55
 
-var _has_hit := false
-
 
 ## Vom Strahlenden bis zur nächsten Wand. Auch der Laser der Bosse nutzt das.
 static func length_from(actor: Actor) -> float:
@@ -21,17 +19,15 @@ static func length_from(actor: Actor) -> float:
 	return actor.global_position.distance_to(wall.position) if wall else MAX_LENGTH
 
 
-## Trifft alle Ziele im Strahl. Gibt zurück, ob einer dabei war.
-static func strike_along(actor: Actor, half_width: float) -> bool:
-	var has_hit := false
+## Trifft alle Ziele im Strahl. Darf in jedem Tick laufen: Wer drin bleibt, wird erst
+## wieder getroffen, wenn seine Unverwundbarkeit vorbei ist.
+static func strike_along(actor: Actor, half_width: float) -> void:
 	var tip := actor.global_position + actor.attack.direction * length_from(actor)
 	for target in actor.living_targets():
 		var nearest := Geometry2D.get_closest_point_to_segment(
 			target.global_position, actor.global_position, tip)
-		if nearest.distance_to(target.global_position) <= half_width + target.radius \
-				and target.receive_hit(actor.attack.data, nearest - actor.attack.direction):
-			has_hit = true
-	return has_hit
+		if nearest.distance_to(target.global_position) <= half_width + target.radius:
+			target.receive_hit(actor.attack.data, nearest - actor.attack.direction)
 
 
 ## Dreht den Strahl dem Ziel nach.
@@ -44,14 +40,13 @@ static func follow(actor: Actor, target: Actor, wanted_speed: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if attack.phase == AttackRunner.Phase.ACTIVE and not _has_hit:
-		_has_hit = strike_along(self, BEAM_WIDTH)
+	if attack.phase == AttackRunner.Phase.ACTIVE:
+		strike_along(self, BEAM_WIDTH)
 
 
 func _decide(target: Actor) -> Vector2:
 	if _cooldown_left <= 0.0 and has_clear_line(target.global_position) \
 			and global_position.distance_to(target.global_position) <= sight:
-		_has_hit = false
 		start_attack(facing)
 	return Vector2.ZERO
 

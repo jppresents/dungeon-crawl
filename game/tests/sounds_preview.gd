@@ -6,6 +6,9 @@ extends SceneTree
 ## Der Miniboss ist besiegt, damit neben dem Start schon ein Portal steht. Der Spieler
 ## verliert kein Leben.
 
+## Ab hier gibt es den Miniboss.
+const TIER := 3
+
 var _demo := DungeonSoundDemo.new()
 
 
@@ -21,7 +24,7 @@ func _initialize() -> void:
 
 func _start() -> void:
 	var args := OS.get_cmdline_user_args()
-	Dungeon.start_new(args[0].to_int() if args else randi_range(1, Dungeon.MAX_SEED))
+	Dungeon.start_new(args[0].to_int() if args else randi_range(1, Dungeon.MAX_SEED), TIER)
 	Dungeon.run.miniboss_beaten = true
 	change_scene_to_file("res://levels/dungeon/dungeon.tscn")
 

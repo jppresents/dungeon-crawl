@@ -12,6 +12,11 @@
 Kann der Browser kein Vollbild (viele iPhones), genügt das Querformat. Am
 Desktop gibt es keine Sperre.
 
+Sie ist HTML, weil Browser Vollbild nur direkt aus einem Tipp erlauben. Damit sie wie das
+Hauptmenü aussieht, sind Schrift und Knopf fertige Bilder in `game/web/`.
+`python3 tools/make_gate.py` zeichnet sie. Ändert sich ein Text, die Schrift oder der
+Knopf des Spiels, neu aufrufen.
+
 ## Machbarkeit
 
 Geprüft mit Godot 4.8 und einer Testszene (Joystick, Angriffsknopf) in Chromium

@@ -8,6 +8,9 @@ const DECOR := preload("res://assets/floor_decor.png")
 const CROWN := preload("res://assets/wall_crown.png")
 const FRONT := preload("res://assets/wall_front.png")
 
+const LANTERN_BASE := preload("res://assets/lantern_base.png")
+const LANTERN_GLOW := preload("res://assets/lantern_glow.png")
+
 const FLOOR_TILE := Vector2(32, 32)
 const FLOOR_VARIANTS := 3
 const WALL_TILE := Vector2(32, 24)
@@ -22,7 +25,7 @@ const SHADOW_HEIGHT := 5.0
 
 static func draw_floor(canvas: Node2D, area: Rect2, rng: RandomNumberGenerator,
 		tint := Color.WHITE) -> void:
-	_tile(area, FLOOR_TILE, func(part: Rect2, cut: Rect2) -> void:
+	tile(area, FLOOR_TILE, func(part: Rect2, cut: Rect2) -> void:
 		cut.position.x += rng.randi_range(0, FLOOR_VARIANTS - 1) * FLOOR_TILE.x
 		canvas.draw_texture_rect_region(FLOOR, part, cut, tint))
 
@@ -45,13 +48,13 @@ static func draw_crown(canvas: Node2D, area: Rect2) -> void:
 
 ## Mauerfront samt Schlagschatten auf dem Boden davor.
 static func draw_front(canvas: Node2D, area: Rect2) -> void:
-	_tile(area, WALL_TILE, func(part: Rect2, cut: Rect2) -> void:
+	tile(area, WALL_TILE, func(part: Rect2, cut: Rect2) -> void:
 		canvas.draw_texture_rect_region(FRONT, part, cut))
-	canvas.draw_rect(Rect2(area.position.x, area.end.y, area.size.x, SHADOW_HEIGHT), SHADOW)
+	draw_foot_shadow(canvas, area)
 
 
 ## Ruft [param draw] für jede Kachel auf, am Rand zugeschnitten.
-static func _tile(area: Rect2, tile: Vector2, draw: Callable) -> void:
+static func tile(area: Rect2, tile: Vector2, draw: Callable) -> void:
 	var y := area.position.y
 	while y < area.end.y:
 		var x := area.position.x
@@ -72,6 +75,27 @@ static func pillar(at: Vector2, radius: float) -> Sprite2D:
 	result.offset = -Vector2(radius + 2, 2 * radius + 3)
 	result.position = at
 	result.light_mask = Glow.OBJECT_LAYER
+	return result
+
+
+## Schlagschatten südlich von einem Hindernis.
+static func draw_foot_shadow(canvas: Node2D, box: Rect2) -> void:
+	canvas.draw_rect(Rect2(box.position.x, box.end.y, box.size.x, SHADOW_HEIGHT), SHADOW)
+
+
+## Stehende Lampe für die Ebene der Figuren.
+static func lantern(at: Vector2) -> Node2D:
+	var result := Node2D.new()
+	result.position = at
+	result.light_mask = Glow.OBJECT_LAYER
+	# Die Standfläche liegt unten im Bild.
+	var corner := -Vector2(LANTERN_BASE.get_width() / 2.0, LANTERN_BASE.get_height() - 8.0)
+	result.draw.connect(func() -> void: result.draw_texture(LANTERN_BASE, corner))
+	result.add_child(Glow.layer(func(canvas: Node2D) -> void:
+		canvas.draw_texture(LANTERN_GLOW, corner, Glow.RUNE)))
+	var light := Glow.light(Glow.SMALL, Glow.RUNE, 0.8)
+	light.position = Vector2(0, -6)
+	result.add_child(light)
 	return result
 
 

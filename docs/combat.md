@@ -49,10 +49,31 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 - Angriff gedrückt halten schlägt weiter
 - Die Rolle geht durch Gegner hindurch und bricht Ausholen und Erholung ab
 - Treffer bringen Gegner ins Stocken, unterbrechen aber keinen begonnenen Schlag
-- Gegner haben keine Wegfindung. Hindernisse sind deshalb vorerst rund.
+- Gegner finden um Hindernisse herum, siehe [Innenwände](#innenwände).
 
 Werte zum Abstimmen: `actors/player/weapons/` für die Waffen, `swing.tres` und `shot.tres` für die Gegner,
 `player.gd` für Rolle und Rennen, die Szenen der Figuren für Leben und Tempo.
+
+## Innenwände
+
+Umgesetzt als Vorschlag. Hohe Hindernisse sind Wände, Säulen und Lampen, niedrige
+sind Brüstungen.
+
+| Was | Hohe Hindernisse | Niedrige Hindernisse |
+|---|---|---|
+| Laufen, Rolle, Ansturm, Stoß, Graben | außen herum | außen herum |
+| Springen | darüber, landet auf der nächsten freien Stelle | ebenso |
+| Schläge, Schüsse, Strahl, Ringwelle, Explosion des Kernsprengers | werden aufgehalten | gehen darüber |
+| Mörser | darüber | darüber |
+| Beschworene | erscheinen beim Beschwörer, wenn eine Wand im Weg ist | auf der nächsten freien Stelle |
+
+- **Wegfindung**: `game/core/room_nav.gd` kennt je Raum alle Hindernisse. Bei freier Bahn
+  laufen Gegner geradeaus, sonst suchen sie fünfmal pro Sekunde einen Weg (A* auf einem
+  8-Pixel-Raster je Körpergröße). Neue Gegner nutzen `approach()` in `enemy.gd`.
+- Für Bosse gilt dasselbe. Ansturm und Klingenstoß beginnen sie nur bei freier Bahn
+  (`needs_path`), Schläge und Wellen nur ohne Wand dazwischen (`needs_sight`).
+- Der Rammbock rennt nur bei freier Bahn los. Weicht man aus, prallt er auch gegen
+  Innenwände und Brüstungen und ist benommen.
 
 ## Rennen
 
@@ -139,7 +160,7 @@ unter `game/actors/`.
 | Wühler | `burrower` | unter der Erde unangreifbar, bricht hervor | Erdhügel beobachten |
 | Umkreiser | `orbiter` | kreist, stößt zu, weicht zurück | geduldig kontern |
 | Mörser | `mortar` | wirft über Säulen, Einschlag markiert | in Bewegung bleiben |
-| Strahler | `beamer` | steht fest, dreht einen Strahl nach | mitlaufen, Säulen nutzen |
+| Strahler | `beamer` | steht fest, dreht einen Strahl nach, der nach der Unverwundbarkeit erneut trifft | mitlaufen, Säulen nutzen |
 | Stampfer | `stomper` | zäh, schickt eine Ringwelle | durchrollen oder weit weg sein |
 | Schildträger | `shield_bearer` | von vorn geschützt, dreht sich langsam | umlaufen oder Stoß abwarten |
 | Schläfer | `sleeper` | als Statue unverwundbar, schleicht nur, wenn man wegsieht | Angriff herauslocken |
@@ -151,15 +172,15 @@ unter `game/actors/`.
 
 Regeln für neue Gegner:
 
-- Eintrag in `enemy_roster.gd` und in `enemy_counts` (`dungeon_config.gd`), dann
-  erscheint er im Testraum und im Dungeon. Prüfung in `run_enemy_tests.gd`.
+- Eintrag in `enemy_roster.gd`, in `enemy_counts` (`dungeon_config.gd`) und unter
+  `new_enemies` in einem Tier, dann erscheint er im Testraum und im Dungeon. Prüfung in `run_enemy_tests.gd`.
 - Höchstens zwei Gegner pro Gruppe greifen aus der Ferne an (`FROM_AFAR`).
 - Türkis heißt geschützt, Rot gefährlich. Abgeprallte Treffer sprühen Funken.
 
 ### Stufen
 
-`health_tier` und `damage_tier` in `enemy.gd`, im Dungeon vorerst immer 0. Die Werte sind
-Startwerte zum Abstimmen.
+`health_tier` und `damage_tier` in `enemy.gd`. Im Dungeon bestimmt sie das
+[Tier](level-generation.md#tiers). Die Werte sind Startwerte zum Abstimmen.
 
 - Leben: je Stufe halb so viel mehr wie auf Stufe 0, aufgerundet und mindestens eins.
 - Tempo: je Schadensstufe sind Angriffe 10 % schneller, auf Stufe 3 also 30 %. Das gilt für
@@ -190,7 +211,7 @@ Umgesetzt in `game/actors/bosses/`.
   beginnt. Treffer bringen ihn nicht ins Stocken und unterbrechen nichts.
 - Leben: 10 und 18. Mit Geodenkopf 12, danach zwei Hälften mit je 6.
 - **Vorschlag**: Körper wie der Zwischenboss desselben Dungeons, dann kennt man zwei
-  Fähigkeiten schon. Im Dungeon vorerst immer 3 Fähigkeiten, 4 erst in schwereren.
+  Fähigkeiten schon. 3 Fähigkeiten ab Tier 3, 4 ab Tier 8.
 - Köpfe müssen sichtbar im Körper stecken, nie schweben (Wunsch des Projektinhabers). Wie
   tief, steht je Kopf in `SINK` in `boss_view.gd`. Nur die Kuppel sitzt auf Federn.
 - Beim Eingraben verraten ihn mehrere kleine, wandernde Hügel statt eines großen (ebenso).

@@ -9,6 +9,8 @@ signal landed_hit(target: Actor)
 signal attack_started
 
 const KNOCKBACK_FADE := 900.0
+## Brüstungen: Niemand läuft darüber, Schüsse und Blicke schon.
+const LOW_OBSTACLES := 1 << 4
 
 @export var max_health := 3
 @export var radius := 7.0
@@ -25,6 +27,7 @@ var knockback := Vector2.ZERO
 
 func _ready() -> void:
 	health = max_health
+	collision_mask |= LOW_OBSTACLES
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	# Sonst bleibt man bei frontalem Anlaufen an runden Säulen hängen.
 	wall_min_slide_angle = 0.0
@@ -86,7 +89,9 @@ func advance(wanted: Vector2, delta: float) -> void:
 	attack.tick(delta)
 	if was_winding_up and attack.phase == AttackRunner.Phase.ACTIVE and attack.data.is_ranged():
 		_launch_projectile()
-	for target in attack.strike(global_position, living_targets()):
+	if attack.phase != AttackRunner.Phase.ACTIVE:
+		return
+	for target in attack.strike(global_position, living_targets().filter(can_reach)):
 		landed_hit.emit(target)
 
 
@@ -94,6 +99,16 @@ func advance(wanted: Vector2, delta: float) -> void:
 func has_clear_line(point: Vector2) -> bool:
 	var ray := PhysicsRayQueryParameters2D.create(global_position, point, Projectile.WALL_MASK)
 	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## Steht keine Wand zwischen hier und [param target]? Ein Stück von ihm genügt, sonst
+## wäre an einer Mauerecke unverwundbar, wer noch halb zu sehen ist.
+func can_reach(target: Actor) -> bool:
+	var side := global_position.direction_to(target.global_position).orthogonal() * target.radius * 0.7
+	for offset: Vector2 in [Vector2.ZERO, side, -side]:
+		if has_clear_line(target.global_position + offset):
+			return true
+	return false
 
 
 func _launch_projectile() -> void:

@@ -214,13 +214,28 @@ def stone(scale, glow):
     return paint
 
 
+def enlarge(dots, scale):
+    return {(a * scale + i, b * scale + j)
+        for a, b in dots for i in range(scale) for j in range(scale)}
+
+
+def draw_line(image, at, text, glyphs, paint, scale=1):
+    """Schreibt [text] fertig ins Bild, mittig um [at] auf der Oberkante der Buchstaben."""
+    width = sum(glyphs[char][0] + 1 for char in text) * scale - scale
+    x, y = at[0] - width // 2, at[1]
+    for index, char in enumerate(text):
+        advance, dots = glyphs[char]
+        # Der Index gibt gleichen Buchstaben verschiedene Risse.
+        for (a, b), color in paint(enlarge(dots, scale), f"{char}{index}").items():
+            image.putpixel((x + a, y + b), color + (255,))
+        x += (advance + 1) * scale
+
+
 def write(name, glyphs, paint, scale=1):
     """Packt alle Zeichen in ein Bild und beschreibt sie im BMFont-Textformat."""
     cells, x, y, row = [], 0, 0, 0
     for char, (width, dots) in glyphs.items():
-        pixels = {(a * scale + i, b * scale + j)
-            for a, b in dots for i in range(scale) for j in range(scale)}
-        colors = paint(pixels, char)
+        colors = paint(enlarge(dots, scale), char)
         left = min((a for a, _ in colors), default=0)
         top = min((b for _, b in colors), default=0)
         size = (max((a for a, _ in colors), default=left - 1) - left + 1,
