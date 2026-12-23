@@ -102,19 +102,19 @@ func test_player_attack_hits_once() -> void:
 	check(player.attack.phase == AttackRunner.Phase.WINDUP, "beginnt mit Ausholen")
 	check(foe.health == foe.max_health, "Ausholen macht keinen Schaden")
 	await until(func() -> bool: return not player.attack.is_running())
-	check(foe.health == foe.max_health - 1, "genau ein Treffer pro Angriff")
+	check(foe.health == foe.max_health - player.weapon.attack.damage, "genau ein Treffer pro Angriff")
 
 
 ## Jede Waffe trifft bis an ihre Reichweite genau einmal mit ihrem Schaden.
 func test_every_weapon_hits_once() -> void:
 	take_control()
-	for weapon in Dungeon.WEAPONS:
+	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
 		player.weapon = weapon
 		var reach := 90.0 if weapon.attack.is_ranged() else weapon.attack.reach + 3.0
 		var foe := place_enemy(Vector2(reach, 0))
 		foe.set_physics_process(false)
-		foe.max_health = 9
-		foe.health = 9
+		foe.max_health = 90
+		foe.health = 90
 		player.global_position = Vector2(200, 176)
 		foe.global_position = player.global_position + Vector2(reach, 0)
 		player.press_attack()
@@ -123,7 +123,7 @@ func test_every_weapon_hits_once() -> void:
 			"%s: kein Tausch im Schlag" % weapon.title)
 		await until(func() -> bool:
 			return not player.attack.is_running() and projectiles().is_empty())
-		check(foe.health == 9 - weapon.attack.damage,
+		check(foe.health == 90 - weapon.attack.damage,
 			"%s: ein Treffer, Gegner hat %d" % [weapon.title, foe.health])
 
 
@@ -134,11 +134,11 @@ func test_weapon_shapes() -> void:
 	check(not spear.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(30, 20), 7), "Speer ist schmal")
 	check(weapon_called("Sense").attack.covers(Vector2.ZERO, Vector2.RIGHT, Vector2(-40, 0), 7),
 		"Sense trifft im Rücken")
-	check(weapon_called("Kriegshammer").attack.damage >= 3, "Hammer fällt einen Nahkämpfer")
+	check(weapon_called("Kriegshammer").attack.damage >= enemy().max_health, "Hammer fällt einen Nahkämpfer")
 
 
 func weapon_called(title: String) -> WeaponData:
-	for weapon in Dungeon.WEAPONS:
+	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
 		if weapon.title == title:
 			return weapon
 	return null
@@ -173,7 +173,7 @@ func test_carried_weapon_layers() -> void:
 	var view := RecordingView.new()
 	player.add_child(view)
 	view.set_process(false)
-	for weapon in Dungeon.WEAPONS:
+	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
 		player.weapon = weapon
 		for step in 8:
 			player.facing = Vector2.from_angle(step * TAU / 8.0)
@@ -242,7 +242,7 @@ func test_enemy_warns_then_hits() -> void:
 		await physics_frame
 	check(warned >= 24, "mindestens 0,4 s Vorwarnung, waren %d Ticks" % warned)
 	await until(func() -> bool: return player.health < player.max_health, 30)
-	check(player.health == player.max_health - 1, "Stehenbleiben kostet ein Leben")
+	check(player.health == player.max_health - 10, "Stehenbleiben kostet 10 Leben")
 
 
 func test_dodge_avoids_hit() -> void:
@@ -322,7 +322,7 @@ func test_hit_right_after_dodge_does_not_stun() -> void:
 	await start_sprint()
 	await ticks(20)
 	player.receive_hit(AttackData.new(), Vector2.ZERO)
-	check(player.health == player.max_health - 1 and not player.is_stunned(),
+	check(player.health == player.max_health - 10 and not player.is_stunned(),
 		"Treffer kurz nach der Rolle schadet, macht aber nicht benommen")
 
 
@@ -333,12 +333,12 @@ func test_touching_enemy_hurts_only_while_sprinting() -> void:
 	check(player.is_sprinting() and player.health == player.max_health,
 		"Berühren kurz nach der Rolle schadet nicht")
 	check(await until(player.is_stunned, 60), "Berühren beim Rennen macht benommen")
-	check(player.health == player.max_health - 1, "Berühren beim Rennen kostet ein Leben")
+	check(player.health == player.max_health - 10, "Berühren beim Rennen kostet 10 Leben")
 	await until(func() -> bool: return not player.is_stunned())
 	foe.global_position = player.global_position + Vector2(20, 0)
 	await ticks(40)
 	check(player.global_position.distance_to(foe.global_position) < 17.0, "läuft gegen den Gegner")
-	check(player.health == player.max_health - 1, "Berühren beim Laufen schadet nicht")
+	check(player.health == player.max_health - 10, "Berühren beim Laufen schadet nicht")
 
 
 func test_dodge_button_says_sprint() -> void:
@@ -419,7 +419,7 @@ func test_shooter_hits_standing_player() -> void:
 	check(await until(func() -> bool: return projectiles().size() == 1), "schießt")
 	check(player.health == player.max_health, "Schaden erst beim Einschlag")
 	await until(func() -> bool: return projectiles().is_empty(), 120)
-	check(player.health == player.max_health - 1, "Stehenbleiben kostet ein Leben")
+	check(player.health == player.max_health - 10, "Stehenbleiben kostet 10 Leben")
 
 
 func test_shooter_misses_moving_player() -> void:
@@ -464,7 +464,7 @@ func test_projectile_stops_at_wall() -> void:
 func test_waves_grow() -> void:
 	take_control()
 	var hit := AttackData.new()
-	hit.damage = 99
+	hit.damage = 999
 	for expected in [1, 2, 3, 3]:
 		check(room._alive == expected, "Welle %d hat %d Gegner" % [room.wave, expected])
 		var wave := room.wave
@@ -498,7 +498,7 @@ func test_enemy_gets_around_pillars() -> void:
 
 func test_boss_buttons() -> void:
 	var hit := AttackData.new()
-	hit.damage = 99
+	hit.damage = 999
 	for index: int in [CombatRoom.Encounter.MINIBOSS, CombatRoom.Encounter.BOSS]:
 		var expected := "Boss" if index == CombatRoom.Encounter.BOSS else "Miniboss"
 		await choose_boss(index)
@@ -515,7 +515,7 @@ func test_boss_buttons() -> void:
 		check(enemy().name == expected, "nach dem Sieg derselbe Kampf")
 		check(room.player.health == room.player.max_health, "mit vollen Leben")
 	await choose_encounter(CombatRoom.Encounter.WAVES)
-	check(room.wave == 1 and enemy() is MeleeEnemy and enemy().max_health == 3, "zurück zu den Wellen")
+	check(room.wave == 1 and enemy() is MeleeEnemy and enemy().max_health == 24, "zurück zu den Wellen")
 
 
 func choose_encounter(index: int) -> void:
@@ -632,7 +632,7 @@ func test_hit_feedback() -> void:
 func test_death_restarts_room() -> void:
 	take_control()
 	var hit := AttackData.new()
-	hit.damage = 99
+	hit.damage = 999
 	var old := room.get_instance_id()
 	player.receive_hit(hit, Vector2.ZERO)
 	check(player.is_dead(), "Spieler ist besiegt")
@@ -640,7 +640,7 @@ func test_death_restarts_room() -> void:
 		return current_scene != null and current_scene.get_instance_id() != old, 240), "Raum startet neu")
 	await ticks(2)
 	check(Engine.time_scale == 1.0, "Zeit läuft wieder normal")
-	check((current_scene as CombatRoom).player.health == 5, "volle Leben")
+	check((current_scene as CombatRoom).player.health == 50, "volle Leben")
 
 
 func test_touch_controls() -> void:
@@ -700,7 +700,7 @@ func test_every_combat_sound_exists() -> void:
 	for action: String in EnemySounds.SKILL_ACTIONS.values() + ["charge"]:
 		if action != "rush":
 			names.append("boss_" + action)
-	for weapon in Dungeon.WEAPONS:
+	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
 		for kind: String in ["attack_", "hit_", "block_"]:
 			names.append(kind + weapon.resource_path.get_file().get_basename())
 	for sound: String in names:
@@ -714,7 +714,7 @@ func test_combat_sounds() -> void:
 	foe.speed = 0.0
 	foe._cooldown_left = 100.0
 	foe.position = player.position + Vector2(24, 0)
-	foe.health = 2
+	foe.health = 2 * player.weapon.attack.damage
 	# Der Schutz hält länger als der Schlag, jeder Tick davon meldet einen Abpraller.
 	foe._ward_left = 0.4
 	player.press_attack()
@@ -725,7 +725,7 @@ func test_combat_sounds() -> void:
 	foe._ward_left = 0.0
 	foe.position = player.position + Vector2(24, 0)
 	player.press_attack()
-	check(await until(func() -> bool: return foe.health == 1, 60), "Schlag trifft")
+	check(await until(func() -> bool: return foe.health == player.weapon.attack.damage, 60), "Schlag trifft")
 	check(count_playing("hit_sword") == 1 and count_playing("kill") == 0, "Treffer ohne Trümmer")
 	await until(func() -> bool: return not player.attack.is_running(), 60)
 	foe.position = player.position + Vector2(24, 0)

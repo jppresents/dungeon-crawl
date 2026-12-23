@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bjtbe0v034q47"
-path="res://.godot/imported/life_full.png-ff237e24723a4584bec3945de609d267.ctex"
+uid="uid://d4mfff18qmvcn"
+path="res://.godot/imported/dummy_body.png-69785e378e3c2a8dddbe83a34f8e3fe3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/life_full.png"
-dest_files=["res://.godot/imported/life_full.png-ff237e24723a4584bec3945de609d267.ctex"]
+source_file="res://assets/dummy_body.png"
+dest_files=["res://.godot/imported/dummy_body.png-69785e378e3c2a8dddbe83a34f8e3fe3.ctex"]
 
 [params]
 

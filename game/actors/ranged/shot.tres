@@ -7,6 +7,6 @@ script = ExtResource("1")
 windup = 0.75
 active = 0.05
 recovery = 0.4
-damage = 1
+damage = 10
 knockback = 160.0
 projectile_speed = 190.0

@@ -6,10 +6,7 @@ Nächstes wichtig ist.
 ## Als Nächstes
 
 - **Dungeon-Tiers am Handy abstimmen** (`game/levels/dungeon/tiers/`):
-  - Zu klären: Ein Spieler mit 5 Leben hält auf Schadensstufe 3 kaum zwei Treffer aus.
-    Reicht das Können, oder braucht es vorher Fortschritt (siehe unten)?
-  - Zu klären: Bleiben alle Tiers frei wählbar, oder schaltet man sie nacheinander frei?
-    Dafür fehlt noch das Speichern.
+  - Passt die Schwierigkeit zu HP und Waffenleveln, die man bis dahin hat?
   - Zu klären: Soll auch bei nur einem Schloss die Farbe wechseln? Bisher ist das erste
     immer gold, danach kommen Grün, Rosa und Blau dazu.
 
@@ -48,8 +45,6 @@ Nächstes wichtig ist.
 ### Fortschritt
 
 - **Short Term Progression**: Was macht einen innerhalb eines Dungeons stärker?
-- **Long Term Progression**: Was bleibt über einzelne Dungeons hinaus? Muss zum
-  schnellen Dungeon für zwischendurch passen.
 
 ### Sound und Musik
 
@@ -60,8 +55,6 @@ Nächstes wichtig ist.
 
 ### Technik
 
-- Speichern: Ein Neuladen der Seite verliert den Fortschritt. Vorschlag: nach
-  jedem Raum automatisch speichern, nur Daten und Seed, mit Versionsnummer.
 - **Zurück zum Hauptmenü** aus dem laufenden Spiel. Wie, ist noch offen.
 - Menü, um Kamerawackeln und Blitzen abzuschalten (Schalter in `game_feel.gd`)
 - Auf dem iPhone testen
@@ -85,7 +78,6 @@ Nächstes wichtig ist.
 - Bleibt die Zielhilfe so, oder reine Blickrichtung?
 - Tempo: eher bedächtig oder eher schnell?
 - Ausweichrolle, Schild oder beides?
-- Wo findet man Waffen später, wenn sie nicht mehr im Startraum liegen?
 
 ### Fähigkeiten
 
@@ -97,7 +89,6 @@ Nächstes wichtig ist.
 ### Fortschritt und Beute
 
 - Beute: viele Zufallsitems (Diablo) oder wenige besondere (Zelda)?
-- Gibt es Erfahrungspunkte und Level?
 
 ### Grafik
 

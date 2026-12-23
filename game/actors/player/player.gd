@@ -20,7 +20,7 @@ enum Warp { NONE, VANISHING, GONE, APPEARING }
 @export var weapon: WeaponData:
 	set(value):
 		weapon = value
-		attack_data = value.attack
+		_update_attack()
 		weapon_changed.emit()
 @export var dodge_speed := 310.0
 @export var dodge_time := 0.2
@@ -47,7 +47,11 @@ var attack_held := false
 var dodge_held := false
 ## Farbe des Portals, durch das der Spieler geht. Nur für die Darstellung.
 var warp_color := Color.WHITE
+## Nach dem Sieg kann ihm nichts mehr passieren.
+var is_safe := false
 
+## Leer im Test Modus: Dort sind alle Waffen auf Level 0.
+var _progress: Progress
 var _buffered := Action.NONE
 var _buffer_left := 0.0
 var _dodge_left := 0.0
@@ -69,6 +73,24 @@ var _warp_center := Vector2.ZERO
 ## Mitten in Schlag, Rolle oder Teleport bleibt die Waffe in der Hand.
 func can_swap_weapon() -> bool:
 	return not (is_dead() or attack.is_running() or is_dodging() or is_warping())
+
+
+## Übernimmt HP und Waffenlevel aus dem Spielstand. Nach einem Sieg noch einmal aufrufen:
+## Neue HP kommen dazu, fehlende bleiben fehlend.
+func apply_progress(progress: Progress) -> void:
+	_progress = progress
+	health += progress.max_health() - max_health
+	max_health = progress.max_health()
+	_update_attack()
+
+
+## Die Waffe selbst teilen sich alle, deshalb bekommt nur eine Kopie den höheren Schaden.
+func _update_attack() -> void:
+	attack_data = weapon.attack
+	var factor := _progress.damage_factor(weapon) if _progress else 1.0
+	if factor != 1.0:
+		attack_data = weapon.attack.duplicate()
+		attack_data.damage = roundi(weapon.attack.damage * factor)
 
 
 func press_attack() -> void:
@@ -143,7 +165,7 @@ func is_recovering_from_hurt() -> bool:
 
 
 func is_invulnerable() -> bool:
-	return is_dodging() or is_recovering_from_hurt() or is_warping()
+	return is_dodging() or is_recovering_from_hurt() or is_warping() or is_safe
 
 
 func _physics_process(delta: float) -> void:

@@ -20,7 +20,6 @@ func _init(dungeon: Dungeon, play: Callable) -> void:
 
 
 func _enter_tree() -> void:
-	_dungeon.player.weapon_changed.connect(_on_event.bind("swap"))
 	_dungeon.player.warp_started.connect(func(appears: bool) -> void:
 		_on_event("teleport_in" if appears else "teleport_out"))
 	for door: Door in _dungeon.find_children("*", "Door", true, false):
@@ -48,6 +47,11 @@ func _on_node_added(node: Node) -> void:
 		_on_event("portal")
 	elif node is Pickup:
 		_follow_pickup(node)
+	elif node is RewardShow:
+		# Vorläufig vorhandene Klänge.
+		node.health_arrived.connect(_on_event.bind("heal"))
+		node.level_gained.connect(_on_event.bind("key"))
+		node.weapon_shown.connect(_on_event.bind("swap"))
 
 
 func _follow_pickup(pickup: Pickup) -> void:

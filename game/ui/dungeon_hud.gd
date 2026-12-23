@@ -15,7 +15,7 @@ func _status() -> String:
 
 func _draw() -> void:
 	super()
-	var x := 30.0 + player.max_health * 14
+	var x := player_bar().end.x + 19
 	for key in Dungeon.run.unused_keys():
 		draw_set_transform(Vector2(x, 17))
 		Pickup.draw_key(self, key)

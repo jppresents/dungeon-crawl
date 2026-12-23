@@ -4,8 +4,8 @@ extends BossSkill
 ## konnte, außer sich noch einmal zu spalten.
 
 ## Der Kampf hat zwei Abschnitte, deshalb hat jeder weniger Leben.
-@export var whole_health := 12
-@export var half_health := 6
+@export var whole_health := 116
+@export var half_health := 57
 @export var forming_time := 0.9
 ## Damit nicht beide gleichzeitig angreifen.
 @export var stagger := 0.9

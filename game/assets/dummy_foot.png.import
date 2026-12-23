@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drwr2yprs0pcu"
-path="res://.godot/imported/life_empty.png-78a89873f0f44409a3c91556e2834d11.ctex"
+uid="uid://ctd8qoq4ir8xd"
+path="res://.godot/imported/dummy_foot.png-d5f126931c8048c0906c138e8cbeb278.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/life_empty.png"
-dest_files=["res://.godot/imported/life_empty.png-78a89873f0f44409a3c91556e2834d11.ctex"]
+source_file="res://assets/dummy_foot.png"
+dest_files=["res://.godot/imported/dummy_foot.png-d5f126931c8048c0906c138e8cbeb278.ctex"]
 
 [params]
 

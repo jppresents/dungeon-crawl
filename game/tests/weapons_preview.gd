@@ -23,11 +23,12 @@ func _lay_out() -> void:
 	if _weapon:
 		player.weapon = _weapon
 	player.weapon_changed.connect(func() -> void: _weapon = player.weapon)
-	for i in Dungeon.WEAPONS.size():
-		if Dungeon.WEAPONS[i] == player.weapon:
+	var weapons := WeaponRoster.WEAPONS.values()
+	for i in weapons.size():
+		if weapons[i] == player.weapon:
 			continue
 		var pickup := WeaponPickup.new()
-		pickup.weapon = Dungeon.WEAPONS[i]
+		pickup.weapon = weapons[i]
 		pickup.player = player
 		pickup.position = FIRST_SPOT + SPACING * i
 		# Unter allen Figuren, wie die Räume im Dungeon.

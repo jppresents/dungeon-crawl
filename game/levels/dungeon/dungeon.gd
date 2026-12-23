@@ -3,33 +3,22 @@ extends Node2D
 ## Spielbarer Level. Baut den Plan auf und verbindet Räume, Schlösser und Portale.
 ## Nach dem Tod lädt die Szene neu, der Fortschritt in [member run] bleibt.
 
+const HUB := "res://levels/hub/hub.tscn"
 const CONFIG := preload("res://levels/dungeon/dungeon_config.tres")
 const RESTART_PAUSE := 1.6
-const NEXT_LEVEL_PAUSE := 1.6
+const EXIT_PAUSE := 1.6
 const MAX_SEED := 999999
 ## So weit muss der Spieler im Raum stehen, damit er als betreten gilt und sich
 ## die Gitter schließen, ohne ihn einzuklemmen.
 const ENTER_MARGIN := 14.0
 ## Neben den Wegen von Tür zu Tür, damit niemand aus Versehen hineinläuft.
 const PORTAL_OFFSET := Vector2(70, -60)
+## Im Startraum gegenüber davon.
+const HUB_PORTAL_OFFSET := Vector2(-70, -60)
 ## Anteil der Teleport-Animation, in dem das Bild schwarz wird, bei der Ankunft umgekehrt.
 const FADE_SHARE := 0.25
 const EXIT_COLOR := Color("ffd166")
 const HEART_OFFSET := Vector2(28, 0)
-
-const WEAPONS: Array[WeaponData] = [
-	preload("res://actors/player/weapons/sword.tres"),
-	preload("res://actors/player/weapons/daggers.tres"),
-	preload("res://actors/player/weapons/spear.tres"),
-	preload("res://actors/player/weapons/hammer.tres"),
-	preload("res://actors/player/weapons/scythe.tres"),
-	preload("res://actors/player/weapons/bow.tres"),
-	preload("res://actors/player/weapons/crossbow.tres"),
-]
-## Plätze im Startraum, passend zu WEAPONS. Neben den Laufwegen und dem Portal.
-const WEAPON_SPOTS: Array[Vector2] = [
-	Vector2(-85, -50), Vector2(-50, -85), Vector2(-85, 50),
-	Vector2(-50, 85), Vector2(50, 85), Vector2(85, 50), Vector2(130, -45)]
 
 ## Leer heißt: neuer Dungeon.
 static var run: DungeonRun
@@ -38,6 +27,8 @@ var rooms: Array[DungeonRoom] = []
 var locks: Array[Door] = []
 var current: DungeonRoom
 
+## Gewonnen oder verlassen: Der Lauf wird nicht mehr gespeichert.
+var _is_over := false
 var _ground := DungeonGround.new()
 
 @onready var player: Player = $Screen/World/Actors/Player
@@ -47,14 +38,17 @@ var _ground := DungeonGround.new()
 @onready var _hud: DungeonHud = $Interface/Hud
 
 
-static func start_new(level_seed: int, tier := DungeonTier.chosen) -> void:
+static func start_new(level_seed: int, tier := 1) -> void:
 	run = DungeonRun.new(DungeonGenerator.generate(CONFIG, level_seed, tier))
 
 
 func _enter_tree() -> void:
 	if run == null:
-		start_new(_first_seed())
+		start_new(randi_range(1, MAX_SEED))
+	if run.weapon == null:
+		run.weapon = SaveGame.progress.weapon
 	# Vor dem _ready der Kinder, damit Kamera und HUD den Spieler schon kennen.
+	$Screen/World/Actors/Player.apply_progress(SaveGame.progress)
 	$Screen/World/Actors/Player.position = run.layout.rooms[0].center
 	$Screen/World/Camera.target = $Screen/World/Actors/Player
 	$Interface/Hud.player = $Screen/World/Actors/Player
@@ -63,11 +57,9 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	if run.weapon:
-		player.weapon = run.weapon
-	player.weapon_changed.connect(func() -> void: run.weapon = player.weapon)
+	player.weapon = run.weapon
 	_build()
-	_lay_out_weapons()
+	_add_way_out()
 	_controls.attack_pressed.connect(player.press_attack)
 	_controls.dodge_pressed.connect(player.press_dodge)
 	add_child(HitFeedback.new(player, camera))
@@ -101,14 +93,11 @@ func _process(_delta: float) -> void:
 	_screen.modulate = Color(light, light, light)
 
 
-## Im Browser lässt sich mit ?seed=123 ein bestimmter Level öffnen.
-static func _first_seed() -> int:
-	if OS.has_feature("web"):
-		var wanted := str(JavaScriptBridge.eval(
-			"new URLSearchParams(location.search).get('seed') || ''", true))
-		if wanted.is_valid_int():
-			return wanted.to_int()
-	return randi_range(1, MAX_SEED)
+## Hält den laufenden Dungeon fest, damit er ein Neuladen der Seite übersteht. Am Ende
+## nicht mehr, sonst ließe er sich noch einmal gewinnen.
+func _save() -> void:
+	if not _is_over:
+		SaveGame.store_run(run)
 
 
 func _build() -> void:
@@ -140,18 +129,6 @@ func _build() -> void:
 		_link_miniboss()
 
 
-## Alle Waffen außer der getragenen.
-func _lay_out_weapons() -> void:
-	for i in WEAPONS.size():
-		if WEAPONS[i] == player.weapon:
-			continue
-		var pickup := WeaponPickup.new()
-		pickup.weapon = WEAPONS[i]
-		pickup.player = player
-		pickup.position = WEAPON_SPOTS[i]
-		rooms[0].add_child(pickup)
-
-
 func _corridor_walls(plan: RoomPlan) -> Array[Rect2]:
 	var area := run.layout.corridor(plan)
 	var dir := DungeonLayout.direction(run.layout.rooms[plan.parent], plan)
@@ -181,6 +158,7 @@ func _update_room() -> void:
 			current = room
 			if room.plan.id not in run.visited:
 				run.visited.append(room.plan.id)
+				_save()
 			room.enter()
 			_reveal()
 			return
@@ -206,6 +184,7 @@ func _try_locks() -> void:
 	for door in locks:
 		if door.is_closed() and door.lock in run.keys and door.is_near(player.global_position):
 			run.opened_locks.append(door.lock)
+			_save()
 			door.set_closed(false)
 			_reveal()
 
@@ -216,12 +195,38 @@ func _on_room_cleared(room: DungeonRoom) -> void:
 			_place_reward(room)
 		RoomTemplate.Kind.MINIBOSS:
 			run.miniboss_beaten = true
-			_place_heart(room, player.max_health)
+			_save()
+			_place_heart(room, Pickup.LARGE_HEAL)
 			_link_miniboss()
 		RoomTemplate.Kind.BOSS:
-			var exit := _add_portal(room, Vector2.ZERO)
-			exit.color = EXIT_COLOR
-			exit.entered.connect(_on_exit_entered.bind(exit))
+			# Wer mit dem Boss zusammen fällt, muss noch einmal ran.
+			if not player.is_dead():
+				_win(room)
+
+
+## Zählt und speichert sofort, die Anzeige kommt danach. Das Portal öffnet sich zuletzt,
+## damit niemand sie verpasst.
+func _win(room: DungeonRoom) -> void:
+	_is_over = true
+	player.is_safe = true
+	var reward := SaveGame.win(run.layout.tier, player.weapon)
+	player.apply_progress(SaveGame.progress)
+	var show := RewardShow.new(reward, _hud, _player_on_screen)
+	show.finished.connect(_open_exit.bind(room))
+	# Unter Bedienelementen und Karte.
+	_hud.add_sibling(show)
+
+
+func _open_exit(room: DungeonRoom) -> void:
+	var exit := _add_portal(room, Vector2.ZERO)
+	exit.color = EXIT_COLOR
+	exit.entered.connect(_leave.bind(exit, "Dungeon geschafft"))
+
+
+## Körpermitte des Spielers in den Koordinaten der Anzeige.
+func _player_on_screen() -> Vector2:
+	var world: SubViewport = $Screen/World
+	return _screen.position + world.canvas_transform * player.global_position + Vector2(0, -6)
 
 
 ## Schlüsselräume geben den Schlüssel, Kampfräume dazu einen kleinen Kern,
@@ -231,14 +236,16 @@ func _place_reward(room: DungeonRoom) -> void:
 	if plan.key != RoomPlan.NONE and plan.key not in run.keys:
 		var key := _add_pickup(room, Vector2.ZERO)
 		key.key = plan.key
-		key.collected.connect(func() -> void: run.keys.append(plan.key))
+		key.collected.connect(func() -> void:
+			run.keys.append(plan.key)
+			_save())
 	if plan.kind == RoomTemplate.Kind.COMBAT:
-		_place_heart(room, 1)
+		_place_heart(room, Pickup.SMALL_HEAL)
 	elif plan.key == RoomPlan.NONE:
-		_place_heart(room, player.max_health)
+		_place_heart(room, Pickup.LARGE_HEAL)
 
 
-func _place_heart(room: DungeonRoom, heal: int) -> void:
+func _place_heart(room: DungeonRoom, heal: float) -> void:
 	_add_pickup(room, HEART_OFFSET).heal = heal
 
 
@@ -286,20 +293,26 @@ func _arrive(target: Portal) -> void:
 	player.appear()
 
 
-func _on_exit_entered(exit: Portal) -> void:
-	_hud.message = "Dungeon geschafft"
-	player.vanish(exit.global_position, exit.color)
-	_after(NEXT_LEVEL_PAUSE, _next_level)
+## Wer im Hub eine andere Waffe oder ein anderes Tier wählen will, gibt den Dungeon auf.
+func _add_way_out() -> void:
+	var portal := _add_portal(rooms[0], HUB_PORTAL_OFFSET)
+	portal.color = EXIT_COLOR
+	portal.title = "Zurück in den Hub"
+	portal.hint = "Beendet diesen Dungeon"
+	portal.entered.connect(func() -> void:
+		if not _is_over:
+			_is_over = true
+			SaveGame.clear_run()
+		_leave(portal))
 
 
-## Der Ausgang führt ins nächste Tier. Nach dem letzten geht es darin weiter.
-func _next_level() -> void:
-	var weapon := run.weapon
-	DungeonTier.chosen = mini(run.layout.tier + 1, CONFIG.tiers.size())
-	start_new(randi_range(1, MAX_SEED))
-	run.weapon = weapon
-	run.arrives_by_portal = true
-	LoadingScreen.open(get_tree(), scene_file_path)
+## Durch [param portal] in den Hub.
+func _leave(portal: Portal, message := "") -> void:
+	_hud.message = message
+	player.vanish(portal.global_position, portal.color)
+	_after(EXIT_PAUSE if message else player.warp_time, func() -> void:
+		Hub.arrives_by_portal = true
+		LoadingScreen.open(get_tree(), HUB))
 
 
 func _on_player_died() -> void:

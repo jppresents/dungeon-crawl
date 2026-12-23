@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://levels/hub/training_dummy.gd" id="1"]
+[ext_resource type="Script" path="res://levels/hub/training_dummy_view.gd" id="2"]
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 7.0
+
+[node name="TrainingDummy" type="CharacterBody2D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
+
+[node name="View" type="Node2D" parent="."]
+script = ExtResource("2")

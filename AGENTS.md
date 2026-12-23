@@ -11,7 +11,10 @@ aus Meilenstein 1 wird parallel weiter gefeilt.
   (`game/levels/dungeon/`): zusammenhängende Räume, Schlüssel und Schlösser,
   Miniboss, Boss, Portal, Karte. Zwanzig Tiers, 5 bis 16 Räume lang, werden immer schwerer. Überlegungen und Aufbau:
   [docs/level-generation.md](docs/level-generation.md).
-- Das Startmenü führt zu beidem.
+- **Hub-Welt** (`game/levels/hub/`): Hier beginnt das Spiel, wählt man Waffe und Tier, und
+  hierher führt jeder Dungeon zurück. Siege machen dauerhaft stärker, siehe
+  [docs/progression.md](docs/progression.md).
+- Das Startmenü führt in den Hub und in den Testraum.
 
 Veröffentlicht wird `main` unter <https://jppresents.github.io/dungeon-crawl/>,
 offene Branches als Vorschau unter
@@ -71,7 +74,7 @@ game/
   core/       Zustände, Schaden, Speichern
   actors/     Spieler, Gegner
   abilities/  Fähigkeiten und Effekte
-  levels/     Testraum, in dungeon/ Generator und Räume
+  levels/     Testraum, in dungeon/ Generator und Räume, in hub/ die Hub-Welt
   sound/      Spielt Klänge zu Kampf, Figuren und Menü
   ui/
   web/        Browser-Anbindung
@@ -96,7 +99,7 @@ tools/        Skripte für Veröffentlichung und Sprites
   (nach neuen Dateien vorher einmal `godot --headless --path game --import`).
   Den Generator und ganze Durchläufe prüft `run_dungeon_tests.gd` auf dieselbe Art.
   Das Verhalten der einzelnen Gegner prüft `run_enemy_tests.gd`, das der Bosse
-  `run_boss_tests.gd`. Mit `-- test_name` läuft dort nur ein Test, so geht es parallel.
+  `run_boss_tests.gd`, die Hub-Welt `run_hub_tests.gd`. Mit `-- test_name` läuft dort nur ein Test, so geht es parallel.
   Alles läuft auch vor jeder Veröffentlichung.
 - Optik: Screenshots über `xvfb-run` mit `--rendering-driver opengl3`
   (in der Cloud-Umgebung mit Godot 4.8 ausprobiert, rendert in Software)
