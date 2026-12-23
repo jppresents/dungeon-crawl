@@ -48,6 +48,11 @@ func _on_node_added(node: Node) -> void:
 		_on_event("portal")
 	elif node is Pickup:
 		_follow_pickup(node)
+	elif node is RewardShow:
+		# Vorläufig vorhandene Klänge.
+		node.health_arrived.connect(_on_event.bind("heal"))
+		node.level_gained.connect(_on_event.bind("key"))
+		node.weapon_shown.connect(_on_event.bind("swap"))
 
 
 func _follow_pickup(pickup: Pickup) -> void:

@@ -38,6 +38,7 @@ var rooms: Array[DungeonRoom] = []
 var locks: Array[Door] = []
 var current: DungeonRoom
 
+var _is_won := false
 var _ground := DungeonGround.new()
 
 @onready var player: Player = $Screen/World/Actors/Player
@@ -53,8 +54,11 @@ static func start_new(level_seed: int, tier := DungeonTier.chosen) -> void:
 
 func _enter_tree() -> void:
 	if run == null:
-		start_new(_first_seed())
+		_resume_or_start()
+	if run.weapon == null:
+		run.weapon = SaveGame.progress.weapon
 	# Vor dem _ready der Kinder, damit Kamera und HUD den Spieler schon kennen.
+	$Screen/World/Actors/Player.apply_progress(SaveGame.progress)
 	$Screen/World/Actors/Player.position = run.layout.rooms[0].center
 	$Screen/World/Camera.target = $Screen/World/Actors/Player
 	$Interface/Hud.player = $Screen/World/Actors/Player
@@ -63,9 +67,10 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	if run.weapon:
-		player.weapon = run.weapon
-	player.weapon_changed.connect(func() -> void: run.weapon = player.weapon)
+	player.weapon = run.weapon
+	player.weapon_changed.connect(func() -> void:
+		run.weapon = player.weapon
+		_save())
 	_build()
 	_lay_out_weapons()
 	_controls.attack_pressed.connect(player.press_attack)
@@ -101,14 +106,27 @@ func _process(_delta: float) -> void:
 	_screen.modulate = Color(light, light, light)
 
 
-## Im Browser lässt sich mit ?seed=123 ein bestimmter Level öffnen.
-static func _first_seed() -> int:
+## Setzt nach einem Neuladen den gespeicherten Dungeon fort, wenn er im gewählten Tier
+## liegt. Im Browser öffnet ?seed=123 immer diesen Level von vorn.
+static func _resume_or_start() -> void:
 	if OS.has_feature("web"):
 		var wanted := str(JavaScriptBridge.eval(
 			"new URLSearchParams(location.search).get('seed') || ''", true))
 		if wanted.is_valid_int():
-			return wanted.to_int()
-	return randi_range(1, MAX_SEED)
+			start_new(wanted.to_int())
+			return
+	var saved := SaveGame.load_run()
+	if saved and saved.layout.tier == DungeonTier.chosen:
+		run = saved
+	else:
+		start_new(randi_range(1, MAX_SEED))
+
+
+## Hält den laufenden Dungeon fest, damit er ein Neuladen der Seite übersteht. Nach dem
+## Sieg nicht mehr, sonst ließe er sich noch einmal gewinnen.
+func _save() -> void:
+	if not _is_won:
+		SaveGame.store_run(run)
 
 
 func _build() -> void:
@@ -181,6 +199,7 @@ func _update_room() -> void:
 			current = room
 			if room.plan.id not in run.visited:
 				run.visited.append(room.plan.id)
+				_save()
 			room.enter()
 			_reveal()
 			return
@@ -206,6 +225,7 @@ func _try_locks() -> void:
 	for door in locks:
 		if door.is_closed() and door.lock in run.keys and door.is_near(player.global_position):
 			run.opened_locks.append(door.lock)
+			_save()
 			door.set_closed(false)
 			_reveal()
 
@@ -216,12 +236,38 @@ func _on_room_cleared(room: DungeonRoom) -> void:
 			_place_reward(room)
 		RoomTemplate.Kind.MINIBOSS:
 			run.miniboss_beaten = true
+			_save()
 			_place_heart(room, Pickup.LARGE_HEAL)
 			_link_miniboss()
 		RoomTemplate.Kind.BOSS:
-			var exit := _add_portal(room, Vector2.ZERO)
-			exit.color = EXIT_COLOR
-			exit.entered.connect(_on_exit_entered.bind(exit))
+			# Wer mit dem Boss zusammen fällt, muss noch einmal ran.
+			if not player.is_dead():
+				_win(room)
+
+
+## Zählt und speichert sofort, die Anzeige kommt danach. Das Portal öffnet sich zuletzt,
+## damit niemand sie verpasst.
+func _win(room: DungeonRoom) -> void:
+	_is_won = true
+	player.is_safe = true
+	var reward := SaveGame.win(run.layout.tier, player.weapon)
+	player.apply_progress(SaveGame.progress)
+	var show := RewardShow.new(reward, _hud, _player_on_screen)
+	show.finished.connect(_open_exit.bind(room))
+	# Unter Bedienelementen und Karte.
+	_hud.add_sibling(show)
+
+
+func _open_exit(room: DungeonRoom) -> void:
+	var exit := _add_portal(room, Vector2.ZERO)
+	exit.color = EXIT_COLOR
+	exit.entered.connect(_on_exit_entered.bind(exit))
+
+
+## Körpermitte des Spielers in den Koordinaten der Anzeige.
+func _player_on_screen() -> Vector2:
+	var world: SubViewport = $Screen/World
+	return _screen.position + world.canvas_transform * player.global_position + Vector2(0, -6)
 
 
 ## Schlüsselräume geben den Schlüssel, Kampfräume dazu einen kleinen Kern,
@@ -231,7 +277,9 @@ func _place_reward(room: DungeonRoom) -> void:
 	if plan.key != RoomPlan.NONE and plan.key not in run.keys:
 		var key := _add_pickup(room, Vector2.ZERO)
 		key.key = plan.key
-		key.collected.connect(func() -> void: run.keys.append(plan.key))
+		key.collected.connect(func() -> void:
+			run.keys.append(plan.key)
+			_save())
 	if plan.kind == RoomTemplate.Kind.COMBAT:
 		_place_heart(room, Pickup.SMALL_HEAL)
 	elif plan.key == RoomPlan.NONE:
