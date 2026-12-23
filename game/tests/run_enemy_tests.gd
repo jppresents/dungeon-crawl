@@ -246,6 +246,26 @@ func test_enemy_type_beamer() -> void:
 	check(player.health == 50, "Säule hält den Strahl auf")
 
 
+## Wer im Strahl stehen bleibt, wird nach jeder Unverwundbarkeit erneut getroffen.
+func check_beam_hits_again(foe: Enemy) -> void:
+	check(await until(in_phase(foe, Phase.ACTIVE)), "strahlt")
+	var hits: Array[int] = []
+	var tick := 0
+	while foe.attack.phase == Phase.ACTIVE:
+		var before := player.health
+		await physics_frame
+		tick += 1
+		if player.health < before:
+			hits.append(tick)
+	check(hits.size() >= 2, "derselbe Strahl trifft mehrmals: %s" % [hits])
+	for i in range(1, hits.size()):
+		check(hits[i] - hits[i - 1] >= roundi(player.hurt_invulnerability * 60), "nicht während der Unverwundbarkeit")
+
+
+func test_enemy_type_beamer_hits_again() -> void:
+	await check_beam_hits_again(put(&"beamer", Vector2(100, 0)))
+
+
 func test_enemy_type_stomper() -> void:
 	var foe := put(&"stomper", Vector2(80, 0))
 	check(await until(func() -> bool: return children(Shockwave).size() == 1), "schickt eine Welle")

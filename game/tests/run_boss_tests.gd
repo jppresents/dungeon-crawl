@@ -164,6 +164,10 @@ func test_boss_type_charge() -> void:
 	check(player.health == 50, "wer zur Seite geht, bleibt heil")
 
 
+func test_boss_type_beam_hits_again() -> void:
+	await check_beam_hits_again(put_with(BossRoster.final(&"colossus", &"bombard", true), &"beam", Vector2(100, 0)))
+
+
 func test_boss_type_jump_and_burrow() -> void:
 	for pair: Array in [[&"boss/leaper", &"jump"], [&"boss/drill", &"burrow"]]:
 		await _open_room()

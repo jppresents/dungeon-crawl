@@ -755,6 +755,7 @@ func test_warp_blocks_player() -> void:
 
 
 ## In jedem Raum mit Hindernissen finden Steinwächter und Boss zum Spieler.
+## Die Zeit reicht auch, wenn der Laser unterwegs mehrmals trifft und das Bild kurz anhält.
 func test_enemies_find_the_player() -> void:
 	for template in CONFIG.templates:
 		if template.spawns.is_empty() or not (template.walls or template.low_walls):
@@ -787,7 +788,7 @@ func test_enemies_find_the_player() -> void:
 					player.global_position = goal
 					# Nur der Weg zählt, nicht der Kampf.
 					player.health = 99
-					return foe.global_position.distance_to(goal) < 45 and foe.can_reach(player), 900),
+					return foe.global_position.distance_to(goal) < 45 and foe.can_reach(player), 1000),
 					"%s: %s kommt von %s zu %s" % [template.resource_path.get_file(), name,
 						template.spawns[i], goal - plan.center])
 				foe.free()

@@ -160,7 +160,7 @@ unter `game/actors/`.
 | Wühler | `burrower` | unter der Erde unangreifbar, bricht hervor | Erdhügel beobachten |
 | Umkreiser | `orbiter` | kreist, stößt zu, weicht zurück | geduldig kontern |
 | Mörser | `mortar` | wirft über Säulen, Einschlag markiert | in Bewegung bleiben |
-| Strahler | `beamer` | steht fest, dreht einen Strahl nach | mitlaufen, Säulen nutzen |
+| Strahler | `beamer` | steht fest, dreht einen Strahl nach, der nach der Unverwundbarkeit erneut trifft | mitlaufen, Säulen nutzen |
 | Stampfer | `stomper` | zäh, schickt eine Ringwelle | durchrollen oder weit weg sein |
 | Schildträger | `shield_bearer` | von vorn geschützt, dreht sich langsam | umlaufen oder Stoß abwarten |
 | Schläfer | `sleeper` | als Statue unverwundbar, schleicht nur, wenn man wegsieht | Angriff herauslocken |
