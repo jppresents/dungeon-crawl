@@ -2,6 +2,8 @@ class_name MortarShell
 extends Node2D
 ## Fliegt im Bogen und schlägt an ihrer Position ein. Trifft erst dort.
 
+signal landed
+
 const HEIGHT := 78.0
 const BLAST_TIME := 0.16
 
@@ -26,6 +28,7 @@ func _physics_process(delta: float) -> void:
 	_elapsed += delta
 	if _elapsed >= flight_time and not _has_landed:
 		_has_landed = true
+		landed.emit()
 		for node in get_tree().get_nodes_in_group(target_group):
 			var target := node as Actor
 			if data.covers(global_position, Vector2.RIGHT, target.global_position, target.radius):

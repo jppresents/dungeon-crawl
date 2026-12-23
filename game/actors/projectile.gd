@@ -3,6 +3,8 @@ extends Node2D
 ## Fliegt geradeaus und trifft das erste Ziel oder eine Wand.
 ## Wer gerade unverwundbar ist, wird durchflogen.
 
+signal hit_wall
+
 const RADIUS := 4.0
 const MAX_LIFETIME := 4.0
 const WALL_MASK := 1
@@ -40,7 +42,10 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 			return
 	var ray := PhysicsRayQueryParameters2D.create(from, to, WALL_MASK)
-	if get_world_2d().direct_space_state.intersect_ray(ray) or _lifetime > MAX_LIFETIME:
+	if get_world_2d().direct_space_state.intersect_ray(ray):
+		hit_wall.emit()
+		queue_free()
+	elif _lifetime > MAX_LIFETIME:
 		queue_free()
 	global_position = to
 

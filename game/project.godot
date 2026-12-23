@@ -12,6 +12,7 @@ boot_splash/image="res://assets/splash.png"
 [autoload]
 
 StartGate="*res://web/start_gate.gd"
+UiSoundPlayer="*res://sound/ui_sounds.gd"
 
 [display]
 

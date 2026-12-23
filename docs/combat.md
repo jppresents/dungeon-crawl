@@ -28,7 +28,7 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 - Grundangriff, Ausweichrolle, Nahkämpfer, Schütze, Trefferfeedback
 - Rolle mit 2 Sekunden Cooldown (Wunsch des Projektinhabers, Dauer im Test)
 - Rennen nach der Rolle, siehe [Rennen](#rennen)
-- Vorerst ohne Sound, auf Wunsch des Projektinhabers
+- Sound für Angriffe, Treffer und Abprallen, siehe [sound.md](sound.md)
 - Wellen: erst nur Nahkämpfer und Schützen, ab Welle 5 gemischt mit allen anderen.
   Nach Welle 12 wiederholt sich die letzte.
 - **Menü**: "Test Modus" im Hauptmenü beginnt mit einem Menü. Solange es offen ist, steht

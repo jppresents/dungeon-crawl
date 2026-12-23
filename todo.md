@@ -42,10 +42,22 @@ Nächstes wichtig ist.
 
 - Werte am Handy abstimmen: Waffen, Gegner, Bosse, Schwierigkeit, Wellen und Kerne.
   Bisher sind es Startwerte.
+- Rennen endet, wenn man gegen eine Wand läuft
 - Neue Waffen: **Magierstab** (langsame Kugel mit Flächenschaden) und **Wurfklinge**
   (fliegt hin und zurück, bis dahin ist man unbewaffnet)
 - **Waffen-Tiers**: Jede Waffe gibt es in mehreren Stufen, die mehr Schaden machen und
   sichtbar anders aussehen.
+
+### Darstellung
+
+- **Waffen beim Laufen**: Die Position ist noch nicht ideal, besonders ob die Waffe vor oder
+  hinter der Figur gezeichnet wird
+
+### Effekte
+
+- **Explosionen** für Einschläge wie vom Mörser: Explosion und Staub
+- **Staubwolken** bei Nahkampfschlägen der Gegner, klein und passend zur Trefferfläche
+- **Projektile zerplatzen**, wenn sie ein Ziel oder eine Wand treffen
 
 ### Fortschritt
 
@@ -55,14 +67,16 @@ Nächstes wichtig ist.
 
 ### Sound und Musik
 
-- Soundeffekte: Treffer, Angriffe, Rolle, Türen, Schlüssel, Portal, Menü
-- Musik für Menü, Dungeon und Bosse
-- Zu klären: Quelle und Stil?
+- Sounds am Handy im Browser prüfen
+- **Jingles**: "Geschafft" und "Besiegt" als kurze Musik
+- **Musik** für Menü, Dungeon und Bosse
+- Zu klären: Quelle und Stil der Musik?
 
 ### Technik
 
 - Speichern: Ein Neuladen der Seite verliert den Fortschritt. Vorschlag: nach
   jedem Raum automatisch speichern, nur Daten und Seed, mit Versionsnummer.
+- **Zurück zum Hauptmenü** aus dem laufenden Spiel. Wie, ist noch offen.
 - Menü, um Kamerawackeln und Blitzen abzuschalten (Schalter in `game_feel.gd`)
 - Auf dem iPhone testen
 - Bildrate auf dem Handy über längere Zeit prüfen, vor allem mit Licht

@@ -1,4 +1,6 @@
-# Grafik und Sound
+# Grafik
+
+Sound steht in [sound.md](sound.md).
 
 ## Entschieden
 
