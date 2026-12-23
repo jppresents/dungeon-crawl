@@ -120,7 +120,12 @@ func _pick_templates() -> void:
 	for room in _rooms:
 		var fitting := _config.templates.filter(func(template: RoomTemplate) -> bool:
 			return room.kind in template.kinds)
-		room.template = fitting[_rng.randi_range(0, fitting.size() - 1)]
+		var template: RoomTemplate = fitting[_rng.randi_range(0, fitting.size() - 1)]
+		# Im Startraum liegen Waffen und Portal an festen Plätzen.
+		if room.kind != Kind.START:
+			room.flip = Vector2(_rng.randi_range(0, 1), _rng.randi_range(0, 1)) * 2.0 - Vector2.ONE
+		room.template_name = template.resource_path.get_file().get_basename()
+		room.template = template.mirrored(room.flip)
 
 
 ## Spalten und Zeilen sind so groß wie ihr größter Raum. Das hält die Gänge kurz.

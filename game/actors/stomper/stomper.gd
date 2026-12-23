@@ -7,10 +7,11 @@ extends Enemy
 
 func _decide(target: Actor) -> Vector2:
 	if _cooldown_left <= 0.0 \
-			and global_position.distance_to(target.global_position) <= stomp_distance:
+			and global_position.distance_to(target.global_position) <= stomp_distance \
+			and has_clear_line(target.global_position):
 		start_attack(facing)
 		return Vector2.ZERO
-	return steer(facing) * speed
+	return approach(target.global_position) * speed
 
 
 func _launch_projectile() -> void:

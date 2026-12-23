@@ -19,3 +19,4 @@ title = "Explosion"
 data = SubResource("attack")
 cooldown = 2.0
 distance = 42.0
+needs_sight = true

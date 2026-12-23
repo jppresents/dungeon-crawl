@@ -147,8 +147,9 @@ func _walk(target: Actor) -> Vector2:
 	if body.orbits:
 		return circle_around(target, body.keep_distance) * speed
 	var distance := global_position.distance_to(target.global_position)
-	if distance > maxf(body.keep_distance + 15.0, radius + target.radius + 6.0):
-		return steer(facing) * speed
+	if distance > maxf(body.keep_distance + 15.0, radius + target.radius + 6.0) \
+			or not has_clear_line(target.global_position):
+		return approach(target.global_position) * speed
 	if distance < body.keep_distance - 15.0:
 		return steer(-facing) * speed
 	return Vector2.ZERO

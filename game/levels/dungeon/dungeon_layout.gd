@@ -49,5 +49,5 @@ func fingerprint() -> String:
 	var parts := PackedStringArray()
 	for room in rooms:
 		parts.append(str([room.id, room.parent, room.kind, room.lock, room.key,
-			room.cell, room.template.resource_path, room.center, room.waves]))
+			room.cell, room.template_name, room.flip, room.center, room.waves]))
 	return "\n".join(parts)

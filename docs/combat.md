@@ -49,10 +49,31 @@ Steht zum Ausprobieren, die Regeln darunter bleiben Vorschläge.
 - Angriff gedrückt halten schlägt weiter
 - Die Rolle geht durch Gegner hindurch und bricht Ausholen und Erholung ab
 - Treffer bringen Gegner ins Stocken, unterbrechen aber keinen begonnenen Schlag
-- Gegner haben keine Wegfindung. Hindernisse sind deshalb vorerst rund.
+- Gegner finden um Hindernisse herum, siehe [Innenwände](#innenwände).
 
 Werte zum Abstimmen: `actors/player/weapons/` für die Waffen, `swing.tres` und `shot.tres` für die Gegner,
 `player.gd` für Rolle und Rennen, die Szenen der Figuren für Leben und Tempo.
+
+## Innenwände
+
+Umgesetzt als Vorschlag. Hohe Hindernisse sind Wände, Säulen und Lampen, niedrige
+sind Brüstungen.
+
+| Was | Hohe Hindernisse | Niedrige Hindernisse |
+|---|---|---|
+| Laufen, Rolle, Ansturm, Stoß, Graben | außen herum | außen herum |
+| Springen | darüber, landet auf der nächsten freien Stelle | ebenso |
+| Schläge, Schüsse, Strahl, Ringwelle, Explosion des Kernsprengers | werden aufgehalten | gehen darüber |
+| Mörser | darüber | darüber |
+| Beschworene | erscheinen beim Beschwörer, wenn eine Wand im Weg ist | auf der nächsten freien Stelle |
+
+- **Wegfindung**: `game/core/room_nav.gd` kennt je Raum alle Hindernisse. Bei freier Bahn
+  laufen Gegner geradeaus, sonst suchen sie fünfmal pro Sekunde einen Weg (A* auf einem
+  8-Pixel-Raster je Körpergröße). Neue Gegner nutzen `approach()` in `enemy.gd`.
+- Für Bosse gilt dasselbe. Ansturm und Klingenstoß beginnen sie nur bei freier Bahn
+  (`needs_path`), Schläge und Wellen nur ohne Wand dazwischen (`needs_sight`).
+- Der Rammbock rennt nur bei freier Bahn los. Weicht man aus, prallt er auch gegen
+  Innenwände und Brüstungen und ist benommen.
 
 ## Rennen
 

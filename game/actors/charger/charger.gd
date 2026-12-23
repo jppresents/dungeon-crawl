@@ -27,12 +27,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _decide(target: Actor) -> Vector2:
-	var clear := has_clear_line(target.global_position)
+	var clear := has_clear_path(target.global_position)
 	if clear and _cooldown_left <= 0.0 \
 			and global_position.distance_to(target.global_position) <= charge_distance:
 		start_attack(facing)
 		return Vector2.ZERO
-	return steer(facing) * speed
+	return approach(target.global_position) * speed
 
 
 func _while_attacking(target: Actor) -> void:

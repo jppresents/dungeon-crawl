@@ -563,6 +563,117 @@ def wall():
     save("wall_front", image)
 
 
+def inner_wall():
+    """Wände im Raum: Oberseite 32x32, vier Fronten 32x16 (glatt, rissig, bemoost,
+    ausgebrochen) und die flache Front der Brüstung 32x6, alle nebeneinander wiederholbar."""
+    shadow, base, light, edge = RUIN
+    rng = random.Random(11)
+    image, draw = canvas(32, 32)
+    draw.rectangle((0, 0, 31, 31), fill="#3a4260")
+    for x, y in ((0, 0), (16, 0), (8, 8), (24, 8), (-8, 8), (0, 16), (16, 16), (8, 24), (24, 24), (-8, 24)):
+        draw.rectangle((x, y, x + 14, y + 6), fill=rng.choice((base, "#525c7b", "#495270")))
+        draw.line((x, y, x + 14, y), fill="#5d6886")
+        draw.point((x + rng.randint(3, 11), y + rng.randint(2, 5)), "#3a4260")
+    save("inner_top", image)
+
+    sheet, _ = canvas(32 * 4, 16)
+    for index in range(4):
+        cell, draw = canvas(32, 16)
+        draw.rectangle((0, 0, 31, 15), fill=INK)
+        draw.line((0, 0, 31, 0), fill=edge)
+        draw.line((0, 1, 31, 1), fill=light)
+        for row, y in enumerate((3, 9)):
+            for x in range(-8 * (row % 2), 32, 16):
+                draw.rectangle((x, y, x + 14, y + 4), fill=rng.choice(("#434b68", "#3d4561")))
+                draw.line((x, y, x + 14, y), fill="#566080")
+                draw.line((x, y + 4, x + 14, y + 4), fill=shadow)
+        draw.line((0, 14, 31, 14), fill="#262a40")
+        if index == 1:
+            draw.line((19, 0, 17, 5), fill=INK)
+            draw.line((17, 5, 20, 9), fill=INK)
+            draw.line((20, 9, 18, 13), fill=INK)
+        elif index == 2:
+            for _ in range(46):
+                x, y = round(rng.gauss(12, 5)), round(abs(rng.gauss(0, 4)))
+                if 0 <= x < 32 and y < 13:
+                    draw.point((x, y), MOSS[min(2, max(0, 2 - y // 3))])
+        elif index == 3:
+            draw.polygon([(9, 0), (21, 0), (18, 4), (14, 3), (12, 6)], fill=INK)
+            draw.rectangle((13, 11, 16, 13), fill=base)
+            draw.line((13, 11, 16, 11), fill=light)
+        sheet.paste(cell, (32 * index, 0))
+    save("inner_front", sheet)
+
+    image, draw = canvas(32, 6)
+    draw.rectangle((0, 0, 31, 5), fill=shadow)
+    draw.line((0, 0, 31, 0), fill=edge)
+    draw.line((0, 1, 31, 1), fill=base)
+    draw.line((0, 5, 31, 5), fill=INK)
+    for x in (15, 31):
+        draw.line((x, 1, x, 5), fill=INK)
+    save("low_front", image)
+
+    image, draw = canvas(32, 32)
+    draw.rectangle((0, 0, 31, 31), fill=INK)
+    for x in (0, 16):
+        for y in (0, 16):
+            draw.rectangle((x, y, x + 14, y + 14), fill=light)
+            draw.line((x, y, x + 14, y), fill=edge)
+            draw.line((x, y, x, y + 14), fill=edge)
+            draw.rectangle((x + 4, y + 4, x + 10, y + 10), fill=base)
+            draw.line((x + 4, y + 4, x + 10, y + 4), fill=shadow)
+    save("low_top", image)
+
+    # Drei Zeichen für die Fronten, weiß wie alles Leuchtende
+    sheet, draw = canvas(9 * 3, 9)
+    for index, strokes in enumerate((
+            ((4, 0, 4, 8), (4, 2, 7, 5), (4, 2, 1, 5)),
+            ((4, 0, 8, 4), (8, 4, 4, 8), (4, 8, 0, 4), (0, 4, 4, 0), (4, 4, 4, 4)),
+            ((0, 2, 4, 6), (4, 6, 8, 2), (4, 0, 4, 2), (2, 8, 6, 8)))):
+        for x0, y0, x1, y1 in strokes:
+            draw.line((x0 + 9 * index, y0, x1 + 9 * index, y1), fill="white")
+    save("wall_rune", sheet)
+
+
+def lantern():
+    """Stehende Lampe: Steinsockel, Pfosten und Gehäuse mit Dach. Das Licht im Gehäuse
+    liegt extra, ist in Graustufen und bekommt seine Farbe im Spiel. Beide Bilder sind
+    gleich groß."""
+    size = (20, 38)
+    shadow, base, light, edge = RUIN
+    image, draw = canvas(*size)
+    # Sockel aus zwei Stufen
+    for x0, y0, x1, y1 in ((1, 30, 18, 37), (4, 26, 15, 31)):
+        draw.rectangle((x0, y0, x1, y1), fill=INK)
+        draw.rectangle((x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=base)
+        draw.line((x0 + 1, y0 + 1, x1 - 1, y0 + 1), fill=edge)
+        draw.line((x0 + 1, y1 - 1, x1 - 1, y1 - 1), fill=shadow)
+        draw.line((x1 - 1, y0 + 2, x1 - 1, y1 - 1), fill=shadow)
+    # Pfosten
+    draw.rectangle((7, 17, 12, 27), fill=INK)
+    draw.rectangle((8, 17, 11, 26), fill=base)
+    draw.line((8, 17, 8, 26), fill=light)
+    draw.line((11, 17, 11, 26), fill=shadow)
+    # Gehäuse, offen für das Licht, darüber das Dach
+    draw.rectangle((3, 5, 16, 18), fill=INK)
+    draw.line((4, 17, 15, 17), fill=light)
+    draw.line((4, 6, 4, 16), fill=light)
+    draw.line((15, 6, 15, 16), fill=shadow)
+    draw.polygon([(1, 6), (6, 1), (13, 1), (18, 6)], fill=base, outline=INK)
+    draw.line((6, 2, 13, 2), fill=edge)
+    draw.line((3, 5, 16, 5), fill=shadow)
+    draw.rectangle((8, 0, 11, 1), fill=INK)
+    save("lantern_base", image)
+    image, draw = canvas(*size)
+    draw.rectangle((6, 8, 13, 15), fill="#b4b4b4")
+    draw.rectangle((7, 9, 12, 15), fill="#e0e0e0")
+    draw.rectangle((8, 11, 11, 14), fill="white")
+    # Stäbe vor dem Licht
+    for x in (6, 13):
+        draw.line((x, 8, x, 15), fill="#707070")
+    save("lantern_glow", image)
+
+
 def pillar(radius):
     """Säulenstumpf. Die Standfläche ist der untere Kreis mit dem Radius der
     Trefferfläche, die Oberseite liegt um radius + 2 Pixel höher."""
@@ -633,6 +744,8 @@ if __name__ == "__main__":
     floor()
     floor_decor()
     wall()
+    inner_wall()
+    lantern()
     for radius in PILLAR_RADII:
         pillar(radius)
     light("light_large", 340)

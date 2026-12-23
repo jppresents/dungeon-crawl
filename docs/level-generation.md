@@ -25,8 +25,10 @@ liegt auf `main`. Was noch fehlt, steht in [todo.md](../todo.md).
   Schlösser liegen nur auf dem Hauptweg, damit man jeden Schlüssel wirklich braucht.
 - **Warum handgebaute Räume?** So bleiben Kämpfe gut spielbar. Der Zufall
   bestimmt Auswahl, Anordnung und Gegner, nicht einzelne Kacheln.
-- **Warum schließende Türen und eine Gegnersperre?** Gegner haben keine
-  Wegfindung. Bleiben sie im Raum und sind Hindernisse rund, brauchen sie keine.
+- **Warum eine Gegnersperre in den Türen?** Gegner bleiben in ihrem Raum. So muss ihre
+  Wegfindung nur diesen einen kennen.
+- **Warum gespiegelte Vorlagen?** Aus einer handgebauten werden bis zu vier Räume, und
+  jeder bleibt so gut spielbar wie das Original.
 - **Warum liegen Portale neben der Raummitte?** Durch die Mitte führen alle Wege.
   Dort lief der Testspieler ungewollt hinein.
 - **Warum löst ein Portal nach der Ankunft nicht gleich wieder aus?** Sonst
@@ -44,7 +46,7 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
 2. **Schlösser setzen**: auf dem Hauptweg, der Schlüssel in einer Abzweigung davor
 3. **Platzieren**: jeder Raum auf ein freies Rasterfeld neben seinem Vorgänger.
    Geht das nicht auf, wird mit demselben Zufall neu geplant.
-4. **Vorlagen wählen** nach Raumart
+4. **Vorlagen wählen** nach Raumart, zufällig gespiegelt (außer dem Start)
 5. **Befüllen**: Wellen, Wachen, Schlüssel, Kerne. Nach dem Miniboss ist es schwerer.
 
 | Datei | Aufgabe |
@@ -54,6 +56,8 @@ Code in `game/levels/dungeon/`. Der Generator liefert reine Daten
 | `dungeon.gd` | baut die Szene, verbindet Räume, Schlösser, Portale, Tod und nächsten Level |
 | `dungeon_room.gd` | ein Raum: Wände, Gitter, Wellen |
 | `dungeon_run.gd` | was den Tod übersteht: Schlüssel, offene Schlösser, Karte, Miniboss |
+| `room_template.gd` | eine Vorlage: Größe, Hindernisse, Gegnerpunkte |
+| `wall_block.gd` | Aussehen einer Innenwand oder Brüstung |
 | `door.gd`, `pickup.gd`, `portal.gd` | Gitter und Schloss, Schlüssel und Kern, Portal |
 | `dungeon_ground.gd`, `dungeon_room_view.gd` | Aussehen: Mauerwerk und Gänge, einzelner Raum |
 | `game/ui/dungeon_hud.gd` | eingesammelte Schlüssel in der Anzeige |
@@ -76,15 +80,31 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
 | Räume | `templates/*.tres`, eintragen in `dungeon_config.tres` |
 | Miniboss und Boss, siehe [combat.md](combat.md) | `game/actors/bosses/` |
 
-- Räume sind handgebaute Vorlagen: Größe, Säulen, Gegnerpunkte. Türen sitzen
-  mittig in den Wänden, die Wege dorthin bleiben frei.
-- Gegner verlassen ihren Raum nicht. Eine Sperre in den Türen hält nur sie auf,
-  deshalb brauchen sie weiter keine Wegfindung.
+- Räume sind handgebaute Vorlagen: Größe, Hindernisse, Gegnerpunkte. Türen sitzen
+  mittig in den Wänden. Der Platz davor und die Raummitte bleiben frei, der Weg
+  dazwischen darf um Wände führen.
+- Gegner verlassen ihren Raum nicht. Eine Sperre in den Türen hält nur sie auf. Im Raum
+  finden sie um Hindernisse herum, siehe [combat.md](combat.md#innenwände).
 - Unbekannte Räume bleiben dunkel. Eine kleine Karte zeigt, was bekannt ist.
   Groß zeigt sie auch Bosse und Schlüssel, siehe [map.md](map.md).
 - Kerne heilen: klein nach Kampfräumen, groß im Schatzraum und nach dem Miniboss.
 - Der Seed steht als "Level" oben links. `?seed=123` an der Adresse öffnet genau
   diesen Level.
+
+### Hindernisse
+
+| Hindernis | Feld in der Vorlage | Hält auf |
+|---|---|---|
+| Säule | `pillars`, `pillar_radius` | Figuren, Schüsse, Licht |
+| Innenwand | `walls` | Figuren, Schüsse, Schläge, Licht |
+| Brüstung | `low_walls` | nur Figuren |
+| Lampe | `lanterns` | Figuren und Schüsse, leuchtet selbst |
+
+- Wände und Brüstungen sind Rechtecke im 8-Pixel-Raster, mindestens 16 breit
+  und hoch. Für L und U stoßen Wände oben und unten aneinander und wachsen dort zusammen.
+- `./start.sh rooms` startet in einem zufälligen Raum mit Hindernissen, `./start.sh rooms
+  combat_winding` in dieser Vorlage. `./start.sh rooms all /tmp/bilder` speichert von jeder
+  Vorlage ein Bild in einen vorhandenen Ordner.
 
 ### Automatische Tests
 
@@ -94,5 +114,8 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
   eigenen Schloss
 - Räume und Gänge überschneiden sich nicht
 - Derselbe Seed ergibt denselben Level
+- In jeder Vorlage kommt auch der dickste Boss zu jeder Tür, und es gibt keine Verstecke
+  vor ihm
+- Steinwächter und Boss finden in jedem Raum mit Wänden oder Brüstungen zum Spieler
 
 Dazu läuft ein Testspieler zehn Level mit echter Kollision vom Start bis zum Boss.

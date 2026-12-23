@@ -25,7 +25,7 @@ func _decide(target: Actor) -> Vector2:
 	if global_position.distance_to(target.global_position) < flee_distance:
 		return _escape(target.global_position) * speed
 	if allies and links.is_empty():
-		return steer(global_position.direction_to(allies[0].global_position)) * speed
+		return approach(allies[0].global_position) * speed
 	return Vector2.ZERO
 
 
