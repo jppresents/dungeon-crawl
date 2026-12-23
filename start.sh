@@ -8,6 +8,8 @@
 # ./start.sh weapons startet den Testraum mit Gegnern und allen Waffen am Boden.
 # ./start.sh enemies öffnet den Test Modus mit seinem Menü, ./start.sh enemies
 # Rammbock kämpft gleich gegen diesen.
+# ./start.sh sounds vergleicht die Vorschläge für Kampfsounds. Beim ersten Mal werden sie
+# berechnet, das braucht python3 mit numpy und scipy, siehe tools/make_sounds.py.
 # Ein anderes Godot lässt sich mit GODOT=/pfad/zu/godot ./start.sh wählen.
 set -euo pipefail
 dir="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
@@ -45,6 +47,14 @@ fi
 if [[ "${1:-}" == weapons ]]; then
 	shift
 	set -- --script res://tests/weapons_preview.gd "$@"
+fi
+
+if [[ "${1:-}" == sounds ]]; then
+	shift
+	if [[ ! -e "$dir/build/sounds/index.json" ]]; then
+		python3 "$dir/tools/make_sounds.py"
+	fi
+	set -- --script res://tests/sounds_preview.gd "$@"
 fi
 
 exec "$godot" --path "$dir/game" --resolution 1440x810 "$@"

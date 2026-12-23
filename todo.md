@@ -55,9 +55,11 @@ Nächstes wichtig ist.
 
 ### Sound und Musik
 
-- Soundeffekte: Treffer, Angriffe, Rolle, Türen, Schlüssel, Portal, Menü
+- Kampfsounds: Vorschlag aussuchen (`./start.sh sounds`) und ins Spiel einbauen, auch im
+  Browser prüfen
+- Weitere Soundeffekte: Abprallen am Schild, Rolle, Türen, Schlüssel, Portal, Menü
 - Musik für Menü, Dungeon und Bosse
-- Zu klären: Quelle und Stil?
+- Zu klären: Quelle und Stil der Musik?
 
 ### Technik
 

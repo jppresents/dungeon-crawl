@@ -7,6 +7,8 @@
 - Der Spieler trägt seine Hauptwaffe sichtbar und schlägt damit zu
 - Weiches Licht ohne sichtbare Ringe
 - Alles Sichtbare kommt aus Sprites, Ausnahmen siehe unten
+- Soundeffekte bauen wir selbst, auch keine freien Aufnahmen (CC0). Sie sollen modern
+  klingen, nicht nach PC-Speaker.
 
 ## Lebendige Ruine
 
@@ -75,6 +77,17 @@ Zwei selbst gezeichnete Pixelschriften, `python3 tools/make_fonts.py` erzeugt si
 Knöpfe bekommen ihre Schrift aus `game/ui/theme.tres`, selbst gezeichnete Texte aus
 `game/ui/fonts.gd`. Jede Schrift hat genau eine Größe. Andere Größen und fehlende
 Zeichen ergänzt man im Skript.
+
+## Vorschlag: Kampfsounds
+
+Noch nicht im Spiel, erst zur Auswahl. `./start.sh sounds` vergleicht sie im Testraum:
+F1 bis F5 wählt die Technik, 1 bis 4 die Variation, Q und E die Waffe, G wechselt
+zwischen Zielpuppen und echtem Kampf.
+
+`tools/make_sounds.py` berechnet alles aus Rauschen und Schwingungen, jeden Klang in drei
+Fassungen. Die Techniken sind dort beschrieben. Es braucht numpy und scipy und schreibt
+nach `build/sounds/`, nicht ins Repo. Der Schwung gipfelt passend zu den Zeiten in den
+`.tres` der Waffen. Ändern die sich, muss `WEAPONS` im Skript mitziehen.
 
 ## Vorschlag: Vorgaben
 
