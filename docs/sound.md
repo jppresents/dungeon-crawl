@@ -221,6 +221,7 @@ Alles liegt in `game/sound/`:
 
 | Einstellung | Bedeutung |
 |---|---|
+| `DUCK` | so viel leiser wird alles andere, wenn der Golem Schaden nimmt. Sein Ruf hat Vorrang (`play_urgent`) und eine eigene Stimme. |
 | `VOICES` | so viele Klänge gleichzeitig, danach wird einer abgeschnitten |
 | `FADE` | so schnell verstummen abgebrochene Klänge |
 | `spread` in `play` | zufällige Tonhöhe, meist 3 bis 5 % nach oben und unten |

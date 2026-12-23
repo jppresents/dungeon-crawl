@@ -746,7 +746,26 @@ func test_stuns_can_be_heard() -> void:
 	await until(player.is_sprint_risky, 60)
 	check(count_playing("stun") == 0, "noch nicht benommen")
 	player.receive_hit(AttackData.new(), player.global_position + Vector2.RIGHT)
-	check(count_playing("stun") == 1 and count_playing("hurt") == 1, "benommen zu hören")
+	check(count_playing("stun") == 1 and sounds().pool._urgent.playing, "benommen zu hören")
+
+
+func test_own_damage_drowns_out_the_rest() -> void:
+	take_control()
+	var volume := func() -> float:
+		return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(SoundPool.BUS))
+	var urgent := sounds().pool._urgent
+	for i in 2:
+		player._hurt_left = 0.0
+		player.receive_hit(AttackData.new(), Vector2.ZERO)
+		check(urgent.playing and urgent.stream.resource_path.contains("/hurt_"), "eigener Schaden zu hören")
+		check(urgent.bus == &"Master" and is_equal_approx(volume.call(), SoundPool.DUCK), "alles andere leiser")
+		# Auch wenn danach mehr klingt, als es Stimmen gibt.
+		for j in SoundPool.VOICES + 5:
+			sounds().pool.play("kill")
+		check(urgent.playing, "Ruf wird nicht verdrängt")
+		await ticks(5)
+	await ticks(60)
+	check(is_zero_approx(volume.call()), "danach wieder normal laut")
 
 
 ## Ersetzt den Nahkämpfer durch einen Rammbock, der auf den Spieler zurennt.

@@ -1072,7 +1072,7 @@ def weapon_sound(kind, name, take):
 
 # Klang, Regler, Lautstärke gegenüber einem Schwerttreffer in dB.
 CALL = BASE | dict(room=.05, rt=.3, drive=1)
-EVENTS = dict(kill=(kill, HARD, 2), hurt=(lambda rng, p: call(rng, CALLS[HURT_CHOICE[0]], VOICES[HURT_CHOICE[1]]), CALL, -3), crash=(crash, HARD, 2),
+EVENTS = dict(kill=(kill, HARD, 2), hurt=(lambda rng, p: call(rng, CALLS[HURT_CHOICE[0]], VOICES[HURT_CHOICE[1]]), CALL, 0), crash=(crash, HARD, 2),
               stun=(stun, BASE | dict(room=.14), -4), rush=(rush, BASE | dict(size=1.2), -6),
               roll=(roll, BASE, -14), step=(footstep(1), BASE | dict(room=0), -32), run=(footstep(1.4), BASE | dict(room=0), -30),
               death=(death, HARD, 2), plink=(plink, BASE, -11), click=(click, BASE | dict(room=.05), -9),
@@ -1135,7 +1135,7 @@ def make_calls(_wanted):
         for j, who in enumerate(VOICES, 1):
             (folder / str(i) / str(j)).mkdir(parents=True, exist_ok=True)
             for take in range(1, TAKES + 1):
-                x = finish(call(seeded("hard", "hurt", take), CALLS[title], VOICES[who]), CALL, -3)
+                x = finish(call(seeded("hard", "hurt", take), CALLS[title], VOICES[who]), CALL, 0)
                 write_wav(folder / str(i) / str(j) / f"{take}.wav", x)
     (folder / "index.json").write_text(json.dumps(dict(calls=list(CALLS), voices=list(VOICES)), ensure_ascii=False),
                                        encoding="utf-8")
