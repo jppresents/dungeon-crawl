@@ -10,7 +10,7 @@ var _folder := ProjectSettings.globalize_path("res://").path_join("../build/call
 var _calls: Array = []
 var _voices: Array = []
 var _call := 0
-var _voice := 0
+var _voice := 1
 var _take := 0
 var _pool := SoundPool.new()
 var _panel := Node2D.new()
@@ -67,7 +67,7 @@ func play() -> void:
 
 
 func _draw_panel() -> void:
-	_text(Vector2(40, 40), "Autsch! Welcher Ruf passt?", true)
+	_text(Vector2(40, 40), "Au! Welcher Ruf passt?", true)
 	for i in _calls.size():
 		_text(Vector2(40, 72 + i * 16), "F%d  %s" % [i + 1, _calls[i]], i == _call)
 	for i in _voices.size():

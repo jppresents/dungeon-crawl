@@ -496,24 +496,26 @@ def kill(rng, p):
     return out
 
 
-# Rufe des Golems. mouth: Resonanzen des Mundraums vom Anfang zum Ende. glide: Verlauf der
-# Tonhöhe. hiss: Zischlaut am Ende. breath: Hauch am Anfang. pure: fast nur der Grundton.
+# Ausruf des Golems: ein sanftes "Au". mouth: Resonanzen des Mundraums vom Anfang zum Ende.
+# glide: Verlauf der Tonhöhe.
+AU = dict(mouth=((800, 1300, 2700), (420, 850, 2500)), glide=(1, 1.22, .85), length=.2)
 CALLS = {
-    "Au": dict(mouth=((800, 1300, 2700), (420, 850, 2500)), glide=(1, 1.22, .85), length=.17),
-    "Autsch": dict(mouth=((800, 1300, 2700), (420, 900, 2500)), glide=(1, 1.2, .95), length=.13, hiss=.16),
-    "Uh": dict(mouth=((480, 950, 2500), (400, 800, 2400)), glide=(1.12, 1.05, .8), length=.11, breath=.3),
-    "Ui": dict(mouth=((400, 850, 2500), (340, 2300, 3000)), glide=(.85, 1, 1.3), length=.16),
-    "Quiek": dict(mouth=((600, 1700, 2900), (450, 2000, 3000)), glide=(1.1, 1.6, 1.2), length=.09, pure=.6),
-    "Pfiff": dict(mouth=((700, 1500, 2800), (500, 1100, 2600)), glide=(1.5, 1.35, .9), length=.13, pure=1),
+    "Original": AU,
+    "Kürzer": AU | dict(length=.13),
+    "Fallend": AU | dict(glide=(1.28, 1.1, .78)),
+    "Fragend": AU | dict(glide=(1.05, .95, 1.25)),
+    "Offener": AU | dict(mouth=((900, 1450, 2800), (640, 1100, 2600))),
+    "Runder": AU | dict(mouth=((620, 1000, 2500), (380, 760, 2400))),
 }
-# pitch: Grundton in Hz. small: kleinerer Kopf, hellerer Klang.
+# pitch: Grundton in Hz. small: kleinerer Kopf, hellerer Klang. breath: Hauch.
+# pure: 0 volle Stimme, 1 fast nur der Grundton.
 VOICES = {
-    "Freundlich": dict(pitch=310, small=1.12),
-    "Niedlich": dict(pitch=410, small=1.25),
-    "Winzig": dict(pitch=540, small=1.4),
-    "Sanft": dict(pitch=350, small=1.15, soft=1),
+    "Tiefer": dict(pitch=290, small=1.08, breath=.06, pure=.55),
+    "Original": dict(pitch=350, small=1.15, breath=.06, pure=.55),
+    "Höher": dict(pitch=425, small=1.24, breath=.06, pure=.55),
+    "Hauchig": dict(pitch=350, small=1.15, breath=.2, pure=.75),
 }
-HURT_CHOICE = ("Au", "Sanft")
+HURT_CHOICE = ("Original", "Original")
 
 
 def voice(rng, n, pitch, vowels, pure):
@@ -534,29 +536,18 @@ def voice(rng, n, pitch, vowels, pure):
 
 def call(rng, c, v):
     """Kurzer Ausruf, wenn der Golem Schaden nimmt."""
-    c = dict(hiss=0, breath=0, pure=0) | c
-    soft = v.get("soft", 0)
-    length = c["length"] * rng.uniform(.92, 1.1) * (1 + .2 * soft)
-    n = samples(length + .22)
+    length = c["length"] * rng.uniform(.92, 1.1)
+    n = samples(length + .15)
     t = times(n)
-    out = np.zeros((n, 2))
     along = np.clip(t / length, 0, 1)
     turn = along * along * (3 - 2 * along)
     pitch = v["pitch"] * rng.uniform(.94, 1.07) * np.interp(turn, [0, .35, 1], c["glide"])
     vowels = [v["small"] * (a + (b - a) * turn) for a, b in zip(*c["mouth"])]
     # Weich herein und weich hinaus, ohne Knacken.
-    rise = .012 + .014 * soft
-    loud = np.sin(np.pi / 2 * np.clip(t / rise, 0, 1)) ** 2 * np.cos(np.pi / 2 * along ** 1.6) ** 1.3
-    x = voice(rng, n, pitch, vowels, max(c["pure"], .55 * soft)) * loud
-    place(out, np.repeat(x[:, None], 2, axis=1), 0)
-    if c["breath"] or soft:
-        air = paint(rng, n, lambda t, f: np.exp(-t / .04) * hump(f, 1300 * v["small"], .7), 256)
-        place(out, norm(air) * loud[:, None], 0, c["breath"] * .4 + .06 * soft)
-    if c["hiss"]:
-        m = samples(.1)
-        air = paint(rng, m, lambda t, f: np.interp(t, [0, .015, .07], [0, 1, 0]) * hump(f, 3400, .4), 256)
-        place(out, norm(air), length + .02, c["hiss"] * (1 - .4 * soft))
-    return band(out, 150, 7000)
+    loud = np.sin(np.pi / 2 * np.clip(t / .026, 0, 1)) ** 2 * np.cos(np.pi / 2 * along ** 1.6) ** 1.3
+    x = voice(rng, n, pitch, vowels, v["pure"])
+    air = paint(rng, n, lambda t, f: np.exp(-t / .05) * hump(f, 1300 * v["small"], .7), 256)
+    return band((x[:, None] + norm(air) * v["breath"]) * loud[:, None], 150, 7000)
 
 
 # --- Benommen ---
@@ -1135,13 +1126,13 @@ def write_wav(path, x):
 
 
 def make_calls(_wanted):
-    """Ausrufe bei Schaden: jede Art in jeder Stimme."""
+    """Ausrufe bei Schaden: jede Art in jeder Stimme, sonst mit denselben Zufallswerten."""
     folder = PROPOSALS.parent / "calls"
     for i, title in enumerate(CALLS, 1):
         for j, who in enumerate(VOICES, 1):
             (folder / str(i) / str(j)).mkdir(parents=True, exist_ok=True)
             for take in range(1, TAKES + 1):
-                x = finish(call(generator(title, who, take), CALLS[title], VOICES[who]), CALL, -3)
+                x = finish(call(seeded("hard", "hurt", take), CALLS[title], VOICES[who]), CALL, -3)
                 write_wav(folder / str(i) / str(j) / f"{take}.wav", x)
     (folder / "index.json").write_text(json.dumps(dict(calls=list(CALLS), voices=list(VOICES)), ensure_ascii=False),
                                        encoding="utf-8")
