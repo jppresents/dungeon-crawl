@@ -784,13 +784,11 @@ def roll(rng, p):
 
 def footstep(weight):
     def make(rng, p):
-        """Kleiner Steinfuß auf Steinboden."""
-        n = samples(.16)
-        out = stone(rng, n, rng.uniform(300, 380) / weight ** .5, .5, .0012) * .7
-        out += thud(rng, n, 140, 85, .02) * .3 * weight
-        grit = paint(rng, n, lambda t, f: np.exp(-((t - .012) / .014) ** 2) * hump(f, 2400, .8), 512)
-        # Ohne Höhen, sonst klackert es bei jedem Schritt.
-        return band(out + norm(grit) * .08, None, 1100)
+        """Nur ein kurzer, weicher Luftstoß. Ohne Stein, Bass und Knall, sonst fällt jeder
+        Schritt auf."""
+        n = samples(.09)
+        return paint(rng, n, lambda t, f: np.exp(-((t - .022) / .016) ** 2)
+                     * hump(f, 420 / weight ** .5, .7) * (f > 150), 512)
     return make
 
 
@@ -1029,7 +1027,7 @@ def weapon_sound(kind, name, take):
 # Klang, Regler, Lautstärke gegenüber einem Schwerttreffer in dB.
 EVENTS = dict(kill=(kill, HARD, 2), hurt=(hurt, HARD, 2), crash=(crash, HARD, 2),
               stun=(stun, BASE | dict(room=.14), -4), rush=(rush, BASE | dict(size=1.2), -6),
-              roll=(roll, BASE, -14), step=(footstep(1), BASE, -29), run=(footstep(1.5), BASE, -25),
+              roll=(roll, BASE, -14), step=(footstep(1), BASE | dict(room=0), -31), run=(footstep(1.4), BASE | dict(room=0), -28),
               death=(death, HARD, 2), plink=(plink, BASE, -11), click=(click, BASE | dict(room=.05), -9),
               menu_open=(fold(True), BASE, -11), menu_close=(fold(False), BASE, -11))
 

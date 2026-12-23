@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 	_walked += _player.velocity.length() * delta
 	if _walked >= STEP_DISTANCE:
 		_walked -= STEP_DISTANCE
-		_pool.play("run" if _player.is_sprinting() else "step", 1.0, 0.09)
+		_pool.play("run" if _player.is_sprinting() else "step", 1.0, 0.04)
 
 
 func _on_node_added(node: Node) -> void:

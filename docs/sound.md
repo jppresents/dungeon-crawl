@@ -12,7 +12,8 @@ Wie die Soundeffekte entstehen, was sich einstellen lässt und wie man einen ein
 - **Besiegt**: Nur dann prasseln Trümmer.
 - **Kein Schaden** (Schild, Schutz des Wächtersteins, Statue): Physik "Klingender Stahl"
 - **Gegner**: Energie "Glut", ausgewogen. **Bosse**: "Glut", groß und bedrohlich.
-- **Schritte, Rennen und Rolle** sind dezent, weil sie ständig zu hören sind.
+- **Schritte, Rennen und Rolle** sind dezent, weil sie ständig zu hören sind. Schritte
+  sind nur ein flacher, trockener Luftstoß ohne Hall.
 - **Tod**: Der Golem zerfällt wie die Gegner.
 - **Menü**: Knöpfe klicken beim Auslösen. Auf- und Zuklappen nutzt den Luftzug des Ansturms.
 - "Geschafft" und "Besiegt" werden kurze Musik-Jingles.
@@ -216,7 +217,7 @@ Alles liegt in `game/sound/`:
 |---|---|
 | `VOICES` | so viele Klänge gleichzeitig, danach wird einer abgeschnitten |
 | `FADE` | so schnell verstummen abgebrochene Klänge |
-| `spread` in `play` | zufällige Tonhöhe, meist 3 % nach oben und unten, bei Schritten mehr |
+| `spread` in `play` | zufällige Tonhöhe, meist 3 bis 5 % nach oben und unten |
 | `HIT_GAP`, `GAP` | Gleiches innerhalb dieser Zeit klingt nur einmal |
 | `BLOCK_GAP` | Pause, nach der ein Abprallen als neuer Schlag gilt |
 | `STEP_DISTANCE` | Abstand der Schritte, folgt der Laufbewegung |
