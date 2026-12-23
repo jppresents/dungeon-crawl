@@ -47,8 +47,8 @@ var _ground := DungeonGround.new()
 @onready var _hud: DungeonHud = $Interface/Hud
 
 
-static func start_new(level_seed: int) -> void:
-	run = DungeonRun.new(DungeonGenerator.generate(CONFIG, level_seed))
+static func start_new(level_seed: int, tier := DungeonTier.chosen) -> void:
+	run = DungeonRun.new(DungeonGenerator.generate(CONFIG, level_seed, tier))
 
 
 func _enter_tree() -> void:
@@ -289,8 +289,10 @@ func _on_exit_entered(exit: Portal) -> void:
 	_after(NEXT_LEVEL_PAUSE, _next_level)
 
 
+## Der Ausgang führt ins nächste Tier. Nach dem letzten geht es darin weiter.
 func _next_level() -> void:
 	var weapon := run.weapon
+	DungeonTier.chosen = mini(run.layout.tier + 1, CONFIG.tiers.size())
 	start_new(randi_range(1, MAX_SEED))
 	run.weapon = weapon
 	run.arrives_by_portal = true

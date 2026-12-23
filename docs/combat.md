@@ -172,15 +172,15 @@ unter `game/actors/`.
 
 Regeln für neue Gegner:
 
-- Eintrag in `enemy_roster.gd` und in `enemy_counts` (`dungeon_config.gd`), dann
-  erscheint er im Testraum und im Dungeon. Prüfung in `run_enemy_tests.gd`.
+- Eintrag in `enemy_roster.gd`, in `enemy_counts` (`dungeon_config.gd`) und unter
+  `new_enemies` in einem Tier, dann erscheint er im Testraum und im Dungeon. Prüfung in `run_enemy_tests.gd`.
 - Höchstens zwei Gegner pro Gruppe greifen aus der Ferne an (`FROM_AFAR`).
 - Türkis heißt geschützt, Rot gefährlich. Abgeprallte Treffer sprühen Funken.
 
 ### Stufen
 
-`health_tier` und `damage_tier` in `enemy.gd`, im Dungeon vorerst immer 0. Die Werte sind
-Startwerte zum Abstimmen.
+`health_tier` und `damage_tier` in `enemy.gd`. Im Dungeon bestimmt sie das
+[Tier](level-generation.md#tiers). Die Werte sind Startwerte zum Abstimmen.
 
 - Leben: je Stufe halb so viel mehr wie auf Stufe 0, aufgerundet und mindestens eins.
 - Tempo: je Schadensstufe sind Angriffe 10 % schneller, auf Stufe 3 also 30 %. Das gilt für
@@ -211,7 +211,7 @@ Umgesetzt in `game/actors/bosses/`.
   beginnt. Treffer bringen ihn nicht ins Stocken und unterbrechen nichts.
 - Leben: 10 und 18. Mit Geodenkopf 12, danach zwei Hälften mit je 6.
 - **Vorschlag**: Körper wie der Zwischenboss desselben Dungeons, dann kennt man zwei
-  Fähigkeiten schon. Im Dungeon vorerst immer 3 Fähigkeiten, 4 erst in schwereren.
+  Fähigkeiten schon. 3 Fähigkeiten ab Tier 3, 4 ab Tier 7.
 - Köpfe müssen sichtbar im Körper stecken, nie schweben (Wunsch des Projektinhabers). Wie
   tief, steht je Kopf in `SINK` in `boss_view.gd`. Nur die Kuppel sitzt auf Federn.
 - Beim Eingraben verraten ihn mehrere kleine, wandernde Hügel statt eines großen (ebenso).

@@ -2,9 +2,9 @@
 # Startet das Spiel am Desktop. Weitere Argumente gehen an Godot, z. B.
 # ./start.sh -e für den Editor oder ./start.sh --fullscreen.
 # ./start.sh map zeigt die große Karte mit allen Räumen, ./start.sh map 25 die
-# von Level 25.
+# von Level 25 und ./start.sh map 25 7 die in Tier 7.
 # ./start.sh teleport startet neben dem schon aktiven Portal zum Miniboss, auch
-# hier geht eine Levelnummer.
+# hier gehen Levelnummer und Tier (ab 3).
 # ./start.sh weapons startet den Testraum mit Gegnern und allen Waffen am Boden.
 # ./start.sh enemies öffnet den Test Modus mit seinem Menü, ./start.sh enemies
 # Rammbock kämpft gleich gegen diesen.
@@ -36,12 +36,12 @@ if [[ "${1:-}" == enemies ]]; then
 	set -- --script "res://tests/enemies_preview.gd" ${2:+-- "$2"}
 elif [[ "${1:-}" == map || "${1:-}" == teleport ]]; then
 	mode="$1"
-	seed="${2:-}"
-	if [[ -n "$seed" && ! "$seed" =~ ^[0-9]+$ ]]; then
-		echo "Aufruf: ./start.sh $mode [Levelnummer]" >&2
+	numbers=("${@:2}")
+	if [[ ! "${numbers[*]}" =~ ^([0-9]+( ([1-9]|10))?)?$ ]]; then
+		echo "Aufruf: ./start.sh $mode [Levelnummer] [Tier]" >&2
 		exit 1
 	fi
-	set -- --script "res://tests/${mode}_preview.gd" ${seed:+-- "$seed"}
+	set -- --script "res://tests/${mode}_preview.gd" ${numbers[@]:+-- "${numbers[@]}"}
 fi
 
 if [[ "${1:-}" == rooms ]]; then

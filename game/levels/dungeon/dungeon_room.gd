@@ -89,7 +89,8 @@ func _spawn(group: Array, awake: bool) -> void:
 	_enemies.clear()
 	_alive = 0
 	for i in group.size():
-		for enemy in EnemyRoster.create(group[i], plan.center + spawns[i]):
+		for enemy in EnemyRoster.create(group[i], plan.center + spawns[i],
+				plan.health_tier, plan.damage_tier):
 			enemy.collision_mask |= ENEMY_BARRIER
 			enemy.arena = plan.rect()
 			enemy.nav = nav

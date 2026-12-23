@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DungeonTier" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://levels/dungeon/dungeon_tier.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+rooms = 12
+branches = 4
+locks = 3
+has_travel_rooms = true
+has_miniboss = true
+new_enemies = Array[StringName]([])
+waves_before_miniboss = 3
+waves_after_miniboss = 3
+upgrades_before_miniboss = 5
+upgrades_after_miniboss = 6
+boss_skills = 4

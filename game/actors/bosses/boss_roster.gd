@@ -34,10 +34,11 @@ static func bodies() -> Array[StringName]:
 	return PARTS.keys().filter(func(id: StringName) -> bool: return PARTS[id].body_skill != null)
 
 
-## Köpfe, die etwas Neues zu diesem Körper bringen.
-static func heads_for(body: StringName) -> Array[StringName]:
+## Köpfe, die etwas Neues zu diesem Körper bringen. Mit [param both] nur solche, die
+## wirklich zwei Fähigkeiten mitbringen.
+static func heads_for(body: StringName, both := false) -> Array[StringName]:
 	return PARTS.keys().filter(func(id: StringName) -> bool:
-		return id != body and [PARTS[id].head_skill.id, PARTS[body].head_skill.id] not in TOO_SIMILAR \
+		return id != body and (PARTS[id].body_skill != null or not both) and [PARTS[id].head_skill.id, PARTS[body].head_skill.id] not in TOO_SIMILAR \
 			and [PARTS[body].head_skill.id, PARTS[id].head_skill.id] not in TOO_SIMILAR)
 
 

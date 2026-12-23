@@ -4,7 +4,7 @@ Umgesetzt in `game/ui/dungeon_map.gd`. Klein oben rechts, mit M oder durch
 Antippen groß. Die große Karte hält das Spiel an, die nächste Eingabe schließt sie.
 
 `./start.sh map` startet mit vollständig bekannter, offener Karte,
-`./start.sh map 25` mit der von Level 25.
+`./start.sh map 25` mit der von Level 25, `./start.sh map 25 7` mit der in Tier 7.
 
 ## Entschieden
 
@@ -43,4 +43,4 @@ Ein neues Tileset wirkt von selbst, solange `Masonry.draw_floor` den Boden zeich
 
 - Der Bodenton der Raumart gilt auch auf der Karte, unbesuchte Räume sind dunkler.
 - Die kleine Karte bleibt bei einfachen Farbflächen, Kacheln wären dort nur Rauschen.
-- Sehr hohe Level (ab 6 Zeilen, etwa 2 %) verkleinern Räume und Symbole etwas.
+- Sehr hohe Level (ab 6 Zeilen, vor allem in hohen Tiers) verkleinern Räume und Symbole etwas.

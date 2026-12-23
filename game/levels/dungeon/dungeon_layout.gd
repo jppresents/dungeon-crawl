@@ -8,6 +8,8 @@ const DOOR_WIDTH := 48.0
 const GAP := 72.0
 
 var level_seed := 0
+## Zählt ab 1.
+var tier := 1
 var rooms: Array[RoomPlan] = []
 
 
@@ -49,5 +51,6 @@ func fingerprint() -> String:
 	var parts := PackedStringArray()
 	for room in rooms:
 		parts.append(str([room.id, room.parent, room.kind, room.lock, room.key,
-			room.cell, room.template_name, room.flip, room.center, room.waves]))
+			room.cell, room.template_name, room.flip, room.center, room.waves,
+			room.health_tier, room.damage_tier]))
 	return "\n".join(parts)
