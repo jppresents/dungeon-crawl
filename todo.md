@@ -67,7 +67,6 @@ Nächstes wichtig ist.
 
 ### Sound und Musik
 
-- Ausruf bei Schaden aussuchen (`./start.sh ouch`)
 - Sounds am Handy im Browser prüfen
 - **Jingles**: "Geschafft" und "Besiegt" als kurze Musik
 - **Musik** für Menü, Dungeon und Bosse

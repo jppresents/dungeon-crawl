@@ -515,7 +515,7 @@ VOICES = {
     "Höher": dict(pitch=425, small=1.24, breath=.06, pure=.55),
     "Hauchig": dict(pitch=350, small=1.15, breath=.2, pure=.75),
 }
-HURT_CHOICE = ("Original", "Original")
+HURT_CHOICE = ("Original", "Höher")
 
 
 def voice(rng, n, pitch, vowels, pure):
