@@ -34,6 +34,10 @@ func draw_warning(canvas: Node2D) -> void:
 	draw_wave_warning(canvas)
 
 
+func _on_attack_struck() -> void:
+	Effect.dust(actor.get_parent(), actor.position, Vector2.RIGHT, 360.0, 30.0)
+
+
 func draw_strike(canvas: Node2D) -> void:
 	canvas.draw_colored_polygon(circle(18.0), Color(Glow.DANGER_BRIGHT, 0.9))
 

@@ -423,6 +423,34 @@ func test_enemy_type_bomber() -> void:
 	check(player.health == FULL, "der Spieler steht weit genug weg")
 
 
+func test_enemy_type_effects() -> void:
+	var shot := Projectile.new()
+	shot.data = hit()
+	shot.data.projectile_speed = 200.0
+	shot.target_group = &"player"
+	shot.position = CENTER + Vector2(40, 0)
+	shot.direction = Vector2.LEFT
+	player.get_parent().add_child(shot)
+	check(await until(func() -> bool: return children(Projectile).is_empty(), 60), "die Kugel trifft")
+	check(children(Effect).size() == 1, "und zerplatzt")
+	check(await until(func() -> bool: return children(Effect).is_empty(), 90), "der Effekt verschwindet")
+	var shell := MortarShell.new()
+	shell.data = hit()
+	shell.data.reach = 26.0
+	shell.target_group = &"player"
+	shell.flight_time = 0.1
+	shell.position = CENTER + Vector2(100, 0)
+	player.get_parent().add_child(shell)
+	await until(func() -> bool: return children(MortarShell).is_empty(), 60)
+	check(children(Effect).size() == 1, "der Mörser explodiert")
+	await until(func() -> bool: return children(Effect).is_empty(), 90)
+	var foe := put(&"melee", Vector2(28, 0))
+	await until(in_phase(foe, Phase.WINDUP), 200)
+	check(children(Effect).is_empty(), "beim Ausholen noch kein Staub")
+	await until(in_phase(foe, Phase.ACTIVE), 200)
+	check(children(Effect).size() == 1, "der Schlag wirbelt Staub auf")
+
+
 func test_enemy_type_picker() -> void:
 	CombatRoom.single = &"warden"
 	room._on_encounter_chosen(CombatRoom.Encounter.SINGLE)

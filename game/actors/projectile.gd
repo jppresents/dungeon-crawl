@@ -1,6 +1,6 @@
 class_name Projectile
 extends Node2D
-## Fliegt geradeaus und trifft das erste Ziel oder eine Wand.
+## Fliegt geradeaus und trifft das erste Ziel oder eine Wand. Kugeln zerplatzen dabei.
 ## Wer gerade unverwundbar ist, wird durchflogen.
 
 signal hit_wall
@@ -35,19 +35,26 @@ func _physics_process(delta: float) -> void:
 			# Der Schütze kann inzwischen besiegt sein.
 			if is_instance_valid(shooter):
 				shooter.landed_hit.emit(target)
-			queue_free()
+			_end(nearest)
 			return
 		if nearest.distance_to(target.global_position) <= RADIUS + target.radius \
 				and target.stops_projectiles():
-			queue_free()
+			_end(nearest)
 			return
 	var ray := PhysicsRayQueryParameters2D.create(from, to, WALL_MASK)
-	if get_world_2d().direct_space_state.intersect_ray(ray):
+	var wall := get_world_2d().direct_space_state.intersect_ray(ray)
+	if wall:
 		hit_wall.emit()
-		queue_free()
+		_end(wall.position - direction * RADIUS)
 	elif _lifetime > MAX_LIFETIME:
-		queue_free()
+		_end(to)
 	global_position = to
+
+
+func _end(at: Vector2) -> void:
+	if not _is_arrow():
+		Effect.pop(get_parent(), at, direction)
+	queue_free()
 
 
 ## Der Spieler schießt Pfeile, Maschinen rote Kugeln.

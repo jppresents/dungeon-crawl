@@ -474,6 +474,31 @@ def discs():
     save("shadows", sheet)
 
 
+def puffs():
+    """Wölkchen für Staub, Rauch und Feuer in drei Größen. Je sechs Bilder: quillt auf,
+    reißt von unten auf und zerfällt in Krümel. Farbe bekommen sie erst im Spiel."""
+    rng = random.Random(7)
+    for name, radius in (("puff_small", 4), ("puff_medium", 7), ("puff_large", 11)):
+        size = 2 * radius + 4
+        middle = size / 2
+        lumps = [(math.tau * i / 5 + 0.4, rng.uniform(0.3, 0.5), rng.uniform(0.5, 0.62)) for i in range(5)]
+        sheet, _ = canvas(size * 6, size)
+        for frame, (grown, hole) in enumerate(
+                ((0.6, 0), (0.85, 0), (1, 0), (1, 0.5), (1, 0.8), (1, 1.02))):
+            for y in range(size):
+                for x in range(size):
+                    dx, dy = (x + 0.5 - middle) / radius / grown, (y + 0.5 - middle) / radius / grown
+                    inside = [(dx - math.cos(a) * d, dy - math.sin(a) * d, r) for a, d, r in lumps]
+                    if math.hypot(dx, dy) > 0.5 and not any(math.hypot(u, v) <= r for u, v, r in inside):
+                        continue
+                    if hole and math.hypot(dx - 0.15, dy - 0.3) < hole:
+                        continue
+                    height = -dx * 0.5 - dy
+                    tone = 255 if height > 0.35 else 215 if height > -0.25 else 165
+                    sheet.putpixel((frame * size + x, y), (tone, tone, tone, 255))
+        save(name, sheet)
+
+
 def turning(name, size, steps, radius, width, turn):
     """Bogen in allen Drehungen nebeneinander."""
     sheet, _ = canvas(size * steps, size)
@@ -783,6 +808,7 @@ if __name__ == "__main__":
     door()
     core()
     discs()
+    puffs()
     portal()
     runes()
     controls()

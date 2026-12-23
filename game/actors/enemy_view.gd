@@ -37,6 +37,7 @@ func _ready() -> void:
 	if enemy.health_tier or enemy.damage_tier:
 		material = material_for(enemy.health_tier)
 	enemy.blocked.connect(func() -> void: _block_left = BLOCK_TIME)
+	enemy.attack_struck.connect(_on_attack_struck)
 
 
 static func material_for(tier: int) -> ShaderMaterial:
@@ -47,6 +48,14 @@ static func material_for(tier: int) -> ShaderMaterial:
 			made.set_shader_parameter("tier", i)
 			_materials.append(made)
 	return _materials[tier]
+
+
+## Ein Schlag wirbelt Staub auf, so weit er reicht.
+func _on_attack_struck() -> void:
+	var attack := actor.attack
+	if not attack.data.is_ranged():
+		Effect.dust(actor.get_parent(), actor.position, attack.direction,
+			attack.data.arc_degrees, attack.data.reach)
 
 
 ## Dornen und Hörner sitzen an den Teilen und machen deshalb jede Bewegung mit.

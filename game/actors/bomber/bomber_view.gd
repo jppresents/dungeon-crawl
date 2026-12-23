@@ -5,15 +5,21 @@ const BODY_FRONT := preload("res://assets/bomber_body_front.png")
 const BODY_BACK := preload("res://assets/bomber_body_back.png")
 const FOOT := preload("res://assets/bomber_foot.png")
 
-const BLAST_TIME := 0.18
 
-var _blast_left := BLAST_TIME
+func _ready() -> void:
+	super()
+	enemy.died.connect(_on_died)
 
 
-func _animate(delta: float) -> void:
-	super(delta)
-	if (actor as Bomber).has_exploded:
-		_blast_left = maxf(0.0, _blast_left - delta)
+func _on_died() -> void:
+	var bomber := enemy as Bomber
+	if bomber.has_exploded:
+		Effect.explosion(bomber.get_parent(), bomber.position, bomber.blast.reach, true)
+
+
+## Die Explosion kommt erst, wenn er zerfällt.
+func _on_attack_struck() -> void:
+	pass
 
 
 func _draw_parts() -> void:
@@ -34,15 +40,6 @@ func _pulse() -> float:
 		return 0.4 + 0.3 * sin(_age * 6.0)
 	var progress := actor.attack.progress()
 	return 0.5 + 0.5 * sin(progress * progress * 45.0)
-
-
-func _draw_under(canvas: Node2D) -> void:
-	super(canvas)
-	if (actor as Bomber).has_exploded and _blast_left > 0.0:
-		var share := _blast_left / BLAST_TIME
-		var reach := (actor as Bomber).blast.reach
-		canvas.draw_colored_polygon(circle(reach), Color(Glow.DANGER, share))
-		canvas.draw_colored_polygon(circle(reach * (0.4 + 0.5 * share)), Color(Glow.DANGER_BRIGHT, share))
 
 
 func draw_eyes(canvas: Node2D) -> void:

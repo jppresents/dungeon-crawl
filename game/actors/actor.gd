@@ -7,6 +7,8 @@ signal hurt
 signal died
 signal landed_hit(target: Actor)
 signal attack_started
+## Das Ausholen ist vorbei, jetzt trifft der Angriff.
+signal attack_struck
 
 const KNOCKBACK_FADE := 900.0
 ## Brüstungen: Niemand läuft darüber, Schüsse und Blicke schon.
@@ -87,8 +89,10 @@ func advance(wanted: Vector2, delta: float) -> void:
 	move_and_slide()
 	var was_winding_up := attack.phase == AttackRunner.Phase.WINDUP
 	attack.tick(delta)
-	if was_winding_up and attack.phase == AttackRunner.Phase.ACTIVE and attack.data.is_ranged():
-		_launch_projectile()
+	if was_winding_up and attack.phase == AttackRunner.Phase.ACTIVE:
+		attack_struck.emit()
+		if attack.data.is_ranged():
+			_launch_projectile()
 	if attack.phase != AttackRunner.Phase.ACTIVE:
 		return
 	for target in attack.strike(global_position, living_targets().filter(can_reach)):

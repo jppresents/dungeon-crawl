@@ -39,6 +39,11 @@ func draw_warning(canvas: Node2D) -> void:
 	draw_lane(canvas, LANE, actor.radius)
 
 
+## Schwebt und wirbelt nichts auf.
+func _on_attack_struck() -> void:
+	pass
+
+
 func draw_strike(canvas: Node2D) -> void:
 	canvas.draw_line(Vector2.ZERO, -actor.attack.direction * 30.0, Color(Glow.DANGER_BRIGHT, 0.6), 4.0)
 
