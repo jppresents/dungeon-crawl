@@ -35,6 +35,16 @@ Auf iPad (Safari) und Android geprüft: Licht und erster Schlag in Ordnung.
   `game/core/warm_up.gd` zeichnet deshalb beim Levelstart alles einmal unsichtbar.
   Neue Shader und Zeichenbefehle dort ergänzen.
 
+### Laden
+
+- **Beim Start** läuft Godots eigener Balken, während der Browser Engine und Spiel
+  herunterlädt. Das Hauptmenü braucht danach keinen eigenen, es ist in rund 20 ms da.
+  Bild und Farbe stehen unter `boot_splash` in `project.godot`, das Aussehen des Balkens
+  in `html/head_include` (`game/export_presets.cfg`).
+- **Vor Dungeon und Testraum** steht `game/ui/loading_screen.gd`. Er lädt alle Dateien der
+  Level, baut den Level auf, wartet auf `warm_up.gd` und blendet dann von Schwarz auf.
+  Nach dem Tod geht es ohne Balken weiter, weil dann schon alles geladen ist.
+
 ## Vorschlag: Steuerung
 
 - Linker Daumen: Joystick, der dort erscheint, wo man aufsetzt

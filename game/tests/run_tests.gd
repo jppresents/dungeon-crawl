@@ -526,8 +526,36 @@ func tap(button: Button) -> void:
 
 func until_reloaded(old: int) -> void:
 	check(await until(func() -> bool:
-		return current_scene != null and current_scene.get_instance_id() != old, 300), "Raum lädt neu")
+		return current_scene != null and current_scene.get_instance_id() != old \
+			and not LoadingScreen.is_loading(), 300), "Raum lädt neu")
 	await ticks(2)
+	room = current_scene
+	player = room.player
+
+
+func test_loading_screen() -> void:
+	var old := room.get_instance_id()
+	LoadingScreen.open(self, ROOM)
+	LoadingScreen.open(self, "res://ui/main_menu.tscn")
+	var screen := LoadingScreen._current
+	check(current_scene == null and LoadingScreen.is_loading(), "die alte Szene ist sofort weg")
+	check(screen._black.color == Color.BLACK, "der Hintergrund ist schwarz")
+	var seen: Array[float] = []
+	var ran_early := false
+	while LoadingScreen.is_loading() and seen.size() < 2000:
+		seen.append(screen._shown)
+		if current_scene is CombatRoom:
+			ran_early = ran_early or current_scene.can_process()
+		await process_frame
+	var sorted := seen.duplicate()
+	sorted.sort()
+	check(seen == sorted and seen.size() > 5, "der Balken läuft nur vorwärts")
+	check(screen._shown == 1.0, "und wird voll")
+	check(not ran_early, "der Raum steht still, solange man ihn nicht sieht")
+	check(current_scene is CombatRoom and current_scene.get_instance_id() != old, "ein zweiter Aufruf zählt nicht")
+	check(current_scene.can_process(), "beim Aufblenden läuft der Raum")
+	check(screen._black.color.a > 0.9, "aufgeblendet wird von Schwarz")
+	check(await until(func() -> bool: return not is_instance_valid(LoadingScreen._current), 120), "danach ist der Ladebalken weg")
 	room = current_scene
 	player = room.player
 

@@ -47,7 +47,8 @@ Umgesetzt in Testraum und Dungeon.
 `python3 tools/make_sprites.py` erzeugt die Sprites in `game/assets/`, die Teile der
 meisten Gegner kommen aus `tools/make_enemy_sprites.py`, die der Bosse in beiden Größen aus
 `tools/make_boss_sprites.py`. Farben und
-Lichter stehen in `game/core/glow.gd`.
+Lichter stehen in `game/core/glow.gd`. Das Logo mit dem Golem für den Ladebildschirm und
+den Rahmen des Ladebalkens zeichnet `tools/make_logo.py`.
 
 ### Sprites statt Formen
 

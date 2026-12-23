@@ -294,7 +294,7 @@ func _next_level() -> void:
 	start_new(randi_range(1, MAX_SEED))
 	run.weapon = weapon
 	run.arrives_by_portal = true
-	get_tree().reload_current_scene()
+	LoadingScreen.open(get_tree(), scene_file_path)
 
 
 func _on_player_died() -> void:
