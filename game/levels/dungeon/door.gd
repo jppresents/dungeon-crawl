@@ -2,6 +2,8 @@ class_name Door
 extends StaticBody2D
 ## Versperrt eine Türöffnung: als Gitter während eines Kampfes oder als Schloss.
 
+signal toggled(is_closed: bool)
+
 const KEY_COLORS: Array[Color] = [
 	Color("ffd166"), Color("06d6a0"), Color("ef8ad8"), Color("7cc6fe")]
 
@@ -46,7 +48,9 @@ func _block_light() -> void:
 
 func set_closed(closed: bool) -> void:
 	_shape.set_deferred("disabled", not closed)
-	visible = closed
+	if visible != closed:
+		visible = closed
+		toggled.emit(closed)
 
 
 func is_closed() -> bool:

@@ -13,6 +13,8 @@ const TIER := 3
 var _failures := 0
 var _checks := 0
 var dungeon: Dungeon
+## Ereignisse, die in den Leveln zu hören gewesen wären.
+var _heard: Dictionary[String, bool] = {}
 
 
 func _initialize() -> void:
@@ -423,6 +425,7 @@ func open_level(level_seed: int, tier := TIER) -> void:
 	await _wait_for_scene(dungeon)
 	dungeon.player.max_health = 990
 	dungeon.player.health = 990
+	dungeon.add_child(DungeonSounds.new(dungeon, func(event: String) -> void: _heard[event] = true))
 
 
 func _wait_for_scene(old: Variant) -> void:
@@ -540,6 +543,8 @@ func test_play_through() -> void:
 		check(await go_to(layout.first_of(Kind.BOSS)), where + "Boss erreichbar")
 		check(dungeon.rooms.all(func(room: DungeonRoom) -> bool: return room.visible), where + "alles sichtbar")
 		check(Dungeon.run.visited.size() == layout.rooms.size(), where + "alles besucht")
+	for event: String in ["gate_close", "gate_open", "unlock", "key", "wave", "cleared", "portal"]:
+		check(event in _heard, "Ereignis zu hören: " + event)
 	# Erst vom Ausgang herunter, dann hinein: Der nächste Level beginnt.
 	var old := dungeon
 	var old_run := Dungeon.run
@@ -560,6 +565,15 @@ func weapons_on_floor() -> Array[WeaponPickup]:
 	return result
 
 
+## Ob das Spiel selbst den Klang abgespielt hat.
+func is_playing(sound: String) -> bool:
+	for node in dungeon.get_children():
+		if node is CombatSounds:
+			return (node as CombatSounds).pool._voices.any(func(voice: AudioStreamPlayer) -> bool:
+				return voice.stream and voice.stream.resource_path.get_file().begins_with(sound))
+	return false
+
+
 func test_weapon_swap() -> void:
 	await open_level(1)
 	var player := dungeon.player
@@ -572,6 +586,7 @@ func test_weapon_swap() -> void:
 	check(await walk(pickup.global_position), "Waffe erreichbar")
 	check(player.weapon == found and pickup.weapon == sword, "getauscht, die alte liegt da")
 	check(player.attack_data == found.attack, "Angriff der neuen Waffe")
+	check(is_playing("dungeon_swap"), "Tausch zu hören")
 	await until(func() -> bool: return false, 60)
 	check(player.weapon == found, "Stehenbleiben tauscht nicht zurück")
 	check(await walk(center) and await walk(pickup.global_position), "weg und wieder hin")
