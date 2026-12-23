@@ -479,7 +479,6 @@ def hit_kino(rng, w, p, debris=False):
 
 BREAK = dict(WEAPONS["hammer"], stone=170, heft=.75, blade=330, ring=.2, contact=.001)
 WALL = dict(WEAPONS["hammer"], stone=140, heft=.9, blade=260, ring=.08, contact=.0016)
-CORE = dict(WEAPONS["hammer"], stone=230, heft=.6, blade=480, ring=.25, contact=.0012)
 
 
 def kill(rng, p):
@@ -497,16 +496,48 @@ def kill(rng, p):
     return out
 
 
-def hurt(rng, p):
-    """Der Golem selbst wird getroffen: dumpfer, hohler Körper statt harter Klinge."""
-    n = samples(.8)
-    out = np.zeros((n, 2))
-    place(out, hit_kino(rng, CORE, p | dict(bright=.55)), 0, .8)
-    hollow = 105 * np.array([1, 1.52, 2.31, 3.4, 4.6])
-    place(out, norm(modes(rng, n, hollow * rng.uniform(.97, 1.03, 5), .11 / np.arange(1, 6) ** .6,
-                          1 / np.arange(1, 6), .003)), 0, .7)
-    return band(out, None, 5500)
+def voice(rng, n, pitch, vowels, rough):
+    """Stimme: Obertöne eines Grundtons, geformt von einem Mundraum, der sich bewegt.
 
+    pitch: Grundton in Hz je Sample. vowels: drei Resonanzen in Hz je Sample.
+    rough: wie brüchig die Stimme ist."""
+    wobble = band(rng.standard_normal(n), None, 35)
+    pitch = pitch * (1 + .03 * rough * norm(wobble))
+    phase = 2 * np.pi * np.cumsum(pitch) / SR
+    x = np.zeros(n)
+    for k in range(1, 40):
+        f = k * pitch
+        mouth = sum(gain / (1 + ((f - vowel) / width) ** 2)
+                    for vowel, gain, width in zip(vowels, (1, .7, .25), (90, 110, 170)))
+        x += np.sin(k * phase + rng.uniform(0, 2 * np.pi)) * (mouth + .02) / k ** .6 * (f < 5000)
+    # Jeder zweite Stimmschlag ist schwächer, das knarzt wie Stein.
+    return norm(x * (1 + .35 * rough * np.sin(phase / 2)))
+
+
+def hurt(rng, p):
+    """Der Golem ruft "Autsch": die einzige Stimme im Spiel, daher sofort zu erkennen.
+    Darunter liegt nur ein leiser, dumpfer Stoß."""
+    n = samples(.62)
+    t = times(n)
+    out = np.zeros((n, 2))
+    length = rng.uniform(.25, .3)
+    along = np.clip(t / length, 0, 1)
+    # Schnellt vor Schreck hoch und sackt dann ab.
+    pitch = 185 * rng.uniform(.93, 1.08) * np.interp(along, [0, .2, 1], [.9, 1.25, .68])
+    # Der Mund geht vom offenen A zum U.
+    turn = np.clip((along - .35) / .5, 0, 1)
+    turn = turn * turn * (3 - 2 * turn)
+    vowels = [start + (end - start) * turn for start, end in ((760, 380), (1250, 820), (2500, 2250))]
+    loud = np.interp(t, [0, .018, length * .6, length, length + .03], [0, 1, .85, .35, 0])
+    call = voice(rng, n, pitch, vowels, 1) * loud
+    place(out, np.repeat(call[:, None], 2, axis=1), .012, 1)
+    # Das "tsch": kurz Stille, dann ein weicher Zischlaut.
+    m = samples(.16)
+    hiss = paint(rng, m, lambda t, f: np.interp(t, [0, .012, .035, .12], [0, 1, .7, 0])
+                 * hump(f, 2900, .45), 256)
+    place(out, norm(hiss), length + .055, .2)
+    place(out, thud(rng, samples(.2), 130, 60, .05), 0, .35)
+    return band(out, 70, 6500)
 
 
 # --- Benommen ---
@@ -1027,7 +1058,7 @@ def weapon_sound(kind, name, take):
 
 
 # Klang, Regler, Lautstärke gegenüber einem Schwerttreffer in dB.
-EVENTS = dict(kill=(kill, HARD, 2), hurt=(hurt, HARD, 2), crash=(crash, HARD, 2),
+EVENTS = dict(kill=(kill, HARD, 2), hurt=(hurt, BASE | dict(room=.07), 0), crash=(crash, HARD, 2),
               stun=(stun, BASE | dict(room=.14), -4), rush=(rush, BASE | dict(size=1.2), -6),
               roll=(roll, BASE, -14), step=(footstep(1), BASE | dict(room=0), -32), run=(footstep(1.4), BASE | dict(room=0), -30),
               death=(death, HARD, 2), plink=(plink, BASE, -11), click=(click, BASE | dict(room=.05), -9),

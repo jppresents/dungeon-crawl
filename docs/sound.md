@@ -12,6 +12,7 @@ Wie die Soundeffekte entstehen, was sich einstellen lässt und wie man einen ein
 - **Besiegt**: Nur dann prasseln Trümmer.
 - **Kein Schaden** (Schild, Schutz des Wächtersteins, Statue): Physik "Klingender Stahl"
 - **Gegner**: Energie "Glut", ausgewogen. **Bosse**: "Glut", groß und bedrohlich.
+- **Eigener Schaden**: Der Golem ruft "Autsch", als einzige Stimme im Spiel.
 - **Schritte, Rennen und Rolle** sind dezent, weil sie ständig zu hören sind. Schritte
   sind nur ein flacher, trockener Luftstoß ohne Hall.
 - **Tod**: Der Golem zerfällt wie die Gegner.
@@ -79,7 +80,7 @@ es in drei Fassungen.
 | `hit_<Waffe>` | Treffer mit Schaden | `hit_kino` | `HARD` |
 | `block_<Waffe>` | Treffer ohne Schaden | `hit_physik` | `RINGING` |
 | `kill` | ein Gegner zerfällt, zusätzlich zum Treffer | `kill` | `HARD`, `BREAK` |
-| `hurt` | der Spieler verliert Leben | `hurt` | `HARD`, `CORE` |
+| `hurt` | der Spieler verliert Leben | `hurt`, `voice` | in `hurt` |
 | `crash` | Rammbock oder Boss prallt im Ansturm gegen die Wand | `crash` | `HARD`, `WALL` |
 | `rush` | Ansturm von Rammbock und Bossen, verstummt beim Aufprall | `rush` | `BASE`, in `EVENTS` |
 | `stun` | der Spieler wird beim Rennen benommen, zusätzlich zu `hurt` | `stun` | `BASE`, in `EVENTS` |
