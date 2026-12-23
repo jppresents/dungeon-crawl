@@ -31,7 +31,7 @@ func _start() -> void:
 	if args.size() < 2:
 		if wanted in ["", "all"]:
 			var walled := Dungeon.CONFIG.templates.filter(func(template: RoomTemplate) -> bool:
-				return template.walls or template.shafts)
+				return template.walls or template.low_walls)
 			wanted = (walled.pick_random() as RoomTemplate).resource_path.get_file().get_basename()
 		await _open(wanted, randi_range(1, Dungeon.MAX_SEED))
 		return

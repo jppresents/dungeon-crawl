@@ -56,8 +56,8 @@ Werte zum Abstimmen: `actors/player/weapons/` für die Waffen, `swing.tres` und 
 
 ## Innenwände
 
-Umgesetzt als Vorschlag. Hohe Hindernisse sind Wände, Säulen und Kristalle, niedrige
-sind Brüstungen und Schächte.
+Umgesetzt als Vorschlag. Hohe Hindernisse sind Wände, Säulen und Lampen, niedrige
+sind Brüstungen.
 
 | Was | Hohe Hindernisse | Niedrige Hindernisse |
 |---|---|---|
@@ -73,7 +73,7 @@ sind Brüstungen und Schächte.
 - Für Bosse gilt dasselbe. Ansturm und Klingenstoß beginnen sie nur bei freier Bahn
   (`needs_path`), Schläge und Wellen nur ohne Wand dazwischen (`needs_sight`).
 - Der Rammbock rennt nur bei freier Bahn los. Weicht man aus, prallt er auch gegen
-  Innenwände, Brüstungen und Schachtränder und ist benommen.
+  Innenwände und Brüstungen und ist benommen.
 
 ## Rennen
 

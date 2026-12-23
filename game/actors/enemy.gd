@@ -195,7 +195,7 @@ func approach(point: Vector2) -> Vector2:
 
 
 ## Lässt sich [param point] geradeaus anlaufen? Anders als bei
-## [method Actor.has_clear_line] zählen auch Schächte und Brüstungen.
+## [method Actor.has_clear_line] zählen auch Brüstungen.
 func has_clear_path(point: Vector2) -> bool:
 	var ray := PhysicsRayQueryParameters2D.create(
 		global_position, point, Projectile.WALL_MASK | LOW_OBSTACLES)
@@ -236,7 +236,7 @@ func inside(point: Vector2) -> Vector2:
 	return point.clamp(room.position, room.end)
 
 
-## Nächster Punkt, an dem dieser Gegner stehen kann, auch neben Wänden und Schächten.
+## Nächster Punkt, an dem dieser Gegner stehen kann, auch neben Hindernissen.
 func standing_spot(point: Vector2) -> Vector2:
 	return nav.free_spot(inside(point), radius) if nav else inside(point)
 

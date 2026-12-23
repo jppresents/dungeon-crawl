@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cxfiksvhlnp8n"
-path="res://.godot/imported/shaft_glow.png-3975a05594af16ba129a70b5dadd1966.ctex"
+uid="uid://ddq4o3wdq12wc"
+path="res://.godot/imported/lantern_base.png-7eae0dedca79c30a28be0e7f3fba388b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/shaft_glow.png"
-dest_files=["res://.godot/imported/shaft_glow.png-3975a05594af16ba129a70b5dadd1966.ctex"]
+source_file="res://assets/lantern_base.png"
+dest_files=["res://.godot/imported/lantern_base.png-7eae0dedca79c30a28be0e7f3fba388b.ctex"]
 
 [params]
 

@@ -9,7 +9,7 @@ signal landed_hit(target: Actor)
 signal attack_started
 
 const KNOCKBACK_FADE := 900.0
-## Schächte und Brüstungen: Niemand läuft darüber, Schüsse und Blicke schon.
+## Brüstungen: Niemand läuft darüber, Schüsse und Blicke schon.
 const LOW_OBSTACLES := 1 << 4
 
 @export var max_health := 3

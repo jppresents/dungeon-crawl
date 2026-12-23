@@ -98,10 +98,9 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
 | Säule | `pillars`, `pillar_radius` | Figuren, Schüsse, Licht |
 | Innenwand | `walls` | Figuren, Schüsse, Schläge, Licht |
 | Brüstung | `low_walls` | nur Figuren |
-| Schacht | `shafts` | nur Figuren |
-| Kristall | `crystals` | Figuren und Schüsse, leuchtet selbst |
+| Lampe | `lanterns` | Figuren und Schüsse, leuchtet selbst |
 
-- Wände, Brüstungen und Schächte sind Rechtecke im 8-Pixel-Raster, mindestens 16 breit
+- Wände und Brüstungen sind Rechtecke im 8-Pixel-Raster, mindestens 16 breit
   und hoch. Für L und U stoßen Wände oben und unten aneinander und wachsen dort zusammen.
 - `./start.sh rooms` startet in einem zufälligen Raum mit Hindernissen, `./start.sh rooms
   combat_winding` in dieser Vorlage. `./start.sh rooms all /tmp/bilder` speichert von jeder
@@ -117,6 +116,6 @@ Ein Schlüssel kann auch in einem Kampfraum liegen und erscheint dann nach dem S
 - Derselbe Seed ergibt denselben Level
 - In jeder Vorlage kommt auch der dickste Boss zu jeder Tür, und es gibt keine Verstecke
   vor ihm
-- Steinwächter und Boss finden in jedem Raum mit Wänden oder Schächten zum Spieler
+- Steinwächter und Boss finden in jedem Raum mit Wänden oder Brüstungen zum Spieler
 
 Dazu läuft ein Testspieler zehn Level mit echter Kollision vom Start bis zum Boss.

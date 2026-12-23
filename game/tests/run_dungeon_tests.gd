@@ -103,7 +103,7 @@ func test_mirrored_templates() -> void:
 
 func test_walls_grow_out_of_the_room_grid() -> void:
 	for template in CONFIG.templates:
-		for box: Rect2 in template.walls + template.low_walls + template.shafts:
+		for box: Rect2 in template.walls + template.low_walls:
 			check(box.position.snapped(Vector2(8, 8)) == box.position and box.size.x >= 16 and box.size.y >= 16,
 				"%s: %s passt zu den Grafiken" % [template.resource_path.get_file(), box])
 
@@ -617,7 +617,7 @@ func test_warp_blocks_player() -> void:
 ## In jedem Raum mit Hindernissen finden Steinwächter und Boss zum Spieler.
 func test_enemies_find_the_player() -> void:
 	for template in CONFIG.templates:
-		if template.spawns.is_empty() or not (template.walls or template.shafts):
+		if template.spawns.is_empty() or not (template.walls or template.low_walls):
 			continue
 		var plan := RoomPlan.new()
 		plan.template = template

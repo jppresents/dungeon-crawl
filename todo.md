@@ -27,6 +27,8 @@ Nächstes wichtig ist.
   - Zu klären: Ab welchem Level? Dafür fehlt noch ein Schwierigkeitsgrad.
 - **Gegner-Tiers in den Dungeon-Generator einbauen**: Lebens- und Schadensstufen gibt es
   bisher nur im Testmodus, im Dungeon sind `health_tier` und `damage_tier` immer 0.
+- **Gruben**: vorerst weggelassen (Wunsch des Projektinhabers). Zu klären: Was passiert,
+  wenn der Spieler oder ein Gegner hineinfällt?
 - Vorlagen als Szenen mit TileMapLayer, sobald es echte Grafik gibt
 
 ### Kampf
@@ -72,7 +74,7 @@ Nächstes wichtig ist.
 ### Kampf
 
 - Verhalten an Innenwänden, bisher ein Vorschlag (siehe [combat.md](docs/combat.md#innenwände)):
-  Sollen Wühler unter Wänden hindurch graben? Soll die Rolle über Schächte tragen?
+  Sollen Wühler unter Wänden hindurch graben?
 - Bleibt die Zielhilfe so, oder reine Blickrichtung?
 - Tempo: eher bedächtig oder eher schnell?
 - Ausweichrolle, Schild oder beides?

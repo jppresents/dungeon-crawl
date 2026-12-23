@@ -37,8 +37,8 @@ func _ready() -> void:
 	for at in template.pillars:
 		add_child(Masonry.pillar_shadow(at, template.pillar_radius))
 		_stand(Masonry.pillar(room.plan.center + at, template.pillar_radius))
-	for at in template.crystals:
-		_stand(Masonry.crystal(room.plan.center + at))
+	for at in template.lanterns:
+		_stand(Masonry.lantern(room.plan.center + at))
 	for box in template.walls:
 		var corners: PackedVector2Array = [box.position, Vector2(box.end.x, box.position.y),
 			box.end, Vector2(box.position.x, box.end.y)]
@@ -46,7 +46,6 @@ func _ready() -> void:
 		_stand(_wall(box, template.walls, false))
 	for box in template.low_walls:
 		_stand(_wall(box, template.low_walls, true))
-	_add_shafts()
 	_block_light()
 	visibility_changed.connect(_show_standing)
 	_show_standing()
@@ -58,21 +57,6 @@ func _wall(box: Rect2, others: Array[Rect2], is_low: bool) -> WallBlock:
 	wall.is_low = is_low
 	wall.area = Rect2(-room.plan.template.size / 2.0, room.plan.template.size)
 	return wall
-
-
-## Über den Runen, damit keine Leitung in der Luft hängt.
-func _add_shafts() -> void:
-	if room.plan.template.shafts.is_empty():
-		return
-	var holes := Node2D.new()
-	holes.light_mask = Glow.GROUND_LAYER
-	holes.draw.connect(func() -> void:
-		for box in room.plan.template.shafts:
-			Masonry.draw_shaft(holes, box))
-	add_child(holes)
-	add_child(Glow.layer(func(canvas: Node2D) -> void:
-		for box in room.plan.template.shafts:
-			Masonry.draw_shaft_glow(canvas, box)))
 
 
 func _stand(thing: Node2D) -> void:

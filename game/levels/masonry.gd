@@ -8,11 +8,8 @@ const DECOR := preload("res://assets/floor_decor.png")
 const CROWN := preload("res://assets/wall_crown.png")
 const FRONT := preload("res://assets/wall_front.png")
 
-const SHAFT_WALL := preload("res://assets/shaft_wall.png")
-const SHAFT_DEEP := preload("res://assets/shaft_deep.png")
-const SHAFT_GLOW := preload("res://assets/shaft_glow.png")
-const CRYSTAL_BASE := preload("res://assets/crystal_base.png")
-const CRYSTAL_GLOW := preload("res://assets/crystal_glow.png")
+const LANTERN_BASE := preload("res://assets/lantern_base.png")
+const LANTERN_GLOW := preload("res://assets/lantern_glow.png")
 
 const FLOOR_TILE := Vector2(32, 32)
 const FLOOR_VARIANTS := 3
@@ -21,7 +18,6 @@ const DECOR_SIZE := 24
 const DECOR_VARIANTS := 6
 ## Eine Verzierung je so viel Bodenfläche.
 const DECOR_AREA := 6000.0
-const RIM := Color("6b7794")
 const OUTLINE := Color("0f101a")
 const SHADOW := Color(0, 0, 0.05, 0.35)
 const SHADOW_HEIGHT := 5.0
@@ -87,39 +83,16 @@ static func draw_foot_shadow(canvas: Node2D, box: Rect2) -> void:
 	canvas.draw_rect(Rect2(box.position.x, box.end.y, box.size.x, SHADOW_HEIGHT), SHADOW)
 
 
-## Schacht im Boden. Oben ist seine Mauer zu sehen, darunter verliert er sich im Dunkel.
-static func draw_shaft(canvas: Node2D, box: Rect2) -> void:
-	canvas.draw_rect(box, RIM)
-	canvas.draw_rect(box.grow(-2), OUTLINE)
-	var hole := box.grow(-3)
-	tile(hole, SHAFT_DEEP.get_size(), func(part: Rect2, cut: Rect2) -> void:
-		canvas.draw_texture_rect_region(SHAFT_DEEP, part, cut))
-	tile(Rect2(hole.position, Vector2(hole.size.x, SHAFT_WALL.get_height())), SHAFT_WALL.get_size(),
-		func(part: Rect2, cut: Rect2) -> void:
-			canvas.draw_texture_rect_region(SHAFT_WALL, part, cut))
-
-
-## Glühende Leitungen tief im Schacht, unterhalb der Mauer.
-static func draw_shaft_glow(canvas: Node2D, box: Rect2) -> void:
-	var hole := box.grow(-3)
-	tile(hole, SHAFT_GLOW.get_size(), func(part: Rect2, cut: Rect2) -> void:
-		var hidden := maxf(0.0, hole.position.y + SHAFT_WALL.get_height() - part.position.y)
-		if hidden < part.size.y:
-			var down := Vector2(0, hidden)
-			canvas.draw_texture_rect_region(SHAFT_GLOW, Rect2(part.position + down, part.size - down),
-				Rect2(cut.position + down, cut.size - down), Glow.RUNE))
-
-
-## Leuchtender Kristall für die Ebene der Figuren.
-static func crystal(at: Vector2) -> Node2D:
+## Stehende Lampe für die Ebene der Figuren.
+static func lantern(at: Vector2) -> Node2D:
 	var result := Node2D.new()
 	result.position = at
 	result.light_mask = Glow.OBJECT_LAYER
 	# Die Standfläche liegt unten im Bild.
-	var corner := -Vector2(CRYSTAL_BASE.get_width() / 2.0, CRYSTAL_BASE.get_height() - 8.0)
-	result.draw.connect(func() -> void: result.draw_texture(CRYSTAL_BASE, corner))
+	var corner := -Vector2(LANTERN_BASE.get_width() / 2.0, LANTERN_BASE.get_height() - 8.0)
+	result.draw.connect(func() -> void: result.draw_texture(LANTERN_BASE, corner))
 	result.add_child(Glow.layer(func(canvas: Node2D) -> void:
-		canvas.draw_texture(CRYSTAL_GLOW, corner, Glow.RUNE)))
+		canvas.draw_texture(LANTERN_GLOW, corner, Glow.RUNE)))
 	var light := Glow.light(Glow.SMALL, Glow.RUNE, 0.8)
 	light.position = Vector2(0, -6)
 	result.add_child(light)

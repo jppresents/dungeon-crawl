@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsf6xnyyq2i5c"
-path="res://.godot/imported/crystal_base.png-f3e1a7be35dac408bb64f4986f265765.ctex"
+uid="uid://d40ov3s6e5be"
+path="res://.godot/imported/lantern_glow.png-ed96f693615ed8f80ea8cb263b412594.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/crystal_base.png"
-dest_files=["res://.godot/imported/crystal_base.png-f3e1a7be35dac408bb64f4986f265765.ctex"]
+source_file="res://assets/lantern_glow.png"
+dest_files=["res://.godot/imported/lantern_glow.png-ed96f693615ed8f80ea8cb263b412594.ctex"]
 
 [params]
 

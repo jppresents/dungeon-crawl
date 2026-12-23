@@ -635,67 +635,43 @@ def inner_wall():
     save("wall_rune", sheet)
 
 
-def shaft():
-    """Schacht im Boden: gemauerter Rand 32x16, der im Dunkel verschwindet, und Tiefe
-    32x32 mit Rohren. Das Glühen in den Rohren ist weiß und liegt extra."""
-    rng = random.Random(9)
-    fade = lambda color, share: tuple(round(a + (b - a) * share) for a, b in zip(rgb(color), rgb("#0b0c15")))
-    image, draw = canvas(32, 16)
-    for y in range(16):
-        draw.line((0, y, 31, y), fill=fade("#1c1d2c", y / 15))
-    for row, y in enumerate((0, 5, 10)):
-        for x in range(-8 * (row % 2), 32, 16):
-            for step in range(4):
-                draw.line((x, y + step, x + 14, y + step), fill=fade(RUIN[1 if step else 2], 0.25 + (y + step) / 18))
-    save("shaft_wall", image)
-    image, draw = canvas(32, 32)
-    draw.rectangle((0, 0, 31, 31), fill="#0b0c15")
-    for y, width in ((5, 5), (21, 7)):
-        draw.rectangle((0, y, 31, y + width), fill="#171a2a")
-        draw.line((0, y, 31, y), fill="#262b42")
-        draw.rectangle((12, y - 1, 16, y + width + 1), fill="#1f2337")
-        draw.line((12, y - 1, 16, y - 1), fill="#343a55")
-    draw.rectangle((23, 0, 26, 31), fill="#131522")
-    draw.line((23, 0, 23, 31), fill="#1f2337")
-    save("shaft_deep", image)
-    image, draw = canvas(32, 32)
-    draw.line((0, 8, 11, 8), fill=white(0.75))
-    draw.line((17, 8, 31, 8), fill=white(0.75))
-    draw.line((0, 9, 11, 9), fill=white(0.25))
-    draw.line((17, 9, 31, 9), fill=white(0.25))
-    for x in range(1, 32, 6):
-        if not 11 <= x <= 17:
-            draw.rectangle((x, 24, x + 1, 25), fill=white(0.6))
-    for _ in range(3):
-        draw.point((rng.randint(0, 31), rng.choice((2, 14, 17, 30))), white(0.4))
-    save("shaft_glow", image)
-
-
-def crystal():
-    """Kristallgruppe auf Felsbrocken. Der Fels ist aus Stein, die Kristalle sind in
-    Graustufen und bekommen ihre Farbe im Spiel. Beide Bilder sind gleich groß."""
-    size = (26, 36)
+def lantern():
+    """Stehende Lampe: Steinsockel, Pfosten und Gehäuse mit Dach. Das Licht im Gehäuse
+    liegt extra, ist in Graustufen und bekommt seine Farbe im Spiel. Beide Bilder sind
+    gleich groß."""
+    size = (20, 38)
     shadow, base, light, edge = RUIN
     image, draw = canvas(*size)
-    for x0, y0, x1, y1 in ((2, 23, 12, 32), (13, 24, 23, 32), (6, 26, 19, 34)):
-        draw.ellipse((x0, y0, x1, y1), fill=INK)
-        draw.ellipse((x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=shadow)
-        draw.ellipse((x0 + 1, y0 + 1, x1 - 2, y1 - 3), fill=base)
-        draw.line((x0 + 4, y0 + 1, x1 - 5, y0 + 1), fill=edge)
-    save("crystal_base", image)
+    # Sockel aus zwei Stufen
+    for x0, y0, x1, y1 in ((1, 30, 18, 37), (4, 26, 15, 31)):
+        draw.rectangle((x0, y0, x1, y1), fill=INK)
+        draw.rectangle((x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=base)
+        draw.line((x0 + 1, y0 + 1, x1 - 1, y0 + 1), fill=edge)
+        draw.line((x0 + 1, y1 - 1, x1 - 1, y1 - 1), fill=shadow)
+        draw.line((x1 - 1, y0 + 2, x1 - 1, y1 - 1), fill=shadow)
+    # Pfosten
+    draw.rectangle((7, 17, 12, 27), fill=INK)
+    draw.rectangle((8, 17, 11, 26), fill=base)
+    draw.line((8, 17, 8, 26), fill=light)
+    draw.line((11, 17, 11, 26), fill=shadow)
+    # Gehäuse, offen für das Licht, darüber das Dach
+    draw.rectangle((3, 5, 16, 18), fill=INK)
+    draw.line((4, 17, 15, 17), fill=light)
+    draw.line((4, 6, 4, 16), fill=light)
+    draw.line((15, 6, 15, 16), fill=shadow)
+    draw.polygon([(1, 6), (6, 1), (13, 1), (18, 6)], fill=base, outline=INK)
+    draw.line((6, 2, 13, 2), fill=edge)
+    draw.line((3, 5, 16, 5), fill=shadow)
+    draw.rectangle((8, 0, 11, 1), fill=INK)
+    save("lantern_base", image)
     image, draw = canvas(*size)
-    # Fuß, Spitze und halbe Breite je Kristall, die hinteren zuerst
-    for foot, tip, half in (((8, 28), (3, 12), 3), ((18, 28), (22, 9), 3), ((13, 30), (12, 1), 4)):
-        shoulder = tip[1] + half * 2
-        lean = foot[0] + (tip[0] - foot[0]) * 0.8
-        outline = [(foot[0] - half, foot[1]), (lean - half, shoulder), tip, (lean + half, shoulder),
-                   (foot[0] + half, foot[1])]
-        draw.polygon(outline, fill="#8c8c8c", outline="#4a4a4a")
-        draw.polygon([(foot[0] - half + 1, foot[1] - 1), (lean - half + 1, shoulder), (tip[0], tip[1] + 1),
-                      (lean, shoulder + 1), (foot[0], foot[1] - 1)], fill="#dcdcdc")
-        draw.line((lean - half + 1, shoulder, foot[0] - half + 1, foot[1] - 2), fill="white")
-        draw.point(tip, "white")
-    save("crystal_glow", image)
+    draw.rectangle((6, 8, 13, 15), fill="#b4b4b4")
+    draw.rectangle((7, 9, 12, 15), fill="#e0e0e0")
+    draw.rectangle((8, 11, 11, 14), fill="white")
+    # Stäbe vor dem Licht
+    for x in (6, 13):
+        draw.line((x, 8, x, 15), fill="#707070")
+    save("lantern_glow", image)
 
 
 def pillar(radius):
@@ -769,8 +745,7 @@ if __name__ == "__main__":
     floor_decor()
     wall()
     inner_wall()
-    shaft()
-    crystal()
+    lantern()
     for radius in PILLAR_RADII:
         pillar(radius)
     light("light_large", 340)

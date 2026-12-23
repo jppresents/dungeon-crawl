@@ -8,5 +8,5 @@ kinds = Array[int]([2])
 size = Vector2(576, 352)
 pillars = PackedVector2Array(136, -80, -136, 80)
 pillar_radius = 20.0
-shafts = Array[Rect2]([Rect2(-208, -112, 128, 64), Rect2(80, 48, 128, 64)])
+walls = Array[Rect2]([Rect2(-208, -112, 128, 64), Rect2(80, 48, 128, 64)])
 spawns = PackedVector2Array(248, 0, -248, 0, 248, -136, -248, 136, 0, 130, 0, -130)

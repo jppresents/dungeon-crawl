@@ -16,7 +16,7 @@ extends Resource
 @export var needs_aim := false
 ## Wände im Weg verhindern sie.
 @export var needs_sight := false
-## Auch Schächte und Brüstungen im Weg verhindern sie, weil der Boss dorthin rennt.
+## Auch Brüstungen im Weg verhindern sie, weil der Boss dorthin rennt.
 @export var needs_path := false
 
 var wait := 0.0

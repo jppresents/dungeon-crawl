@@ -15,14 +15,12 @@ enum Kind { START, TRAVEL, COMBAT, ITEM, MINIBOSS, BOSS }
 @export var walls: Array[Rect2] = []
 ## Brüstungen. Halten nur Figuren auf, Schüsse und Schläge gehen darüber.
 @export var low_walls: Array[Rect2] = []
-## Schächte im Boden. Halten nur Figuren auf.
-@export var shafts: Array[Rect2] = []
-## Leuchten und halten auf wie Säulen.
-@export var crystals := PackedVector2Array()
+## Stehende Lampen. Leuchten und halten auf wie Säulen.
+@export var lanterns := PackedVector2Array()
 ## Hier erscheinen Gegner.
 @export var spawns := PackedVector2Array()
 
-const CRYSTAL_RADIUS := 9.0
+const LANTERN_RADIUS := 9.0
 
 
 ## Der Raum an den Achsen gespiegelt, an denen [param flip] -1 ist. Aus einer Vorlage
@@ -33,23 +31,22 @@ func mirrored(flip: Vector2) -> RoomTemplate:
 	var result: RoomTemplate = duplicate()
 	var turn := Transform2D().scaled(flip)
 	result.pillars = turn * pillars
-	result.crystals = turn * crystals
+	result.lanterns = turn * lanterns
 	result.spawns = turn * spawns
 	result.walls = _turned(walls, turn)
 	result.low_walls = _turned(low_walls, turn)
-	result.shafts = _turned(shafts, turn)
 	return result
 
 
 ## Alle Hindernisse für die Wegfindung, um [param center] herum.
 func build_nav(center: Vector2) -> RoomNav:
 	var nav := RoomNav.new(Rect2(center - size / 2.0, size))
-	for box: Rect2 in walls + low_walls + shafts:
+	for box: Rect2 in walls + low_walls:
 		nav.add_box(Rect2(center + box.position, box.size))
 	for pillar in pillars:
 		nav.add_circle(center + pillar, pillar_radius)
-	for crystal in crystals:
-		nav.add_circle(center + crystal, CRYSTAL_RADIUS)
+	for lantern in lanterns:
+		nav.add_circle(center + lantern, LANTERN_RADIUS)
 	return nav
 
 

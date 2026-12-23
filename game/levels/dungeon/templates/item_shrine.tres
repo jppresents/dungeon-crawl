@@ -6,5 +6,5 @@
 script = ExtResource("1")
 kinds = Array[int]([3])
 size = Vector2(336, 272)
-shafts = Array[Rect2]([Rect2(-120, -88, 72, 48), Rect2(-120, 40, 72, 48), Rect2(48, -88, 72, 48), Rect2(48, 40, 72, 48)])
+low_walls = Array[Rect2]([Rect2(-120, -88, 72, 16), Rect2(-120, 72, 72, 16), Rect2(48, -88, 72, 16), Rect2(48, 72, 72, 16), Rect2(-120, -72, 16, 32), Rect2(-120, 40, 16, 32), Rect2(104, -72, 16, 32), Rect2(104, 40, 16, 32)])
 spawns = PackedVector2Array(142, -108, -142, 108, 142, 108, -142, -108)

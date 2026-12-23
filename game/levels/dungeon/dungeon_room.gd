@@ -138,8 +138,8 @@ func _build_walls() -> void:
 			add_box(body, Rect2(center - size / 2.0, size))
 	for pillar in plan.template.pillars:
 		_add_circle(body, pillar, plan.template.pillar_radius)
-	for crystal in plan.template.crystals:
-		_add_circle(body, crystal, RoomTemplate.CRYSTAL_RADIUS)
+	for lantern in plan.template.lanterns:
+		_add_circle(body, lantern, RoomTemplate.LANTERN_RADIUS)
 	for wall in plan.template.walls:
 		add_box(body, wall)
 	add_child(body)
@@ -148,7 +148,7 @@ func _build_walls() -> void:
 func _build_low_obstacles() -> void:
 	var body := StaticBody2D.new()
 	body.collision_layer = Actor.LOW_OBSTACLES
-	for box: Rect2 in plan.template.low_walls + plan.template.shafts:
+	for box in plan.template.low_walls:
 		add_box(body, box)
 	add_child(body)
 
