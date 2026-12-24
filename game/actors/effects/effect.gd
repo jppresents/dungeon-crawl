@@ -1,6 +1,6 @@
 class_name Effect
 extends Node2D
-## Kurzer Effekt am Boden: Explosion, Staub oder ein zerplatzendes Geschoss.
+## Kurzer Effekt am Boden: Explosion, Staub, Wölkchen der Füße oder ein zerplatzendes Geschoss.
 ## Reine Darstellung, macht keinen Schaden und räumt sich selbst weg.
 ## Die Wölkchen bleiben in der Trefferfläche, damit nichts gefährlicher aussieht, als es ist.
 
@@ -16,6 +16,12 @@ const FLASH_TIME := 0.16
 const WIDE := 30.0
 ## Abstand der Staubwölkchen am Rand der Trefferfläche.
 const DUST_STEP := 9.0
+## Wölkchen des Spielers sind durchscheinend, weil sie oft zu sehen sind.
+const STEP_DUST := Color(DUST, 0.65)
+const ROLL_DUST := Color(DUST, 0.75)
+const ROLL_PUFFS := 7
+## So weit fächern die Wölkchen der Rolle zu jeder Seite auf.
+const ROLL_SPREAD := 1.5
 
 class Puff:
 	var sheet: Texture2D
@@ -63,6 +69,29 @@ static func explosion(parent: Node, at: Vector2, reach: float, stops_at_walls :=
 ## Staub am Rand eines Schlags in Richtung [param direction].
 static func dust(parent: Node, at: Vector2, direction: Vector2, arc_degrees: float, reach: float) -> void:
 	_create(parent, at)._add_dust(direction, arc_degrees, reach, true)
+
+
+## Wölkchen, die ein Fuß beim Rennen in Richtung [param direction] aufwirbelt.
+## Mit [param foot] liegen sie unter der Figur an der Stelle [param at].
+static func step_dust(parent: Node, at: Vector2, foot: Vector2, direction: Vector2) -> void:
+	var effect := _create(parent, at)
+	for i in 2:
+		effect._add_kicked(SMALL, foot - direction * i * 5.0,
+			(-direction).rotated(randf_range(-0.8, 0.8)) * randf_range(6, 16),
+			i * 0.05, randf_range(0.4, 0.55), STEP_DUST)
+
+
+## Wusch: Beim Abstoßen in Richtung [param direction] stieben Wölkchen nach hinten und
+## zur Seite weg. [param foot] wie bei [method step_dust].
+static func roll_dust(parent: Node, at: Vector2, foot: Vector2, direction: Vector2) -> void:
+	var effect := _create(parent, at)
+	for i in ROLL_PUFFS:
+		var turn := lerpf(-ROLL_SPREAD, ROLL_SPREAD, i / (ROLL_PUFFS - 1.0))
+		# In der Mitte am größten und am weitesten.
+		var share := 1.0 - absf(turn) / ROLL_SPREAD
+		var way := (-direction).rotated(turn + randf_range(-0.15, 0.15))
+		effect._add_kicked(MEDIUM if share > 0.3 else SMALL, foot + way * 5.0,
+			way * lerpf(28.0, 50.0, share), randf() * 0.04, randf_range(0.32, 0.48), ROLL_DUST)
 
 
 ## Eine Kugel zerplatzt. Die Splitter fliegen dorthin zurück, wo sie herkam.
@@ -130,6 +159,14 @@ func _add_dust(direction: Vector2, arc_degrees: float, reach: float, stops_at_wa
 		if not stops_at_walls or _is_free(spot):
 			_add(_puffs, sheet, spot, way * 6.0 + Vector2(0, -8), randf() * 0.06,
 				randf_range(0.3, 0.5), DUST, DUST)
+
+
+## Weggetretener Staub, der dabei etwas aufsteigt. Fliegt nicht in Wände.
+func _add_kicked(sheet: Texture2D, spot: Vector2, velocity: Vector2, delay: float, life: float,
+		tint: Color) -> void:
+	velocity.y -= 8.0
+	if _is_free(spot + velocity * life):
+		_add(_puffs, sheet, spot, velocity, delay, life, tint, tint)
 
 
 ## Ohne [param direction] fliegen die Splitter in alle Richtungen.

@@ -307,6 +307,30 @@ func test_sprint_after_dodge() -> void:
 	check(not player.is_sprinting(), "ohne neue Rolle kein Rennen")
 
 
+func test_dodge_and_sprint_kick_up_dust() -> void:
+	take_control()
+	enemy().set_physics_process(false)
+	enemy().global_position = Vector2(40, 40)
+	var count := func() -> int: return room.find_children("*", "Effect", true, false).size()
+	player.move_input = Vector2.RIGHT
+	await ticks(30)
+	check(count.call() == 0, "Laufen staubt nicht")
+	player.press_dodge()
+	await until(player.is_dodging, 10)
+	check(count.call() == 1, "die Rolle wirbelt einmal Staub auf")
+	await until(func() -> bool: return not player.is_dodging(), 30)
+	check(await until(func() -> bool: return count.call() == 0, 60), "der Staub der Rolle verschwindet")
+	player.move_input = Vector2.LEFT
+	await until(func() -> bool: return player.dodge_charge() >= 1.0)
+	player.global_position = Vector2(230, 176)
+	player.dodge_held = true
+	player.press_dodge()
+	await until(player.is_sprinting, 60)
+	check(await until(func() -> bool: return count.call() >= 2, 60), "Rennen staubt bei jedem Schritt")
+	player.move_input = Vector2.ZERO
+	check(await until(func() -> bool: return count.call() == 0, 60), "im Stehen legt sich der Staub")
+
+
 func test_sprint_holds_dodge_cooldown() -> void:
 	await start_sprint()
 	var charge := player.dodge_charge()
