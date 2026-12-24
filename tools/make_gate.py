@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zeichnet Texte und Knopf der Startsperre nach game/web/ (braucht Pillow).
+"""Zeichnet Texte und Knöpfe der Startsperre nach game/web/ (braucht Pillow).
 
 Aufruf im Repo: python3 tools/make_gate.py
 Die Startsperre ist HTML und kann Schrift und Knöpfe des Spiels nicht selbst benutzen.
@@ -55,7 +55,9 @@ if __name__ == "__main__":
     title = stone(2, GOLD[1:])
     text("gate_rotate", ("BITTE DAS HANDY", "QUER HALTEN"), quader, title, 2)
     text("gate_ready", ("BEREIT?",), quader, title, 2)
-    text("gate_hint", ("Ohne Browserleiste spielen:", "Seite über Teilen zum",
-        "Home-Bildschirm hinzufügen."), parse(MEISSEL, 1), tinted(CLAY[3]))
+    text("gate_hint", ("Vollbild gibt es als App: Seite über", "Teilen zum Home-Bildschirm hinzufügen.",
+        "Dort beginnt ein eigener Spielstand."), parse(MEISSEL, 1), tinted(CLAY[3]))
     button("gate_button", "button_normal", "VOLLBILD STARTEN", quader, CLAY[3])
     button("gate_button_pressed", "button_pressed", "VOLLBILD STARTEN", quader, GOLD[1])
+    button("gate_browser", "button_normal", "IM BROWSER SPIELEN", quader, CLAY[3])
+    button("gate_browser_pressed", "button_pressed", "IM BROWSER SPIELEN", quader, GOLD[1])

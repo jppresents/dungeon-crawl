@@ -10,6 +10,8 @@ Nächstes wichtig ist.
   - Zu klären: Soll auch bei nur einem Schloss die Farbe wechseln? Bisher ist das erste
     immer gold, danach kommen Grün, Rosa und Blau dazu.
 
+- **App auf iPhone und iPad**: Zu klären: Soll der Spielstand aus Safari mitkommen?
+
 ## Später
 
 ### Dungeon

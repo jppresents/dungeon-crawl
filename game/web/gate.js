@@ -1,4 +1,4 @@
-// Startsperre für Handys: Das Spiel läuft nur im Vollbild und im Querformat.
+// Startsperre für Handys: Das Spiel läuft nur im Querformat und, wo es geht, im Vollbild.
 // Echtes DOM statt Godot-UI, weil Browser Vollbild nur direkt aus einem Tipp erlauben.
 // Wird von start_gate.gd geladen. Meldet Änderungen über window.gateChanged(offen).
 (() => {
@@ -6,7 +6,12 @@
 
 	const root = document.documentElement;
 	const request = root.requestFullscreen || root.webkitRequestFullscreen;
-	const canFullscreen = Boolean(request)
+	// iPads geben sich als Mac aus, aber Macs haben keinen Touchscreen.
+	const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent)
+		|| (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 0);
+	// Auf iPhone und iPad beendet Wischen nach unten das Vollbild, also auch der Joystick.
+	// Das lässt sich nicht abschalten. Randlos geht es dort nur vom Home-Bildschirm.
+	const canFullscreen = !isApple && Boolean(request)
 		&& Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 	const installed = navigator.standalone === true
 		|| matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
@@ -14,6 +19,7 @@
 	const SPACE = { width: 216, height: 200 };
 	const GAP = 16;
 	let refused = false;
+	let inBrowser = false; // Auf iPhone und iPad: "Im Browser spielen" wurde angetippt.
 	let open = null;
 
 	const gate = document.createElement('div');
@@ -40,14 +46,17 @@
 	const rotate = picture('gate_rotate', 'Bitte das Handy quer halten');
 	const ready = picture('gate_ready', 'Bereit?');
 	const button = document.createElement('button');
-	const normal = picture('gate_button', 'Vollbild starten');
+	const [buttonImage, buttonText] = isApple
+		? ['gate_browser', 'Im Browser spielen'] : ['gate_button', 'Vollbild starten'];
+	const normal = picture(buttonImage, buttonText);
 	normal.className = 'normal';
-	const pressed = picture('gate_button_pressed', 'Vollbild starten');
+	const pressed = picture(`${buttonImage}_pressed`, buttonText);
 	pressed.className = 'pressed';
 	button.append(normal, pressed);
 	button.addEventListener('touchstart', () => {}, { passive: true }); // Sonst kennt Safari kein :active.
 	const hint = picture('gate_hint',
-		'Ohne Browserleiste spielen: Seite über Teilen zum Home-Bildschirm hinzufügen.');
+		'Vollbild gibt es als App: Seite über Teilen zum Home-Bildschirm hinzufügen. '
+		+ 'Dort beginnt ein eigener Spielstand.');
 	gate.append(style, rotate, ready, button, hint);
 	document.body.append(gate);
 
@@ -64,12 +73,13 @@
 	function update() {
 		resize();
 		const needsFullscreen = canFullscreen && !installed && !refused && !isFullscreen();
+		const needsTap = needsFullscreen || (isApple && !installed && !inBrowser);
 		const landscape = innerWidth > innerHeight;
 		rotate.style.display = landscape ? 'none' : '';
 		ready.style.display = landscape ? '' : 'none';
-		button.style.display = needsFullscreen ? '' : 'none';
+		button.style.display = needsTap ? '' : 'none';
 		hint.style.display = canFullscreen || installed ? 'none' : '';
-		const nowOpen = landscape && !needsFullscreen;
+		const nowOpen = landscape && !needsTap;
 		gate.style.display = nowOpen ? 'none' : 'flex';
 		if (nowOpen === open) return;
 		open = nowOpen;
@@ -78,6 +88,11 @@
 	}
 
 	button.addEventListener('click', async () => {
+		if (isApple) {
+			inBrowser = true;
+			update();
+			return;
+		}
 		try {
 			await request.call(root, { navigationUI: 'hide' });
 		} catch {

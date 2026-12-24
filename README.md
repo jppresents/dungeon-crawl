@@ -3,7 +3,8 @@
 Action-Dungeon-Crawler in Echtzeit, von oben gesehen, mit generierten Leveln.
 
 **[Direkt im Browser spielen](https://jppresents.github.io/dungeon-crawl/)**, am
-Rechner oder auf dem Handy (im Querformat).
+Rechner oder auf dem Handy (im Querformat). Auf iPhone und iPad geht es ohne Browserleiste,
+wenn du die Seite über Teilen zum Home-Bildschirm hinzufügst. Dort beginnt ein eigener Spielstand.
 
 ## So wird gespielt
 
