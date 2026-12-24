@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Zeichnet das Startbild und den Rahmen der Ladebalken nach game/assets/ (braucht Pillow).
+"""Zeichnet das Startbild, das App-Symbol und den Rahmen der Ladebalken nach game/assets/ (braucht Pillow).
 
 Aufruf im Repo: python3 tools/make_logo.py
 - splash: Logo für Godots Ladebildschirm, so groß wie die Spielwelt (480x270). Der
   Golem ist dafür größer gezeichnet statt hochskaliert, damit alle Pixel gleich groß
   bleiben. Unter dem Rahmen ist Platz für den Balken der Webseite.
+- app_icon: Ausschnitt daraus mit dem Golem, für Browser-Tab und Home-Bildschirm.
 - loading_bar: leerer Balken, das Spiel dehnt die Mitte und füllt ihn.
 """
 import math
@@ -25,6 +26,7 @@ TITLE = "DUNGEON CRAWL"
 TITLE_SCALE = 3
 GROUND = 194  # Hier steht der Golem
 CORE = (240, 160)
+ICON = (194, 92, 284, 182)  # Ausschnitt für das App-Symbol
 
 
 def rock(width, height, colors, cut, seed):
@@ -206,7 +208,10 @@ def splash():
     golem(image)
     title(image)
     frame(image)
-    save("splash", image.convert("RGB"))
+    image = image.convert("RGB")
+    save("splash", image)
+    # 180 Pixel braucht das iPad, so bleiben die Pixel gleich groß.
+    save("app_icon", image.crop(ICON).resize((180, 180), Image.NEAREST))
 
 
 def loading_bar():

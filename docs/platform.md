@@ -9,13 +9,25 @@
 ### Startsperre
 
 `game/web/gate.js` zeigt den Hinweis, `start_gate.gd` pausiert das Spiel.
-Kann der Browser kein Vollbild (viele iPhones), genügt das Querformat. Am
-Desktop gibt es keine Sperre.
+Kann der Browser kein Vollbild, genügt das Querformat. Am Desktop gibt es keine Sperre.
 
 Sie ist HTML, weil Browser Vollbild nur direkt aus einem Tipp erlauben. Damit sie wie das
 Hauptmenü aussieht, sind Schrift und Knopf fertige Bilder in `game/web/`.
 `python3 tools/make_gate.py` zeichnet sie. Ändert sich ein Text, die Schrift oder der
 Knopf des Spiels, neu aufrufen.
+
+### Vorschlag: iPhone und iPad ohne Browser-Vollbild
+
+Wischen nach unten beendet dort das Vollbild, also auch der Joystick. Eine Seite kann das
+nicht abschalten ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen#browser_compatibility)).
+`gate.js` fordert auf diesen Geräten deshalb nie Vollbild an:
+
+- **Im Browser**: Ein Tipp auf "Im Browser spielen" startet mit Browserleiste.
+- **Vom Home-Bildschirm** (Teilen > Zum Home-Bildschirm): läuft ohne Browserleiste, ohne
+  Startknopf. Das Symbol `app_icon.png` zeichnet `tools/make_logo.py`.
+- Die App hat einen eigenen Speicher, [getrennt von Safari](https://webkit.org/tracking-prevention/).
+  Ein Spielstand aus dem Browser ist dort nicht da, und jede hinzugefügte Vorschau
+  beginnt ebenfalls neu.
 
 ## Machbarkeit
 

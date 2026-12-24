@@ -4,7 +4,8 @@ extends Node
 
 const SCRIPT_PATH := "res://web/gate.js"
 const IMAGES: Array[String] = [
-	"gate_rotate", "gate_ready", "gate_hint", "gate_button", "gate_button_pressed"]
+	"gate_rotate", "gate_ready", "gate_hint", "gate_button", "gate_button_pressed",
+	"gate_browser", "gate_browser_pressed"]
 
 # Muss gehalten werden, sonst verfällt der Callback.
 var _callback: JavaScriptObject
