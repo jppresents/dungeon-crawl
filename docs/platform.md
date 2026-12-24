@@ -16,7 +16,9 @@ Hauptmenü aussieht, sind Schrift und Knopf fertige Bilder in `game/web/`.
 `python3 tools/make_gate.py` zeichnet sie. Ändert sich ein Text, die Schrift oder der
 Knopf des Spiels, neu aufrufen.
 
-### Vorschlag: iPhone und iPad ohne Browser-Vollbild
+### iPhone und iPad ohne Browser-Vollbild
+
+Vom Projektinhaber auf iPhone und iPad geprüft, im Browser und vom Home-Bildschirm.
 
 Wischen nach unten beendet dort das Vollbild, also auch der Joystick. Eine Seite kann das
 nicht abschalten ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen#browser_compatibility)).

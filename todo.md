@@ -10,9 +10,7 @@ Nächstes wichtig ist.
   - Zu klären: Soll auch bei nur einem Schloss die Farbe wechseln? Bisher ist das erste
     immer gold, danach kommen Grün, Rosa und Blau dazu.
 
-- **iPhone und iPad am Gerät prüfen**: Bleibt das Spiel beim Ziehen nach unten offen, im
-  Browser und vom Home-Bildschirm? Verdeckt die Statusleiste des iPads nichts?
-  - Zu klären: Soll der Spielstand aus Safari in die App mitkommen?
+- **App auf iPhone und iPad**: Zu klären: Soll der Spielstand aus Safari mitkommen?
 
 ## Später
 
