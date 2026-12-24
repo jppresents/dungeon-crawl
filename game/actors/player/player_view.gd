@@ -63,6 +63,8 @@ var _sparks: Node2D
 ## Orte der letzten Ticks bei Rolle und Rennen, der neueste zuerst.
 var _trail: Array[Vector2] = []
 var _ghost_strength := 0.0
+## Zählt die Schritte, damit jeder beim Rennen nur einmal staubt.
+var _steps := 0
 
 
 func _ready() -> void:
@@ -74,6 +76,8 @@ func _ready() -> void:
 	add_child(_sparks)
 	actor.attack_started.connect(func() -> void:
 		_swing = 1.0 if _weapon().one_sided else -_swing)
+	(actor as Player).dodged.connect(func() -> void:
+		Effect.roll_dust(actor.get_parent(), actor.position, Vector2(0, GROUND), actor.facing))
 	_lamp = Glow.light(Glow.LARGE, Color("ffb765"), LAMP_ENERGY, Glow.GROUND_LAYER)
 	_lamp.shadow_enabled = true
 	_lamp.shadow_color = Color(0, 0, 0, 0.75)
@@ -108,9 +112,22 @@ func _animate(delta: float) -> void:
 		# Zusammengekugelt.
 		_body = Vector2(0, 0)
 		_head = Vector2(0, -3)
+	_kick_up_dust()
 	_aim_weapon(delta)
 	_ghost_strength = 1.0 if player.is_dodging() or player.is_sprinting() \
 		else maxf(0.0, _ghost_strength - delta / GHOST_FADE)
+
+
+## Beim Rennen staubt es, sobald ein Fuß aufsetzt.
+func _kick_up_dust() -> void:
+	var steps := floori(_walk / PI)
+	if steps == _steps:
+		return
+	_steps = steps
+	if (actor as Player).is_sprinting() and steps > 0:
+		# Der Fuß, der bis eben in der Luft war, siehe [method step].
+		var foot := beside(1.0 if steps % 2 else -1.0, 3.0) + Vector2(0, GROUND)
+		Effect.step_dust(actor.get_parent(), actor.position, foot, actor.velocity.normalized())
 
 
 func _physics_process(_delta: float) -> void:

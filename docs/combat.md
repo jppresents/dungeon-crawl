@@ -101,7 +101,8 @@ Umgesetzt nach Vorgaben des Projektinhabers. Die Werte stehen in `player.gd`.
 - Benommen kann man weder laufen noch angreifen oder rollen. Sterne zeigen es an.
 - Der Cooldown der Rolle steht beim Rennen still. Auf dem Knopf steht so lange "Sprint".
 - Rolle und Rennen ziehen zwei verblassende Nachbilder der Figur hinter sich her
-  (`GHOSTS` und `GHOST_DELAY` in `player_view.gd`).
+  (`GHOSTS` und `GHOST_DELAY` in `player_view.gd`). Dazu kommen Staubwölkchen
+  (`step_dust` und `roll_dust` in `effect.gd`).
 
 ## Hauptwaffen
 

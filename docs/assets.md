@@ -54,8 +54,9 @@ Umgesetzt in Testraum und Dungeon.
   nach den anderen Skripten läuft und Bild und Tabelle (`game/actors/spikes.gd`) erzeugt.
 - **Effekte** (`game/actors/effects/effect.gd`): Explosionen bei Mörser, Kernsprenger und der
   Boss-Fähigkeit "Explosion", Staub bei Nahkampfschlägen der Gegner, und ihre Kugeln
-  zerplatzen. Die Pfeile des Spielers nicht. Feuer leuchtet rot, Rauch und Staub sind grau
-  und liegen im Licht der Szene. Alles bleibt ungefähr in der Trefferfläche, damit nichts
+  zerplatzen. Die Pfeile des Spielers nicht. Beim Rennen staubt jeder Schritt dezent, beim
+  Abstoßen zur Rolle stieben einmal mehrere Wölkchen nach hinten weg. Feuer leuchtet rot, Rauch und Staub sind grau
+  und liegen im Licht der Szene. Bei Angriffen bleibt alles ungefähr in der Trefferfläche, damit nichts
   gefährlicher aussieht, als es ist. Die Wölkchen zeichnet `puffs()` in `tools/make_sprites.py`.
 - **Echte Pixel**: Die Welt wird in 480x270 gezeichnet und dann vergrößert
   (`pixel_screen.gd`), die Bedienelemente liegen scharf darüber.
