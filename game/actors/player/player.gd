@@ -305,11 +305,11 @@ func fits_at(spot: Vector2) -> bool:
 	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
-## Nur der normale Angriff lädt auf, und zwar ohne den Bonus durch Waffenlevel.
+## Nur der normale Angriff lädt auf, und zwar unabhängig vom Waffenlevel.
 func confirm_hit(target: Actor, data: AttackData) -> void:
 	super(target, data)
 	if data == attack_data:
-		gain_power(weapon.attack.damage)
+		gain_power(Special.power_per_hit(weapon.attack))
 	elif special and attack.is_running() and data == attack.data:
 		special.on_hit(target)
 

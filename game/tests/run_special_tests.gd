@@ -89,20 +89,50 @@ func nodes(type: String) -> Array[Node]:
 
 func test_every_weapon_has_a_special() -> void:
 	for weapon: WeaponData in WeaponRoster.weapons.values():
-		var needed := weapon.special.power_needed
-		check(needed == [weapon.attack.damage * 5, weapon.attack.damage * 10],
-			"%s: je Stufe fünf Treffer" % weapon.title)
+		check(weapon.special.power_needed.size() == 2, "%s: zwei Stufen" % weapon.title)
+	var daggers := WeaponRoster.weapons[&"daggers"]
+	check(Special.power_per_hit(daggers.attack) * 6 == daggers.special.power_needed[0]
+		and Special.power_per_hit(daggers.attack) * 12 == daggers.special.power_needed[1],
+		"sechs Dolchtreffer je Stufe")
+
+
+## Wie viel Power bringt Dauerangriff auf einen Gegner je Sekunde?
+func test_all_weapons_charge_equally_fast() -> void:
+	var rates := {}
+	for id in WeaponRoster.weapons:
+		player.weapon = WeaponRoster.weapons[id]
+		player.global_position = START
+		var foe := foe_at(Vector2(22, 0))
+		var hits: Array[int] = []
+		var tick := [0]
+		var note := func(_target: Actor) -> void: hits.append(tick[0])
+		player.landed_hit.connect(note)
+		player.attack_held = true
+		while hits.size() < 5 and tick[0] < 900:
+			player.global_position = START
+			tick[0] += 1
+			# Bilder statt Ticks, damit die Trefferpause mitzählt.
+			await process_frame
+		player.attack_held = false
+		player.landed_hit.disconnect(note)
+		await until(func() -> bool: return not player.attack.is_running())
+		foe.free()
+		var seconds := (hits[4] - hits[0]) / 60.0
+		rates[id] = 4 * Special.power_per_hit(player.weapon.attack) / seconds
+	print("  Power je Sekunde: ", rates)
+	for id: StringName in rates:
+		check(absf(rates[id] / rates[&"daggers"] - 1.0) < 0.05, "%s lädt so schnell wie die Dolche" % id)
 
 
 func test_damage_charges() -> void:
 	var foe := foe_at(Vector2(28, 0))
 	player.press_attack()
 	await until(func() -> bool: return lost(foe) > 0)
-	check(player.power == 10, "ausgeteilter Schaden lädt")
+	check(player.power == 15, "ausgeteilter Schaden lädt")
 	player.receive_hit(AttackData.new(), START)
-	check(player.power == 20, "erlittener Schaden lädt")
+	check(player.power == 25, "erlittener Schaden lädt")
 	player.receive_hit(AttackData.new(), START)
-	check(player.power == 20, "ein Treffer ohne Schaden lädt nicht")
+	check(player.power == 25, "ein Treffer ohne Schaden lädt nicht")
 	player.gain_power(9999)
 	check(player.power == player.weapon.special.max_power(), "mehr als voll geht nicht")
 	player.weapon = WeaponRoster.weapons[&"spear"]
@@ -114,7 +144,7 @@ func test_weapon_level_changes_damage_but_not_charge() -> void:
 	var foe := foe_at(Vector2(28, 0))
 	player.press_attack()
 	await until(func() -> bool: return lost(foe) > 0)
-	check(lost(foe) > 10 and player.power == 10, "Waffenlevel lädt nicht schneller")
+	check(lost(foe) > 10 and player.power == 15, "Waffenlevel lädt nicht schneller")
 	await until(func() -> bool: return not player.attack.is_running())
 	foe.health = foe.max_health
 	await use(&"scythe", 1)
@@ -377,7 +407,7 @@ func test_button() -> void:
 	check(controls.is_attack_held(), "ungeladen ist dort Angriff")
 	controls._release(1)
 	await until(func() -> bool: return not player.attack.is_running())
-	player.gain_power(75)
+	player.gain_power(90)
 	await ticks(2)
 	check(controls.special_stage == 1 and is_equal_approx(controls.special_progress, 0.5), "Knopf zeigt Stufe und Rest")
 	controls._press(1, controls.special_center())

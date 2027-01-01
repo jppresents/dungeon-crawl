@@ -5,9 +5,15 @@ extends Resource
 ## nutzen meist den normalen Angriffsablauf mit eigenen [AttackData].
 ## Alle Werte stehen in den .tres daneben. Schaden gilt für Waffenlevel 0.
 
-## Power, ab der jede Stufe bereit ist, von null an gezählt. Ein Schaden ist ein Punkt.
-## Vorgabe: 5 Treffer der eigenen Waffe je Stufe.
-@export var power_needed: Array[int] = [50, 100]
+## Power je Sekunde Angriff, der einen Gegner trifft. Langsame Waffen bekommen so je
+## Treffer mehr und laden bei Dauerangriff gleich schnell. Ein Dolchtreffer gibt 10.
+const POWER_PER_SECOND := 40.0
+## So viel länger dauert jeder Treffer durch die Trefferpause, siehe HitFeedback.
+const HIT_DELAY := 0.05
+
+## Power, ab der jede Stufe bereit ist, von null an gezählt: 6 Dolchtreffer je Stufe.
+## Jeder verlorene HP gibt einen Punkt.
+@export var power_needed: Array[int] = [60, 120]
 
 var player: Player
 var stage := 0
@@ -19,6 +25,11 @@ func copy_for(user: Player, wanted_stage: int) -> Special:
 	result.player = user
 	result.stage = wanted_stage
 	return result
+
+
+## Power für einen Treffer mit dem normalen Angriff [param data].
+static func power_per_hit(data: AttackData) -> int:
+	return roundi((data.duration() + HIT_DELAY) * POWER_PER_SECOND)
 
 
 ## Höchste Stufe, für die [param power] reicht, 0 heißt noch keine.

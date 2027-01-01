@@ -3,8 +3,9 @@
 ## Entschieden
 
 - Jede Waffe hat eine Spezialfähigkeit mit eigenem Knopf über dem Angriff.
-- Ausgeteilter und erlittener Schaden lädt sie in mehreren Stufen auf: Stufe 1 ist nach
-  5 Treffern der eigenen Waffe bereit, Stufe 2 nach weiteren 5. Gegner werden bei Bedarf
+- Ausgeteilter und erlittener Schaden lädt sie in mehreren Stufen auf. Mit den Dolchen
+  braucht jede Stufe 6 Treffer. Alle anderen Waffen laden bei Dauerangriff auf einen Gegner
+  gleich schnell, langsame bekommen also mehr Power je Treffer. Gegner werden bei Bedarf
   später angepasst.
 - Ein Druck löst die höchste geladene Stufe aus und leert die ganze Leiste.
 - Der Bonus durch Waffenlevel zählt beim Aufladen nicht mit, und Treffer der Fähigkeit selbst
@@ -24,19 +25,21 @@ Der geworfene Hammer trifft jeden Gegner höchstens einmal.
 
 ## Umgesetzt als Vorschlag
 
-Startwerte zum Abstimmen, alle in `game/abilities/*.tres`. Power zählt in Schadenspunkten, ein
-Schwerthieb sind 10. Schaden gilt für Waffenlevel 0 und wächst mit dem Level.
+Startwerte zum Abstimmen, alle in `game/abilities/*.tres`. Schaden gilt für Waffenlevel 0 und
+wächst mit dem Level.
 
-| Waffe | Power Stufe 1 | Power Stufe 2 | Schaden Stufe 1 | Schaden Stufe 2 |
+| Waffe | Power je Treffer | Treffer bis Stufe 1 / 2 | Schaden Stufe 1 | Schaden Stufe 2 |
 |---|---|---|---|---|
-| Schwert | 50 | 100 | 10 Hieb, 20 Welle | 3 x 20 |
-| Dolche | 50 | 100 | 20 | 6 x 20 |
-| Speer | 50 | 100 | 15, an der Wand 30 dazu | 15 je Speer, 18 Speere |
-| Kriegshammer | 150 | 300 | 40 | 60 |
-| Sense | 100 | 200 | 15 | 50, heilt 8 % je Gegner |
-| Bogen | 50 | 100 | 10 je Pfeil | 10 je Pfeil |
-| Armbrust | 150 | 300 | 15, Explosion 35 | 30 je Durchschuss |
+| Schwert | 15 | 4 / 8 | 10 Hieb, 20 Welle | 3 x 20 |
+| Dolche | 10 | 6 / 12 | 20 | 6 x 20 |
+| Speer | 18 | 4 / 7 | 15, an der Wand 30 dazu | 15 je Speer, 18 Speere |
+| Kriegshammer | 40 | 2 / 3 | 40 | 60 |
+| Sense | 32 | 2 / 4 | 15 | 50, heilt 8 % je Gegner |
+| Bogen | 24 | 3 / 5 | 10 je Pfeil | 10 je Pfeil |
+| Armbrust | 62 | 1 / 2 | 15, Explosion 35 | 30 je Durchschuss |
 
+- Jede Stufe braucht 60 Power (`special.gd`). Ein Treffer gibt 40 je Sekunde, die der Angriff
+  samt Trefferpause dauert, ein verlorener HP gibt 1. Jeder getroffene Gegner zählt einzeln.
 - Die Power zählt von null an. Nach einem Tod, einem Waffentausch und in einem neuen Dungeon
   beginnt sie leer.
 - Ungeladen zählt der Knopf auf dem Handy als Angriff.
