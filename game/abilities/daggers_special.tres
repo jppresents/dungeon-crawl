@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="DaggersSpecial" format=3]
+
+[ext_resource type="Script" path="res://abilities/daggers_special.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+
+[sub_resource type="Resource" id="dash"]
+script = ExtResource("2")
+windup = 0.02
+active = 0.22
+recovery = 0.1
+damage = 20
+knockback = 40.0
+reach = 16.0
+arc_degrees = 360.0
+lunge = 540.0
+
+[sub_resource type="Resource" id="stab"]
+script = ExtResource("2")
+windup = 0.07
+active = 0.05
+recovery = 0.03
+damage = 20
+knockback = 20.0
+reach = 26.0
+arc_degrees = 30.0
+
+[resource]
+script = ExtResource("1")
+power_needed = Array[int]([90, 220])
+dash = SubResource("dash")
+stab = SubResource("stab")
+max_stabs = 6
+jump_range = 150.0

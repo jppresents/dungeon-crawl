@@ -1,8 +1,56 @@
 # Fähigkeiten
 
-Noch nichts entschieden.
+## Entschieden
 
-## Vorschlag: Aufbau
+- Jede Waffe hat eine Spezialfähigkeit mit eigenem Knopf über dem Angriff.
+- Ausgeteilter und erlittener Schaden lädt sie in mehreren Stufen auf. Wie viel Power eine
+  Stufe braucht, hängt von der Fähigkeit ab.
+- Ein Druck löst die höchste geladene Stufe aus und leert die ganze Leiste.
+- Der Bonus durch Waffenlevel zählt beim Aufladen nicht mit, und Treffer der Fähigkeit selbst
+  laden nichts auf.
+
+| Waffe | Stufe 1 | Stufe 2 |
+|---|---|---|
+| Schwert | **Klingenwelle** geht durch Gegner hindurch | **Riesenklinge**: drei Hiebe, dreimal so lang |
+| Dolche | **Schattenschritt** unverwundbar durch Gegner | **Schattentanz**: bis zu 6 Stiche von Gegner zu Gegner |
+| Speer | **Sturmlauf** schiebt Gegner mit, an der Wand Extraschaden | **Speerregen** auf eine Fläche |
+| Kriegshammer | **Wurf** 3 Hammerlängen weit und zurück, an der Wand sofort | **Spirale**, 6 Hammerlängen groß |
+| Sense | **Ernte** zieht Gegner heran | **Seelenernte**: Rundumschlag, heilt je Getroffenem |
+| Bogen | 4 Pfeile, die streuen | 16 Pfeile im Kreis |
+| Armbrust | **Sprengbolzen** explodiert beim Aufprall | **Querschläger** durch Gegner, prallt von Wänden ab |
+
+Der geworfene Hammer trifft jeden Gegner höchstens einmal.
+
+## Umgesetzt als Vorschlag
+
+Startwerte zum Abstimmen, alle in `game/abilities/*.tres`. Power zählt in Schadenspunkten, ein
+Schwerthieb sind 10. Schaden gilt für Waffenlevel 0 und wächst mit dem Level.
+
+| Waffe | Power Stufe 1 | Power Stufe 2 | Schaden Stufe 1 | Schaden Stufe 2 |
+|---|---|---|---|---|
+| Schwert | 80 | 200 | 10 Hieb, 20 Welle | 3 x 20 |
+| Dolche | 90 | 220 | 20 | 6 x 20 |
+| Speer | 80 | 200 | 15, an der Wand 30 dazu | 15 je Speer, 18 Speere |
+| Kriegshammer | 90 | 240 | 40 | 60 |
+| Sense | 100 | 260 | 15 | 50, heilt 8 % je Gegner |
+| Bogen | 60 | 180 | 10 je Pfeil | 10 je Pfeil |
+| Armbrust | 90 | 210 | 15, Explosion 35 | 30 je Durchschuss |
+
+- Die Power zählt von null an. Nach einem Tod, einem Waffentausch und in einem neuen Dungeon
+  beginnt sie leer.
+- Ungeladen zählt der Knopf auf dem Handy als Angriff.
+- Die Fähigkeit bricht Ausholen und Erholung des normalen Angriffs ab. Ein Treffer
+  unterbricht sie nicht, die Rolle bricht sie wie einen Schlag ab.
+- Schattenschritt, Schattentanz und Sturmlauf machen unverwundbar.
+- Solange der Hammer fliegt, kann man laufen und rollen, aber nicht angreifen. Die Spirale
+  folgt dem Spieler und wird von Wänden nach innen gedrückt.
+- Der Schattentanz startet nur, wenn ein Gegner in Reichweite ist. Sonst bleibt die Power.
+- Bosse lassen sich weder schieben noch heranziehen.
+
+Aufbau: `special.gd` ist die Grundform, je Waffe gibt es eine Unterklasse und eine `.tres`.
+Der Spieler nutzt für jeden Einsatz eine eigene Kopie. Prüfung in `run_special_tests.gd`.
+
+## Vorschlag: Weitere Fähigkeiten
 
 - Wenige aktive Plätze: Grundangriff, Ausweichen, zwei bis drei Fähigkeiten
 - Passive Verstärkungen verändern Fähigkeiten spürbar, statt nur Werte zu erhöhen.

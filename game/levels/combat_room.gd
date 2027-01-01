@@ -73,6 +73,7 @@ func _ready() -> void:
 	_build_walls()
 	_controls.attack_pressed.connect(player.press_attack)
 	_controls.dodge_pressed.connect(player.press_dodge)
+	_controls.special_pressed.connect(player.press_special)
 	add_child(HitFeedback.new(player, camera))
 	add_child(CombatSounds.new(player))
 	var warm_up := WarmUp.new()
@@ -91,8 +92,7 @@ func _physics_process(_delta: float) -> void:
 	player.move_input = _controls.get_move()
 	player.attack_held = _controls.is_attack_held()
 	player.dodge_held = _controls.is_dodge_held()
-	_controls.dodge_charge = player.dodge_charge()
-	_controls.sprinting = player.is_sprinting()
+	_controls.show_state(player)
 
 
 func start_next_wave() -> void:

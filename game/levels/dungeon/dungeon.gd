@@ -64,6 +64,7 @@ func _ready() -> void:
 	_add_way_out()
 	_controls.attack_pressed.connect(player.press_attack)
 	_controls.dodge_pressed.connect(player.press_dodge)
+	_controls.special_pressed.connect(player.press_special)
 	add_child(HitFeedback.new(player, camera))
 	var sounds := CombatSounds.new(player)
 	add_child(sounds)
@@ -83,8 +84,7 @@ func _physics_process(_delta: float) -> void:
 	player.move_input = _controls.get_move()
 	player.attack_held = _controls.is_attack_held()
 	player.dodge_held = _controls.is_dodge_held()
-	_controls.dodge_charge = player.dodge_charge()
-	_controls.sprinting = player.is_sprinting()
+	_controls.show_state(player)
 	_update_room()
 	_try_locks()
 

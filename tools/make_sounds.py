@@ -863,6 +863,21 @@ def plink(rng, p):
     return out
 
 
+def power(rng, p):
+    """Eine Stufe der Spezialfähigkeit ist geladen: kurzes Aufglühen mit zwei Glocken."""
+    n = samples(.9)
+    out = energy(rng, n, p | EMBER, 330, lambda t: np.minimum(1, t / .08) * np.exp(-t / .18), lambda t: .8 * t) * .5
+    return out + chimes(rng, n, dict(note=392, chime=.6), [(.03, 7), (.12, 12)], .35)
+
+
+def special(rng, p):
+    """Die Spezialfähigkeit bricht los. Die Waffe selbst klingt zusätzlich."""
+    n = samples(.9)
+    out = energy(rng, n, p | EMBER, 220, lambda t: np.minimum(1, t / .04) * np.exp(-t / .2), lambda t: 1.2 * np.minimum(1, t / .25))
+    place(out, thud(rng, n, 150, 55, .09), 0, .6)
+    return out
+
+
 # --- Menü ---
 
 def click(rng, p):
@@ -1075,7 +1090,7 @@ CALL = BASE | dict(room=.05, rt=.3, drive=1)
 EVENTS = dict(kill=(kill, HARD, 2), hurt=(lambda rng, p: call(rng, CALLS[HURT_CHOICE[0]], VOICES[HURT_CHOICE[1]]), CALL, 0), crash=(crash, HARD, 2),
               stun=(stun, BASE | dict(room=.14), -4), rush=(rush, BASE | dict(size=1.2), -6),
               roll=(roll, BASE, -14), step=(footstep(1), BASE | dict(room=0), -32), run=(footstep(1.4), BASE | dict(room=0), -30),
-              death=(death, HARD, 2), plink=(plink, BASE, -11), click=(click, BASE | dict(room=.05), -9),
+              death=(death, HARD, 2), plink=(plink, BASE, -11), power=(power, BASE, -8), special=(special, BASE, -6), click=(click, BASE | dict(room=.05), -9),
               menu_open=(fold(True), BASE, -11), menu_close=(fold(False), BASE, -11))
 
 

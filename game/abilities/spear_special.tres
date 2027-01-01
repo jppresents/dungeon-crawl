@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="SpearSpecial" format=3]
+
+[ext_resource type="Script" path="res://abilities/spear_special.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+
+[sub_resource type="Resource" id="charge"]
+script = ExtResource("2")
+windup = 0.08
+active = 0.55
+recovery = 0.2
+damage = 15
+knockback = 0.0
+reach = 58.0
+arc_degrees = 30.0
+lunge = 340.0
+
+[sub_resource type="Resource" id="wall_hit"]
+script = ExtResource("2")
+windup = 0.0
+active = 0.0
+recovery = 0.0
+damage = 30
+knockback = 0.0
+
+[sub_resource type="Resource" id="throwing"]
+script = ExtResource("2")
+windup = 0.18
+active = 0.08
+recovery = 0.2
+damage = 0
+knockback = 0.0
+projectile_speed = 1.0
+
+[sub_resource type="Resource" id="spear"]
+script = ExtResource("2")
+windup = 0.0
+active = 0.0
+recovery = 0.0
+damage = 15
+knockback = 20.0
+reach = 14.0
+arc_degrees = 360.0
+
+[resource]
+script = ExtResource("1")
+power_needed = Array[int]([80, 200])
+charge = SubResource("charge")
+wall_hit = SubResource("wall_hit")
+throwing = SubResource("throwing")
+spear = SubResource("spear")
+daze = 0.4
+spears = 18
+rain_radius = 56.0
+rain_range = 150.0
+rain_distance = 90.0

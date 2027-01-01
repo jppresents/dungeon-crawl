@@ -11,8 +11,8 @@ const TIER := 3
 
 var _failures := 0
 var _checks := 0
-var sword := WeaponRoster.WEAPONS[&"sword"]
-var spear := WeaponRoster.WEAPONS[&"spear"]
+var sword := WeaponRoster.weapons[&"sword"]
+var spear := WeaponRoster.weapons[&"spear"]
 
 
 func _initialize() -> void:
@@ -110,7 +110,7 @@ func test_repeated_tier() -> void:
 
 func test_weapon_unlocks() -> void:
 	var progress := Progress.new()
-	var order := WeaponRoster.WEAPONS.values()
+	var order := WeaponRoster.weapons.values()
 	check(order.all(func(weapon: WeaponData) -> bool:
 		return progress.has_weapon(weapon) == (weapon == order[0])), "nur die Startwaffe")
 	for i in range(1, order.size()):
@@ -123,7 +123,7 @@ func test_everything_unlocked() -> void:
 	var progress := Progress.everything_unlocked()
 	for tier in range(1, 21):
 		check(progress.is_tier_open(tier), "Tier %d offen" % tier)
-	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
+	for weapon: WeaponData in WeaponRoster.weapons.values():
 		check(progress.has_weapon(weapon) and progress.level_of(weapon) == 18, weapon.title)
 	check(progress.win(20, spear).level == 20, "der letzte Sieg macht die Waffe voll")
 
@@ -139,7 +139,7 @@ func test_progress_survives_reload() -> void:
 	var progress := SaveGame.progress
 	check(progress.cleared_tiers == [1, 2], "Tiers")
 	check(progress.xp_of(sword) == 3, "XP")
-	check(progress.has_weapon(spear) and not progress.has_weapon(WeaponRoster.WEAPONS[&"bow"]),
+	check(progress.has_weapon(spear) and not progress.has_weapon(WeaponRoster.weapons[&"bow"]),
 		"freie Waffen")
 	check(progress.weapon == spear, "gewählte Waffe")
 	check(DirAccess.get_files_at(DIR).size() == 1, "nur eine Datei")

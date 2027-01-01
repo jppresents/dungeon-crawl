@@ -37,12 +37,12 @@ class Reward:
 ## Waffe hat die XP aus den Tiers davor. So lässt sich auch der letzte Sieg ausprobieren.
 static func everything_unlocked() -> Progress:
 	var progress := Progress.new()
-	progress._unlocked.assign(WeaponRoster.WEAPONS.keys())
+	progress._unlocked.assign(WeaponRoster.weapons.keys())
 	var xp := 0
 	for tier in range(1, CONFIG.tiers.size()):
 		progress.cleared_tiers.append(tier)
 		xp += tier
-	for id in WeaponRoster.WEAPONS:
+	for id in WeaponRoster.weapons:
 		progress._xp[id] = xp
 	return progress
 
@@ -66,10 +66,10 @@ func win(tier: int, used: WeaponData) -> Reward:
 	reward.xp = xp_of(used) - reward.xp_before
 	reward.level = level_of(used)
 
-	for id in WeaponRoster.WEAPONS:
+	for id in WeaponRoster.weapons:
 		if id not in _unlocked:
 			_unlocked.append(id)
-			reward.new_weapon = WeaponRoster.WEAPONS[id]
+			reward.new_weapon = WeaponRoster.weapons[id]
 			break
 	return reward
 
@@ -160,14 +160,14 @@ static func from_data(data: Variant) -> Progress:
 	for id: Variant in weapons:
 		if id is not String:
 			return null
-		if WeaponRoster.WEAPONS.has(id) and StringName(id) not in progress._unlocked:
+		if WeaponRoster.weapons.has(id) and StringName(id) not in progress._unlocked:
 			progress._unlocked.append(StringName(id))
 	for id: Variant in xp:
 		if not SaveGame.is_whole(xp[id]) or xp[id] < 0:
 			return null
-		if WeaponRoster.WEAPONS.has(id):
+		if WeaponRoster.weapons.has(id):
 			progress._xp[StringName(id)] = mini(int(xp[id]), xp_for_level(MAX_LEVEL))
 	var chosen := StringName(data.weapon)
 	if chosen in progress._unlocked:
-		progress.weapon = WeaponRoster.WEAPONS[chosen]
+		progress.weapon = WeaponRoster.weapons[chosen]
 	return progress

@@ -31,6 +31,8 @@ Nächstes wichtig ist.
 
 - Werte am Handy abstimmen: Waffen, Gegner, Bosse, Schwierigkeit, Wellen und Kerne.
   Bisher sind es Startwerte.
+- **Spezialfähigkeiten** am Handy abstimmen: Power je Stufe, Schaden und Reichweite
+  (`game/abilities/*.tres`)
 - Neue Waffen: **Magierstab** (langsame Kugel mit Flächenschaden) und **Wurfklinge**
   (fliegt hin und zurück, bis dahin ist man unbewaffnet)
 - **Waffen-Tiers**: Jede Waffe gibt es in mehreren Stufen, die mehr Schaden machen und
@@ -73,7 +75,9 @@ Nächstes wichtig ist.
 - Tempo: eher bedächtig oder eher schnell?
 - Ausweichrolle, Schild oder beides?
 
-### Fähigkeiten
+### Weitere Fähigkeiten
+
+Neben den [Spezialfähigkeiten der Waffen](docs/abilities.md).
 
 - Woher kommen sie: Beute, Levelaufstieg, Auswahl nach Räumen?
 - Dauerhaft oder nur für den aktuellen Dungeon?

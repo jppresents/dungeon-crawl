@@ -39,6 +39,9 @@ var _fire: Array[Puff] = []
 var _sparks: Array[Vector4] = []
 var _spark_life := 0.25
 var _flash_reach := 0.0
+## Farben des Feuers am Anfang und am Ende.
+var _hot := Glow.DANGER_BRIGHT
+var _cooled := Glow.DANGER
 var _age := 0.0
 var _length := 0.0
 var _glow: Node2D
@@ -46,9 +49,14 @@ var _ground: Node2D
 
 
 ## Feuerball mit Rauch und Staub in der Größe von [param reach].
-## Mit [param stops_at_walls] bleibt er auf der eigenen Seite einer Wand.
-static func explosion(parent: Node, at: Vector2, reach: float, stops_at_walls := false) -> void:
+## Mit [param stops_at_walls] bleibt er auf der eigenen Seite einer Wand, mit
+## [param friendly] ist er golden wie alles vom Spieler.
+static func explosion(parent: Node, at: Vector2, reach: float, stops_at_walls := false,
+		friendly := false) -> void:
 	var effect := _create(parent, at)
+	if friendly:
+		effect._hot = Glow.GOLD_BRIGHT
+		effect._cooled = Glow.GOLD
 	effect._flash_reach = reach
 	var sheet := LARGE if reach > 20.0 else MEDIUM
 	var spread := reach - _radius(sheet)
@@ -59,7 +67,7 @@ static func explosion(parent: Node, at: Vector2, reach: float, stops_at_walls :=
 			continue
 		var share := spot.length() / reach
 		effect._add(effect._fire, sheet, spot, spot * 0.5, share * 0.08,
-			randf_range(0.24, 0.34), Glow.DANGER_BRIGHT, Glow.DANGER)
+			randf_range(0.24, 0.34), effect._hot, effect._cooled)
 		effect._add(effect._puffs, sheet, spot * 0.9, Vector2(0, randf_range(-26, -14)),
 			0.14 + randf() * 0.1, randf_range(0.4, 0.6), SMOKE, SMOKE)
 	effect._add_dust(Vector2.RIGHT, 360.0, reach, stops_at_walls)
@@ -198,7 +206,7 @@ func _draw_glow(canvas: Node2D) -> void:
 	for spark in _sparks:
 		var at := Vector2(spark.x, spark.y) + Vector2(spark.z, spark.w) * _age
 		canvas.draw_rect(Rect2(at.round(), Vector2(2, 2) if share < 0.6 else Vector2.ONE),
-			Glow.DANGER_BRIGHT if share < 0.5 else Glow.DANGER)
+			_hot if share < 0.5 else _cooled)
 
 
 func _draw_puffs(canvas: Node2D, puffs: Array[Puff]) -> void:
@@ -213,4 +221,4 @@ func _draw_puffs(canvas: Node2D, puffs: Array[Puff]) -> void:
 func _draw_flash(canvas: Node2D) -> void:
 	if _flash_reach > 0.0 and _age < FLASH_TIME:
 		canvas.draw_colored_polygon(ActorView.circle(_flash_reach),
-			Color(Glow.DANGER_BRIGHT if GameFeel.FLASH else Glow.DANGER, 1.0 - _age / FLASH_TIME))
+			Color(_hot if GameFeel.FLASH else _cooled, 1.0 - _age / FLASH_TIME))

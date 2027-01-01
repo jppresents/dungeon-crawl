@@ -3,25 +3,36 @@ class_name WeaponRoster
 ## von Anfang an. Umsortieren ist jederzeit möglich, auch mit alten Spielständen.
 ## Die Namen stehen in den Spielständen und dürfen sich deshalb nicht ändern.
 
-const WEAPONS: Dictionary[StringName, WeaponData] = {
-	&"sword": preload("res://actors/player/weapons/sword.tres"),
-	&"daggers": preload("res://actors/player/weapons/daggers.tres"),
-	&"spear": preload("res://actors/player/weapons/spear.tres"),
-	&"hammer": preload("res://actors/player/weapons/hammer.tres"),
-	&"scythe": preload("res://actors/player/weapons/scythe.tres"),
-	&"bow": preload("res://actors/player/weapons/bow.tres"),
-	&"crossbow": preload("res://actors/player/weapons/crossbow.tres"),
-}
+const ORDER: Array[StringName] = [
+	&"sword",
+	&"daggers",
+	&"spear",
+	&"hammer",
+	&"scythe",
+	&"bow",
+	&"crossbow",
+]
+const FOLDER := "res://actors/player/weapons/"
+
+## Erst beim ersten Zugriff geladen. Mit preload hinge die Liste an den Skripten der
+## Spezialfähigkeiten und damit im Kreis wieder an sich selbst.
+static var weapons: Dictionary[StringName, WeaponData] = {}:
+	get:
+		if weapons.is_empty():
+			for id in ORDER:
+				weapons[id] = load(FOLDER + id + ".tres")
+			weapons.make_read_only()
+		return weapons
 
 
 static func first() -> WeaponData:
-	return WEAPONS.values()[0]
+	return weapons.values()[0]
 
 
 ## Kennt nur die Waffen aus der Liste selbst, keine Kopien davon.
 static func id_of(weapon: WeaponData) -> StringName:
-	for id in WEAPONS:
-		if WEAPONS[id] == weapon:
+	for id in weapons:
+		if weapons[id] == weapon:
 			return id
 	push_error("Waffe fehlt in WeaponRoster")
 	return &""

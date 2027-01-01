@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BowSpecial" format=3]
+
+[ext_resource type="Script" path="res://abilities/bow_special.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+
+[sub_resource type="Resource" id="volley"]
+script = ExtResource("2")
+windup = 0.15
+active = 0.05
+recovery = 0.2
+damage = 10
+knockback = 110.0
+projectile_speed = 330.0
+
+[sub_resource type="Resource" id="circle"]
+script = ExtResource("2")
+windup = 0.1
+active = 0.2
+recovery = 0.15
+damage = 10
+knockback = 110.0
+projectile_speed = 330.0
+
+[resource]
+script = ExtResource("1")
+power_needed = Array[int]([60, 180])
+volley = SubResource("volley")
+circle = SubResource("circle")
+volley_arrows = 4
+spread_degrees = 18.0
+circle_arrows = 16

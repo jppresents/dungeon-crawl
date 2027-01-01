@@ -202,6 +202,19 @@ def turned(name, size, shape):
     save(name, sheet)
 
 
+def turned_grid(name, size, shape, rows=4):
+    """Wie turned, aber auf mehrere Zeilen verteilt. Große Waffen wären in einer Zeile
+    breiter als die 4096 Pixel, die viele Handys erlauben."""
+    steps = 32
+    columns = steps // rows
+    sheet, _ = canvas(size * columns, size * rows)
+    for step in range(steps):
+        cell, draw = canvas(size, size)
+        draw_weapon(cell, draw, shape, math.tau * step / steps)
+        sheet.paste(cell, (size * (step % columns), size * (step // columns)))
+    save(name, sheet)
+
+
 def draw_weapon(cell, draw, shape, angle):
     """shape(along, across) nennt je Punkt die Farben (dunkel, hell) oder None,
     along zählt vom Griff zur Spitze."""
@@ -260,6 +273,15 @@ def weapons():
         if 4.5 <= along <= 24 and blade(24, 2.1)(along, across):
             return STEEL
         if 2.5 <= along < 4.5 and abs(across) <= 4.2:
+            return BRASS
+        if -4 <= along < 2.5 and abs(across) <= 1.1:
+            return WOOD
+
+    def giant_sword(along, across):
+        """Riesenklinge der Spezialfähigkeit: dreimal so lang, am selben Griff."""
+        if 4.5 <= along <= 72 and blade(72, 5.2)(along, across):
+            return GOLD[1:] if abs(across) <= 1 else STEEL
+        if 2.5 <= along < 4.5 and abs(across) <= 8:
             return BRASS
         if -4 <= along < 2.5 and abs(across) <= 1.1:
             return WOOD
@@ -326,6 +348,7 @@ def weapons():
             return WOOD
 
     turned("sword", 56, sword)
+    turned_grid("sword_giant", 150, giant_sword)
     turned("daggers", 32, dagger)
     turned("spear", 84, spear)
     turned("hammer", 64, hammer)

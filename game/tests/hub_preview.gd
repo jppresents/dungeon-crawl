@@ -24,7 +24,7 @@ func _start() -> void:
 	SaveGame.progress = _progress(args[0])
 	if args[0] == "einige":
 		var run := DungeonRun.new(DungeonGenerator.generate(Dungeon.CONFIG, 7, 3))
-		run.weapon = WeaponRoster.WEAPONS[&"spear"]
+		run.weapon = WeaponRoster.weapons[&"spear"]
 		SaveGame.store_run(run)
 	change_scene_to_file(SCENE)
 	await scene_changed
@@ -43,8 +43,8 @@ static func _progress(state: String) -> Progress:
 	if state == "einige":
 		for tier in [1, 2, 3]:
 			progress.win(tier, WeaponRoster.first())
-		progress.win(1, WeaponRoster.WEAPONS[&"daggers"])
-		progress.weapon = WeaponRoster.WEAPONS[&"daggers"]
+		progress.win(1, WeaponRoster.weapons[&"daggers"])
+		progress.weapon = WeaponRoster.weapons[&"daggers"]
 	return progress
 
 

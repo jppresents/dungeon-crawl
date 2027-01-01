@@ -23,7 +23,7 @@ func _lay_out() -> void:
 	if _weapon:
 		player.weapon = _weapon
 	player.weapon_changed.connect(func() -> void: _weapon = player.weapon)
-	var weapons := WeaponRoster.WEAPONS.values()
+	var weapons := WeaponRoster.weapons.values()
 	for i in weapons.size():
 		if weapons[i] == player.weapon:
 			continue

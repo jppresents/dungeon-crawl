@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="SwordSpecial" format=3]
+
+[ext_resource type="Script" path="res://abilities/sword_special.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sword_giant.png" id="3"]
+
+[sub_resource type="Resource" id="wave_swing"]
+script = ExtResource("2")
+windup = 0.08
+active = 0.08
+recovery = 0.2
+damage = 10
+knockback = 190.0
+reach = 36.0
+arc_degrees = 120.0
+lunge = 60.0
+
+[sub_resource type="Resource" id="wave"]
+script = ExtResource("2")
+windup = 0.0
+active = 0.0
+recovery = 0.0
+damage = 20
+knockback = 200.0
+projectile_speed = 320.0
+
+[sub_resource type="Resource" id="giant_swing"]
+script = ExtResource("2")
+windup = 0.09
+active = 0.12
+recovery = 0.07
+damage = 20
+knockback = 220.0
+reach = 84.0
+arc_degrees = 170.0
+lunge = 40.0
+
+[resource]
+script = ExtResource("1")
+power_needed = Array[int]([80, 200])
+wave_swing = SubResource("wave_swing")
+wave = SubResource("wave")
+giant_swing = SubResource("giant_swing")
+wave_range = 190.0
+giant_swings = 3
+giant_sheet = ExtResource("3")

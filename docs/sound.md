@@ -89,6 +89,8 @@ es in drei Fassungen.
 | `stun` | der Spieler wird beim Rennen benommen, zusätzlich zu `hurt` | `stun` | `BASE`, in `EVENTS` |
 | `roll`, `step`, `run`, `death` | Rolle, Schritt, Schritt beim Rennen, Tod | `roll`, `footstep`, `death` | in `EVENTS` |
 | `plink` | Pfeil oder Bolzen trifft die Wand | `plink` | in `EVENTS` |
+| `power` | eine Stufe der Spezialfähigkeit ist geladen, bei Stufe 2 höher | `power` | in `EVENTS` |
+| `special` | Spezialfähigkeit ausgelöst, zusätzlich zum Klang der Waffe | `special` | in `EVENTS` |
 | `click` | Knopf ausgelöst | `click` | in `EVENTS` |
 | `menu_open`, `menu_close` | Menü im Test Modus und Karte klappen auf oder zu | `fold` | in `EVENTS` |
 | `enemy_<Aktion>` | siehe unten | `enemy_<Aktion>` | `FOE`, Lautstärke in `ENEMY` |
