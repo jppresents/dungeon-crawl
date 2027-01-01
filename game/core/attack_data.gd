@@ -20,6 +20,11 @@ func is_ranged() -> bool:
 	return projectile_speed > 0.0
 
 
+## Vom Ausholen bis zum nächsten möglichen Angriff.
+func duration() -> float:
+	return windup + active + recovery
+
+
 ## Trifft der Angriff einen Kreis mit [param radius] um [param target]?
 func covers(origin: Vector2, direction: Vector2, target: Vector2, radius: float) -> bool:
 	var offset := target - origin

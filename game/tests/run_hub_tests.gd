@@ -10,9 +10,9 @@ const PATH := DIR + "/save.json"
 var _failures := 0
 var _checks := 0
 var hub: Hub
-var sword := WeaponRoster.WEAPONS[&"sword"]
-var daggers := WeaponRoster.WEAPONS[&"daggers"]
-var spear := WeaponRoster.WEAPONS[&"spear"]
+var sword := WeaponRoster.weapons[&"sword"]
+var daggers := WeaponRoster.weapons[&"daggers"]
+var spear := WeaponRoster.weapons[&"spear"]
 
 
 func _initialize() -> void:
@@ -122,8 +122,8 @@ func test_everything_is_reachable() -> void:
 			"%s liegt im Raum" % spot)
 		check(Hub.walls().all(func(wall: Rect2) -> bool: return not wall.grow(16).has_point(spot)),
 			"%s ist frei" % spot)
-	check(hub.stands.size() == WeaponRoster.WEAPONS.size(), "Ein Platz je Waffe")
-	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
+	check(hub.stands.size() == WeaponRoster.weapons.size(), "Ein Platz je Waffe")
+	for weapon: WeaponData in WeaponRoster.weapons.values():
 		check(weapon.outline_sprite != null, "%s hat einen Umriss" % weapon.title)
 
 
@@ -191,10 +191,10 @@ func test_dummy_shows_damage_and_survives() -> void:
 
 
 func test_every_weapon_hits_the_dummy() -> void:
-	for i in WeaponRoster.WEAPONS.size():
+	for i in WeaponRoster.weapons.size():
 		SaveGame.win(1, sword)
 	await _open()
-	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
+	for weapon: WeaponData in WeaponRoster.weapons.values():
 		hub.player.weapon = weapon
 		_place(Hub.DUMMY + Vector2(28, 0))
 		var expected := roundi(weapon.attack.damage * SaveGame.progress.damage_factor(weapon))

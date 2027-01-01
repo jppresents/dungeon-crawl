@@ -25,6 +25,11 @@ func _init(player: Player) -> void:
 	player.landed_hit.connect(_on_landed_hit)
 	player.hurt.connect(_on_player_hurt)
 	player.dodged.connect(_stop_attack)
+	player.stage_reached.connect(func(stage: int) -> void: pool.play("power", 1.0 + 0.2 * (stage - 1), 0.0))
+	player.special_started.connect(func(_stage: int) -> void:
+		_stop_attack()
+		pool.play("special"))
+	player.special_sound.connect(func(sound: String) -> void: pool.play(sound))
 	add_child(pool)
 	add_child(PlayerSounds.new(player, pool))
 	add_child(EnemySounds.new(pool))

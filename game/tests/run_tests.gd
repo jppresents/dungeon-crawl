@@ -108,7 +108,7 @@ func test_player_attack_hits_once() -> void:
 ## Jede Waffe trifft bis an ihre Reichweite genau einmal mit ihrem Schaden.
 func test_every_weapon_hits_once() -> void:
 	take_control()
-	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
+	for weapon: WeaponData in WeaponRoster.weapons.values():
 		player.weapon = weapon
 		var reach := 90.0 if weapon.attack.is_ranged() else weapon.attack.reach + 3.0
 		var foe := place_enemy(Vector2(reach, 0))
@@ -138,7 +138,7 @@ func test_weapon_shapes() -> void:
 
 
 func weapon_called(title: String) -> WeaponData:
-	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
+	for weapon: WeaponData in WeaponRoster.weapons.values():
 		if weapon.title == title:
 			return weapon
 	return null
@@ -173,7 +173,7 @@ func test_carried_weapon_layers() -> void:
 	var view := RecordingView.new()
 	player.add_child(view)
 	view.set_process(false)
-	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
+	for weapon: WeaponData in WeaponRoster.weapons.values():
 		player.weapon = weapon
 		for step in 8:
 			player.facing = Vector2.from_angle(step * TAU / 8.0)
@@ -750,7 +750,7 @@ func count_playing(sound: String) -> int:
 
 
 func test_every_combat_sound_exists() -> void:
-	var names := ["kill", "hurt", "crash", "stun", "rush", "roll", "step", "run", "death", "plink",
+	var names := ["kill", "hurt", "crash", "stun", "rush", "roll", "step", "run", "death", "plink", "power", "special",
 		"click", "menu_open", "menu_close", "enemy_spawn", "enemy_wake", "enemy_jump", "enemy_dig",
 		"enemy_ward", "boss_spawn", "boss_jump", "boss_dig"]
 	for event: String in DungeonSoundDemo.EVENTS:
@@ -761,7 +761,7 @@ func test_every_combat_sound_exists() -> void:
 	for action: String in EnemySounds.SKILL_ACTIONS.values() + ["charge"]:
 		if action != "rush":
 			names.append("boss_" + action)
-	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
+	for weapon: WeaponData in WeaponRoster.weapons.values():
 		for kind: String in ["attack_", "hit_", "block_"]:
 			names.append(kind + weapon.resource_path.get_file().get_basename())
 	for sound: String in names:

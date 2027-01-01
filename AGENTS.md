@@ -67,13 +67,13 @@ Details stehen nur im Themendokument, hier steht nur der Überblick.
 - **Zufall nur mit Seed.** Generierung und Beute nutzen eigene
   `RandomNumberGenerator`-Instanzen, damit sich jeder Level reproduzieren lässt.
 
-Struktur (`abilities/` gibt es noch nicht):
+Struktur:
 
 ```
 game/
   core/       Zustände, Schaden, Speichern
   actors/     Spieler, Gegner
-  abilities/  Fähigkeiten und Effekte
+  abilities/  Spezialfähigkeiten der Waffen
   levels/     Testraum, in dungeon/ Generator und Räume, in hub/ die Hub-Welt
   sound/      Spielt Klänge zu Kampf, Figuren und Menü
   ui/
@@ -99,7 +99,7 @@ tools/        Skripte für Veröffentlichung und Sprites
   (nach neuen Dateien vorher einmal `godot --headless --path game --import`).
   Den Generator und ganze Durchläufe prüft `run_dungeon_tests.gd` auf dieselbe Art.
   Das Verhalten der einzelnen Gegner prüft `run_enemy_tests.gd`, das der Bosse
-  `run_boss_tests.gd`, die Hub-Welt `run_hub_tests.gd`. Mit `-- test_name` läuft dort nur ein Test, so geht es parallel.
+  `run_boss_tests.gd`, die Spezialfähigkeiten `run_special_tests.gd`, die Hub-Welt `run_hub_tests.gd`. Mit `-- test_name` läuft dort nur ein Test, so geht es parallel.
   Alles läuft auch vor jeder Veröffentlichung.
 - Optik: Screenshots über `xvfb-run` mit `--rendering-driver opengl3`
   (in der Cloud-Umgebung mit Godot 4.8 ausprobiert, rendert in Software)

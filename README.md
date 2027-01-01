@@ -14,6 +14,8 @@ Tier, kämpfe dich durch die Räume bis zum Boss und nimm danach den Ausgang zur
 - In Kampfräumen schließen sich die Gitter, bis alle Gegner besiegt sind.
 - Verschlossene Türen brauchen den Schlüssel in ihrer Farbe.
 - Glühende Kerne heilen.
+- Schaden, den du austeilst oder einsteckst, lädt die Spezialfähigkeit deiner Waffe in zwei
+  Stufen auf. Ein Druck löst die höchste geladene Stufe aus und leert die ganze Leiste.
 - Jeder Sieg schaltet eine neue Waffe frei, bis du alle hast, und gibt der benutzten XP.
   Mit jedem Level macht sie mehr Schaden.
 - Der erste Sieg in einem Tier gibt 10 HP und öffnet das nächste Tier.
@@ -32,6 +34,7 @@ Tier, kämpfe dich durch die Räume bis zum Boss und nimm danach den Ausgang zur
 |---|---|---|---|
 | Bewegen | WASD oder Pfeiltasten | linker Stick | linke Bildhälfte ziehen |
 | Angriff | J oder Leertaste | X | "Angriff" oder freie Fläche rechts |
+| Spezialfähigkeit | L | Y | "Spezial" über "Angriff" |
 | Ausweichen | K oder Umschalt | A | "Rolle" |
 | Rennen | Ausweichen gedrückt halten | A halten | "Rolle" halten |
 | Große Karte | M | Ansicht-Taste (Back) | Karte oben rechts antippen |

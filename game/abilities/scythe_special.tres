@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ScytheSpecial" format=3]
+
+[ext_resource type="Script" path="res://abilities/scythe_special.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+
+[sub_resource type="Resource" id="pull"]
+script = ExtResource("2")
+windup = 0.2
+active = 0.18
+recovery = 0.25
+damage = 15
+knockback = 0.0
+reach = 120.0
+arc_degrees = 360.0
+
+[sub_resource type="Resource" id="reap"]
+script = ExtResource("2")
+windup = 0.25
+active = 0.2
+recovery = 0.3
+damage = 50
+knockback = 240.0
+reach = 84.0
+arc_degrees = 360.0
+
+[resource]
+script = ExtResource("1")
+pull = SubResource("pull")
+reap = SubResource("reap")
+pull_gap = 26.0
+heal_share = 0.08

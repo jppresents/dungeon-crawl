@@ -1,10 +1,12 @@
 class_name TouchControls
 extends Node2D
-## Links ein schwebender Joystick, rechts Angriff und Ausweichen.
+## Links ein schwebender Joystick, rechts Angriff und Ausweichen, über dem Angriff die
+## Spezialfähigkeit.
 ## Tastatur und Gamepad laufen über die Aktionen in den Projekteinstellungen.
 
 signal attack_pressed
 signal dodge_pressed
+signal special_pressed
 
 const ATTACK := preload("res://assets/touch_attack.png")
 const DODGE := preload("res://assets/touch_dodge.png")
@@ -17,6 +19,7 @@ const DEAD_ZONE := 0.2
 ## Ab diesem Ausschlag läuft die Figur mit vollem Tempo.
 const FULL_SPEED_AT := 0.7
 const DODGE_TOUCH_RADIUS := 30.0
+const SPECIAL_TOUCH_RADIUS := 28.0
 const NO_FINGER := -1
 
 ## Von 0 bis 1, füllt den Rollen-Knopf wieder auf.
@@ -31,6 +34,23 @@ var sprinting := false:
 	set(value):
 		if value != sprinting:
 			sprinting = value
+			queue_redraw()
+
+## Höchste geladene Stufe der Spezialfähigkeit, 0 heißt noch keine.
+var special_stage := 0:
+	set(value):
+		if value != special_stage:
+			special_stage = value
+			queue_redraw()
+
+## Stufen, die die Waffe insgesamt hat.
+var special_stages := 2
+
+## Von 0 bis 1, so weit ist die nächste Stufe geladen.
+var special_progress := 0.0:
+	set(value):
+		if value != special_progress:
+			special_progress = value
 			queue_redraw()
 
 var _stick_finger := NO_FINGER
@@ -63,6 +83,19 @@ func dodge_center() -> Vector2:
 	return get_viewport_rect().size - Vector2(112, 34)
 
 
+func special_center() -> Vector2:
+	return get_viewport_rect().size - Vector2(52, 108)
+
+
+## Zeigt an, was [param player] geladen und zur Verfügung hat.
+func show_state(player: Player) -> void:
+	dodge_charge = player.dodge_charge()
+	sprinting = player.is_sprinting()
+	special_stages = player.weapon.special.power_needed.size()
+	special_stage = player.special_stage()
+	special_progress = player.stage_progress()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
@@ -76,6 +109,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		attack_pressed.emit()
 	elif event.is_action_pressed("dodge"):
 		dodge_pressed.emit()
+	elif event.is_action_pressed("special"):
+		special_pressed.emit()
 
 
 func _notification(what: int) -> void:
@@ -95,6 +130,8 @@ func _press(finger: int, at: Vector2) -> void:
 	elif at.distance_to(dodge_center()) <= DODGE_TOUCH_RADIUS:
 		_dodge_finger = finger
 		dodge_pressed.emit()
+	elif special_stage > 0 and at.distance_to(special_center()) <= SPECIAL_TOUCH_RADIUS:
+		special_pressed.emit()
 	else:
 		# Der Rest der rechten Hälfte ist Angriff, damit man blind trifft.
 		_attack_finger = finger
@@ -125,6 +162,7 @@ func _draw() -> void:
 	var held := _attack_finger != NO_FINGER
 	PixelArt.draw(self, ATTACK, attack_center(), Color(1, 0.72, 0.3, 0.6 if held else 0.35))
 	_draw_dodge_button()
+	_draw_special_button()
 	_draw_label(attack_center(), "Angriff")
 	_draw_label(dodge_center(), "Sprint" if sprinting else "Rolle")
 	if _stick_finger != NO_FINGER:
@@ -138,6 +176,23 @@ func _draw_dodge_button() -> void:
 	if not ready_to_dodge:
 		PixelArt.draw_cell(self, CHARGE, CHARGE_STEPS, int(dodge_charge * CHARGE_STEPS),
 			dodge_center(), Color(0.55, 0.8, 0.9, 0.8))
+
+
+## Der Ring füllt sich einmal je Stufe, die Punkte zählen die geladenen.
+func _draw_special_button() -> void:
+	var at := special_center()
+	var is_full := special_stage == special_stages
+	var strength := 0.12
+	if special_stage > 0:
+		strength = 0.75 if is_full else 0.4
+	PixelArt.draw(self, DODGE, at, Color(Glow.GOLD, strength))
+	if not is_full:
+		PixelArt.draw_cell(self, CHARGE, CHARGE_STEPS, int(special_progress * CHARGE_STEPS), at,
+			Color(Glow.GOLD_BRIGHT if special_stage else Glow.GOLD, 0.9))
+	_draw_label(at - Vector2(0, 2), "Spezial")
+	for i in special_stages:
+		var corner := at + Vector2((i - (special_stages - 1) / 2.0) * 7.0 - 2.0, 6.0)
+		draw_rect(Rect2(corner.round(), Vector2(4, 4)), Color(Color.WHITE, 1.0 if i < special_stage else 0.3))
 
 
 func _draw_label(center: Vector2, text: String) -> void:

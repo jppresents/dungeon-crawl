@@ -14,13 +14,16 @@ var data: AttackData
 var direction := Vector2.RIGHT
 var target_group := &""
 var shooter: Actor
+## Viele Geschosse auf einmal wären zusammen zu hell und für Handys zu teuer.
+var has_light := true
 
 var _lifetime := 0.0
 
 
 func _ready() -> void:
 	add_child(Glow.layer(_draw_glow))
-	add_child(Glow.light(Glow.SMALL, Glow.GOLD if _is_arrow() else Glow.DANGER, 0.9))
+	if has_light:
+		add_child(Glow.light(Glow.SMALL, Glow.GOLD if _is_arrow() else Glow.DANGER, 0.9))
 
 
 func _physics_process(delta: float) -> void:
@@ -34,7 +37,7 @@ func _physics_process(delta: float) -> void:
 				and target.receive_hit(data, target.global_position - direction):
 			# Der Schütze kann inzwischen besiegt sein.
 			if is_instance_valid(shooter):
-				shooter.landed_hit.emit(target)
+				shooter.confirm_hit(target, data)
 			_end(nearest)
 			return
 		if nearest.distance_to(target.global_position) <= RADIUS + target.radius \

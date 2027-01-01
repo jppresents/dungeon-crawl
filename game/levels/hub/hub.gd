@@ -53,6 +53,7 @@ func _ready() -> void:
 	_place_portal()
 	_controls.attack_pressed.connect(player.press_attack)
 	_controls.dodge_pressed.connect(player.press_dodge)
+	_controls.special_pressed.connect(player.press_special)
 	add_child(HitFeedback.new(player, camera))
 	_add_sounds()
 	var warm_up := WarmUp.new()
@@ -71,8 +72,7 @@ func _physics_process(_delta: float) -> void:
 	player.move_input = _controls.get_move()
 	player.attack_held = _controls.is_attack_held()
 	player.dodge_held = _controls.is_dodge_held()
-	_controls.dodge_charge = player.dodge_charge()
-	_controls.sprinting = player.is_sprinting()
+	_controls.show_state(player)
 
 
 ## Blendet nur die Spielwelt ab, wie im Dungeon.
@@ -112,7 +112,7 @@ func _build_walls() -> void:
 
 
 func _place_stands() -> void:
-	for weapon: WeaponData in WeaponRoster.WEAPONS.values():
+	for weapon: WeaponData in WeaponRoster.weapons.values():
 		var stand := WeaponStand.new()
 		stand.weapon = weapon
 		stand.player = player

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CrossbowSpecial" format=3]
+
+[ext_resource type="Script" path="res://abilities/crossbow_special.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+
+[sub_resource type="Resource" id="bolt"]
+script = ExtResource("2")
+windup = 0.15
+active = 0.05
+recovery = 0.4
+damage = 15
+knockback = 0.0
+projectile_speed = 430.0
+
+[sub_resource type="Resource" id="blast"]
+script = ExtResource("2")
+windup = 0.0
+active = 0.0
+recovery = 0.0
+damage = 35
+knockback = 280.0
+reach = 44.0
+arc_degrees = 360.0
+
+[sub_resource type="Resource" id="ricochet"]
+script = ExtResource("2")
+windup = 0.2
+active = 0.05
+recovery = 0.4
+damage = 30
+knockback = 160.0
+projectile_speed = 460.0
+
+[resource]
+script = ExtResource("1")
+bolt = SubResource("bolt")
+blast = SubResource("blast")
+ricochet = SubResource("ricochet")
+bounces = 6

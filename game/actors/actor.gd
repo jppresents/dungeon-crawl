@@ -96,7 +96,12 @@ func advance(wanted: Vector2, delta: float) -> void:
 	if attack.phase != AttackRunner.Phase.ACTIVE:
 		return
 	for target in attack.strike(global_position, living_targets().filter(can_reach)):
-		landed_hit.emit(target)
+		confirm_hit(target, attack.data)
+
+
+## Ein Treffer dieses Actors mit [param _data] hat gezählt.
+func confirm_hit(target: Actor, _data: AttackData) -> void:
+	landed_hit.emit(target)
 
 
 ## Ist zwischen hier und [param point] keine Wand?
@@ -116,12 +121,15 @@ func can_reach(target: Actor) -> bool:
 
 
 func _launch_projectile() -> void:
-	var projectile := Projectile.new()
-	projectile.data = attack.data
+	shoot(Projectile.new(), attack.data, attack.direction)
+
+
+func shoot(projectile: Projectile, data: AttackData, direction: Vector2) -> void:
+	projectile.data = data
 	projectile.shooter = self
-	projectile.direction = attack.direction
+	projectile.direction = direction
 	projectile.target_group = target_group
-	projectile.position = position + attack.direction * radius
+	projectile.position = position + direction * radius
 	get_parent().add_child(projectile)
 
 

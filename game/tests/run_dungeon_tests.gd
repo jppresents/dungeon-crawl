@@ -567,7 +567,7 @@ func test_whole_loop_twice() -> void:
 	use_test_save()
 	change_scene_to_file("res://levels/hub/hub.tscn")
 	var hub := await wait_for_hub()
-	var weapons := WeaponRoster.WEAPONS.values()
+	var weapons := WeaponRoster.weapons.values()
 	for round: int in [1, 2]:
 		var where := "Runde %d: " % round
 		var weapon: WeaponData = weapons[round - 1]
@@ -698,15 +698,15 @@ func test_win_is_rewarded() -> void:
 
 func test_weapon_level_raises_damage() -> void:
 	SaveGame.win(3, WeaponRoster.first())
-	SaveGame.win(4, WeaponRoster.WEAPONS[&"daggers"])
+	SaveGame.win(4, WeaponRoster.weapons[&"daggers"])
 	await open_level(1)
 	var player := dungeon.player
 	check(player.attack_data.damage == 11, "Schwert auf Level 1")
 	check(player.weapon == WeaponRoster.first() and player.weapon.attack.damage == 10,
 		"die Waffe selbst bleibt unverändert")
-	player.weapon = WeaponRoster.WEAPONS[&"daggers"]
+	player.weapon = WeaponRoster.weapons[&"daggers"]
 	check(player.attack_data.damage == 12, "Dolche auf Level 2")
-	player.weapon = WeaponRoster.WEAPONS[&"hammer"]
+	player.weapon = WeaponRoster.weapons[&"hammer"]
 	check(player.attack_data == player.weapon.attack, "Kriegshammer auf Level 0")
 
 
@@ -720,7 +720,7 @@ func test_dead_players_do_not_win() -> void:
 
 func test_run_survives_page_reload() -> void:
 	use_test_save()
-	SaveGame.progress.weapon = WeaponRoster.WEAPONS[&"spear"]
+	SaveGame.progress.weapon = WeaponRoster.weapons[&"spear"]
 	await open_level(3)
 	var layout := Dungeon.run.layout
 	for room in layout.rooms:
@@ -734,16 +734,16 @@ func test_run_survives_page_reload() -> void:
 	check(run.keys == before.keys and run.opened_locks == before.opened_locks and run.keys.size() == 1,
 		"Schlüssel und Schlösser")
 	check(run.visited == before.visited and run.miniboss_beaten, "Räume und Miniboss")
-	check(dungeon.player.weapon == WeaponRoster.WEAPONS[&"spear"], "Waffe")
+	check(dungeon.player.weapon == WeaponRoster.weapons[&"spear"], "Waffe")
 	check(dungeon.current.plan.kind == Kind.START, "steht am Eingang")
 	DirAccess.remove_absolute(save_path)
 
 
 ## Eine Waffe pro Dungeon, auch nach dem Tod.
 func test_weapon_stays_for_the_whole_dungeon() -> void:
-	SaveGame.progress.weapon = WeaponRoster.WEAPONS[&"spear"]
+	SaveGame.progress.weapon = WeaponRoster.weapons[&"spear"]
 	await open_level(1)
-	var spear := WeaponRoster.WEAPONS[&"spear"]
+	var spear := WeaponRoster.weapons[&"spear"]
 	check(dungeon.player.weapon == spear, "die im Hub gewählte")
 	var hit := AttackData.new()
 	hit.damage = 999

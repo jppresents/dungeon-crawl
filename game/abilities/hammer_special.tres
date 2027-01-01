@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="HammerSpecial" format=3]
+
+[ext_resource type="Script" path="res://abilities/hammer_special.gd" id="1"]
+[ext_resource type="Script" path="res://core/attack_data.gd" id="2"]
+
+[sub_resource type="Resource" id="throwing"]
+script = ExtResource("2")
+windup = 0.2
+active = 0.05
+recovery = 0.1
+damage = 0
+knockback = 0.0
+projectile_speed = 1.0
+
+[sub_resource type="Resource" id="straight"]
+script = ExtResource("2")
+windup = 0.0
+active = 0.0
+recovery = 0.0
+damage = 40
+knockback = 260.0
+
+[sub_resource type="Resource" id="spiral"]
+script = ExtResource("2")
+windup = 0.0
+active = 0.0
+recovery = 0.0
+damage = 60
+knockback = 260.0
+
+[resource]
+script = ExtResource("1")
+throwing = SubResource("throwing")
+straight = SubResource("straight")
+spiral = SubResource("spiral")
+straight_lengths = 3.0
+spiral_lengths = 6.0
+spiral_turns = 3.0
+spiral_time = 1.2

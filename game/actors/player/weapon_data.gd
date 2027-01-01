@@ -8,6 +8,7 @@ const STEPS := 32
 
 @export var title := ""
 @export var attack: AttackData
+@export var special: Special
 ## So weit sucht die Zielhilfe nach Gegnern.
 @export var aim_range := 64.0
 

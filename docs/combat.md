@@ -118,11 +118,12 @@ Umgesetzt.
 | Bogen | 10 | 0,55 s | bis zur Wand | zielt nur bei freier Sicht |
 | Armbrust | 30 | 1,5 s | bis zur Wand | schießt sofort, lädt danach lange nach |
 
+- Jede Waffe hat eine Spezialfähigkeit in zwei Stufen, siehe [abilities.md](abilities.md).
 - Drüberlaufen tauscht. Dieselbe Stelle tauscht erst wieder, wenn man weggegangen ist.
   In Schlag, Rolle und Teleport wird nicht getauscht. In der Nähe steht der Name.
 - `./start.sh weapons` öffnet den Testraum mit Gegnern und allen Waffen.
 - Eine neue Waffe ist eine `.tres` mit `WeaponData`, ein Sprite in `weapons()` in
-  `tools/make_sprites.py` und ein Eintrag samt Platz in `dungeon.gd`.
+  `tools/make_sprites.py`, ein Eintrag in `weapon_roster.gd` und eine Spezialfähigkeit.
 - Pfeile fliegen auch in Nachbarräume. Getroffene Gegner wachen dort auf.
 
 ## Vorschlag: Grundregeln

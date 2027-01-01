@@ -48,7 +48,7 @@ static func from_data(data: Dictionary) -> DungeonRun:
 	if not SaveGame.is_whole(tier) or tier < 1 or tier > config.tiers.size() \
 			or not SaveGame.is_whole(level_seed) \
 			or data.get("weapon") is not String \
-			or not WeaponRoster.WEAPONS.has(data.weapon) \
+			or not WeaponRoster.weapons.has(data.weapon) \
 			or data.get("miniboss_beaten") is not bool:
 		return null
 	for list: String in ["keys", "opened_locks", "visited"]:
@@ -58,7 +58,7 @@ static func from_data(data: Dictionary) -> DungeonRun:
 	if saved_layout == null or _checksum(saved_layout) != data.get("layout"):
 		return null
 	var run := DungeonRun.new(saved_layout)
-	run.weapon = WeaponRoster.WEAPONS[StringName(data.weapon)]
+	run.weapon = WeaponRoster.weapons[StringName(data.weapon)]
 	run.keys.assign(data.keys)
 	run.opened_locks.assign(data.opened_locks)
 	run.visited.assign(data.visited)

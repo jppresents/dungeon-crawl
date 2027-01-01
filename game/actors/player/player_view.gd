@@ -38,6 +38,8 @@ const GHOSTS: Array[float] = [0.45, 0.1]
 const GHOST_DELAY := 0.045
 ## So schnell verblassen sie danach.
 const GHOST_FADE := 0.15
+## So lange läuft der Ring, wenn eine Stufe geladen ist oder ausgelöst wird.
+const PULSE_TIME := 0.35
 
 const WARP := preload("res://actors/player/warp.gdshader")
 const WARP_GLOW := preload("res://actors/player/warp_glow.gdshader")
@@ -63,6 +65,9 @@ var _sparks: Node2D
 ## Orte der letzten Ticks bei Rolle und Rennen, der neueste zuerst.
 var _trail: Array[Vector2] = []
 var _ghost_strength := 0.0
+## Rest des Rings von 1 bis 0 und seine Größe.
+var _pulse := 0.0
+var _pulse_reach := 0.0
 ## Zählt die Schritte, damit jeder beim Rennen nur einmal staubt.
 var _steps := 0
 
@@ -78,12 +83,19 @@ func _ready() -> void:
 		_swing = 1.0 if _weapon().one_sided else -_swing)
 	(actor as Player).dodged.connect(func() -> void:
 		Effect.roll_dust(actor.get_parent(), actor.position, Vector2(0, GROUND), actor.facing))
+	(actor as Player).stage_reached.connect(_start_pulse.bind(8.0))
+	(actor as Player).special_started.connect(_start_pulse.bind(14.0))
 	_lamp = Glow.light(Glow.LARGE, Color("ffb765"), LAMP_ENERGY, Glow.GROUND_LAYER)
 	_lamp.shadow_enabled = true
 	_lamp.shadow_color = Color(0, 0, 0, 0.75)
 	_lamp_on_objects = Glow.light(Glow.LARGE, _lamp.color, LAMP_ENERGY, Glow.OBJECT_LAYER)
 	add_child(_lamp)
 	add_child(_lamp_on_objects)
+
+
+func _start_pulse(stage: int, reach: float) -> void:
+	_pulse = 1.0
+	_pulse_reach = 10.0 + reach * stage
 
 
 func _warp_material(shader: Shader) -> ShaderMaterial:
@@ -114,7 +126,8 @@ func _animate(delta: float) -> void:
 		_head = Vector2(0, -3)
 	_kick_up_dust()
 	_aim_weapon(delta)
-	_ghost_strength = 1.0 if player.is_dodging() or player.is_sprinting() \
+	_pulse = maxf(0.0, _pulse - delta / PULSE_TIME)
+	_ghost_strength = 1.0 if player.is_dodging() or player.is_sprinting() or player.is_rushing() \
 		else maxf(0.0, _ghost_strength - delta / GHOST_FADE)
 
 
@@ -177,7 +190,8 @@ func _aim_weapon(delta: float) -> void:
 
 
 func _swing_half() -> float:
-	return deg_to_rad(actor.attack_data.arc_degrees) / 2.0
+	var data := actor.attack.data if actor.attack.is_running() else actor.attack_data
+	return deg_to_rad(data.arc_degrees) / 2.0
 
 
 ## Hand, die gerade zuschlägt: rechts (1), bei zwei Waffen abwechselnd.
@@ -266,7 +280,11 @@ func _is_near(side: float) -> bool:
 
 
 func _draw_weapon(hand: Vector2, tint: Color) -> void:
-	draw_part(_weapon().frame(_weapon_angle), hand, tint)
+	var player := actor as Player
+	if player.is_weapon_away():
+		return
+	var own := player.special.weapon_frame(_weapon_angle) if player.special else null
+	draw_part(own if own else _weapon().frame(_weapon_angle), hand, tint)
 	if _is_drawing_bow() or _has_bolt():
 		# Beim Bogen liegt der Pfeil mit dem Ende in der ziehenden Hand.
 		var arrow := _hand(-1) + actor.attack.direction * 8.0 if _is_drawing_bow() \
@@ -329,6 +347,10 @@ func _draw_under(canvas: Node2D) -> void:
 
 func _draw_over(canvas: Node2D) -> void:
 	_draw_slash(canvas)
+	if _pulse > 0.0:
+		var ring := circle(_pulse_reach * (1.0 - _pulse * _pulse) + 4.0, Vector2(0, -4))
+		ring.append(ring[0])
+		canvas.draw_polyline(ring, Color(Glow.GOLD_BRIGHT, _pulse), 2.0)
 	if (actor as Player).is_stunned() and not actor.is_dead():
 		draw_stars(canvas, -21.0, _time)
 	if actor.is_dead() or not shows_face():
