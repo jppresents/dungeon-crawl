@@ -33,7 +33,7 @@ projectile_speed = 460.0
 
 [resource]
 script = ExtResource("1")
-power_needed = Array[int]([90, 210])
+power_needed = Array[int]([150, 300])
 bolt = SubResource("bolt")
 blast = SubResource("blast")
 ricochet = SubResource("ricochet")

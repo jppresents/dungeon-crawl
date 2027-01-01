@@ -6,7 +6,8 @@ extends Resource
 ## Alle Werte stehen in den .tres daneben. Schaden gilt für Waffenlevel 0.
 
 ## Power, ab der jede Stufe bereit ist, von null an gezählt. Ein Schaden ist ein Punkt.
-@export var power_needed: Array[int] = [80, 200]
+## Vorgabe: 5 Treffer der eigenen Waffe je Stufe.
+@export var power_needed: Array[int] = [50, 100]
 
 var player: Player
 var stage := 0

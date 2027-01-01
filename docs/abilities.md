@@ -3,8 +3,9 @@
 ## Entschieden
 
 - Jede Waffe hat eine Spezialfähigkeit mit eigenem Knopf über dem Angriff.
-- Ausgeteilter und erlittener Schaden lädt sie in mehreren Stufen auf. Wie viel Power eine
-  Stufe braucht, hängt von der Fähigkeit ab.
+- Ausgeteilter und erlittener Schaden lädt sie in mehreren Stufen auf: Stufe 1 ist nach
+  5 Treffern der eigenen Waffe bereit, Stufe 2 nach weiteren 5. Gegner werden bei Bedarf
+  später angepasst.
 - Ein Druck löst die höchste geladene Stufe aus und leert die ganze Leiste.
 - Der Bonus durch Waffenlevel zählt beim Aufladen nicht mit, und Treffer der Fähigkeit selbst
   laden nichts auf.
@@ -28,13 +29,13 @@ Schwerthieb sind 10. Schaden gilt für Waffenlevel 0 und wächst mit dem Level.
 
 | Waffe | Power Stufe 1 | Power Stufe 2 | Schaden Stufe 1 | Schaden Stufe 2 |
 |---|---|---|---|---|
-| Schwert | 80 | 200 | 10 Hieb, 20 Welle | 3 x 20 |
-| Dolche | 90 | 220 | 20 | 6 x 20 |
-| Speer | 80 | 200 | 15, an der Wand 30 dazu | 15 je Speer, 18 Speere |
-| Kriegshammer | 90 | 240 | 40 | 60 |
-| Sense | 100 | 260 | 15 | 50, heilt 8 % je Gegner |
-| Bogen | 60 | 180 | 10 je Pfeil | 10 je Pfeil |
-| Armbrust | 90 | 210 | 15, Explosion 35 | 30 je Durchschuss |
+| Schwert | 50 | 100 | 10 Hieb, 20 Welle | 3 x 20 |
+| Dolche | 50 | 100 | 20 | 6 x 20 |
+| Speer | 50 | 100 | 15, an der Wand 30 dazu | 15 je Speer, 18 Speere |
+| Kriegshammer | 150 | 300 | 40 | 60 |
+| Sense | 100 | 200 | 15 | 50, heilt 8 % je Gegner |
+| Bogen | 50 | 100 | 10 je Pfeil | 10 je Pfeil |
+| Armbrust | 150 | 300 | 15, Explosion 35 | 30 je Durchschuss |
 
 - Die Power zählt von null an. Nach einem Tod, einem Waffentausch und in einem neuen Dungeon
   beginnt sie leer.

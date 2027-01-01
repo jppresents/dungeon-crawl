@@ -37,7 +37,7 @@ lunge = 40.0
 
 [resource]
 script = ExtResource("1")
-power_needed = Array[int]([80, 200])
+power_needed = Array[int]([50, 100])
 wave_swing = SubResource("wave_swing")
 wave = SubResource("wave")
 giant_swing = SubResource("giant_swing")

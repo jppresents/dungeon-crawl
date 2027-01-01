@@ -90,8 +90,8 @@ func nodes(type: String) -> Array[Node]:
 func test_every_weapon_has_a_special() -> void:
 	for weapon: WeaponData in WeaponRoster.weapons.values():
 		var needed := weapon.special.power_needed
-		check(needed.size() == 2 and needed[0] > 0 and needed[1] > needed[0],
-			"%s: zwei Stufen, die zweite kostet mehr" % weapon.title)
+		check(needed == [weapon.attack.damage * 5, weapon.attack.damage * 10],
+			"%s: je Stufe fünf Treffer" % weapon.title)
 
 
 func test_damage_charges() -> void:
@@ -144,7 +144,7 @@ func test_special_does_not_charge_itself() -> void:
 
 func test_special_cancels_reload() -> void:
 	player.weapon = WeaponRoster.weapons[&"crossbow"]
-	player.gain_power(100)
+	player.gain_power(150)
 	player.press_attack()
 	await until(func() -> bool: return player.attack.phase == AttackRunner.Phase.RECOVERY)
 	player.press_special()
@@ -377,7 +377,7 @@ func test_button() -> void:
 	check(controls.is_attack_held(), "ungeladen ist dort Angriff")
 	controls._release(1)
 	await until(func() -> bool: return not player.attack.is_running())
-	player.gain_power(140)
+	player.gain_power(75)
 	await ticks(2)
 	check(controls.special_stage == 1 and is_equal_approx(controls.special_progress, 0.5), "Knopf zeigt Stufe und Rest")
 	controls._press(1, controls.special_center())

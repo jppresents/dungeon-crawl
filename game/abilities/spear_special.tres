@@ -43,7 +43,7 @@ arc_degrees = 360.0
 
 [resource]
 script = ExtResource("1")
-power_needed = Array[int]([80, 200])
+power_needed = Array[int]([50, 100])
 charge = SubResource("charge")
 wall_hit = SubResource("wall_hit")
 throwing = SubResource("throwing")
